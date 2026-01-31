@@ -3,7 +3,8 @@
     const editProfileValidations = @json(__('profile'))
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js"></script>
-<script src="https://code.iconify.design/3/3.0.0/iconify.min.js"></script>
+{{-- <script src="https://code.iconify.design/3/3.0.0/iconify.min.js"></script> --}}
+<script src="https://code.iconify.design/3/3.1.1/iconify.min.js"></script>
 <script src="{{ asset('admin/assets/js/jquery.min.js') }}"></script>
 <script src="{{ asset('admin/assets/js/theme.js') }}"></script>
 <script src="{{ asset('admin/assets/js/MultiSelect.js') }}"></script>
@@ -20,6 +21,7 @@
 <script src="{{ asset('admin/assets/js/cropper.js') }}"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
 <script src="https://unpkg.com/gijgo@1.9.14/js/gijgo.min.js" type="text/javascript"></script>
+@yield('scripts')
 
 {{-- image crop model --}}
 <div class="modal fade" id="cropperModal" tabindex="-1" aria-labelledby="cropperModalLabel" aria-hidden="true">

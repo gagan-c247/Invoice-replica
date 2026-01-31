@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Controllers\Admin\Web\BankController;
 use App\Http\Controllers\Admin\Web\ClientController;
+use App\Http\Controllers\Admin\Web\ProjectController;
 // use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
@@ -19,7 +21,13 @@ Route::middleware('auth')->group(function () {
     // Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
     // Client Routes
+    Route::post('client/{id}/change-status', [ClientController::class, 'updateStatus']);
     Route::resource('clients', ClientController::class);
+
+    Route::post('project/{id}/change-status', [ProjectController::class, 'updateStatus']);
+    Route::resource('projects', ProjectController::class);
+
+    Route::resource('banks', BankController::class);
 });
 
 require __DIR__ . '/auth.php';

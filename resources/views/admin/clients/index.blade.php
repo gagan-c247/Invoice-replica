@@ -1,21 +1,74 @@
-@extends(view: 'admin.dashboard.layout', ["title" => "Clients"])
+@extends( 'admin.dashboard.layout', ["title" => "Clients"])
 
 @section('content')
-    <main class="body-wrapper">
-        <div class="page-wrapper">
-            <!-- Page-Title -->
-            <div class="row justify-content-between align-items-center mb-3">
-                <div class="col-12 col-sm-auto">
-                    <h1 class="m-0">Clients</h1>
-                </div>
+
+<main class="body-wrapper">
+    <div class="page-wrapper">
+        <!-- Page Title -->
+        <div class="row pt-3 mb-3 justify-content-between align-items-center gy-4">
+
+            <!-- Heading -->
+            <div class="col-md-4 col-12">
+                <h1 class="m-0">Clients </h1>
             </div>
-            <!-- Inner-wrapper -->
-            <div class="inner-wrapper">
-                <!-- Elements-design -->
-                <div class="input-wrapper">
+
+            <!-- Actions -->
+            <div class="col-md-8 col-12">
+                <div class="d-flex flex-wrap gap-2 justify-content-start justify-content-md-end">
+
+                    <!-- Search Input -->
+                    <div class="field flex-sm-100">
+                        <x-admin.table-search placeholder="Search by Name, Email" />
+                    </div>
+
+                    <!-- Filters -->
+                    {{-- @include('admin.user.filter') --}}
+
+                    <!-- Create User Button -->
+                <a href="{{ route('clients.create') }}" class="cat-from-button btn btn-secondary with-icon">Create
+                                Client <span class="iconify" data-icon="mdi:plus-circle-outline"
+                                    data-inline="false"></span></a>
 
                 </div>
             </div>
+            <x-admin.table>
+                <x-slot:head>
+                    <th>
+                        <div class="heading">
+                            <h6>Name</h6>
+                        </div>
+                    </th>
+                    <th>
+                        <div class="heading">
+                            <h6>Phone Number</h6>
+                        </div>
+                    </th>
+                    <th>
+                        <div class="heading">
+                            <h6>Email</h6>
+                        </div>
+                    </th>
+                    <th>
+                        <div class="heading">
+                            <h6>Status</h6>
+                        </div>
+                    </th>
+                    <th>
+                        <div class="heading">
+                            <h6>Created At</h6>
+                        </div>
+                    </th>
+                </x-slot:head>
+
+            </x-admin.table>
         </div>
-    </main>
+    </div>
+</main>
+@endsection
+@section('scripts')
+    <script>
+        const clientValidation = @json(__('client'));
+    </script>
+    <script src="{{ asset('admin/assets/js/view-scripts/client.js') }}"></script>
+    <script src="{{ asset('admin/assets/js/view-scripts/common.js') }}"></script>
 @endsection

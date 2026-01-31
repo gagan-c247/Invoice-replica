@@ -10,13 +10,7 @@
                     </a>
                 </li>
             @endcan
-             <li class="sidebar-item">
-                <a class="sidebar-link {{ Route::is('admin.dashboard') ? 'active' : '' }}"
-                    href="{{ route('admin.dashboard') }}"><span class="menu-icon iconify"
-                        data-icon="pixel:people-carry-solid"></span>
-                    <span class="hide-menu">Invoice</span>
-                </a>
-            </li>
+
             <li class="sidebar-item">
                 <a class="sidebar-link {{ Route::is('clients.index') ? 'active' : '' }}"
                     href="{{ route('clients.index') }}"><span class="menu-icon iconify"
@@ -25,6 +19,29 @@
                 </a>
             </li>
 
+            <li class="sidebar-item">
+                <a class="sidebar-link {{ Route::is('project.index') ? 'active' : '' }}"
+                    href="{{ route('projects.index') }}"><span class="menu-icon iconify"
+                        data-icon="pixel:people-carry-solid"></span>
+                    <span class="hide-menu">Project</span>
+                </a>
+            </li>
+
+            <li class="sidebar-item">
+                <a class="sidebar-link {{ Route::is('bank.index') ? 'active' : '' }}"
+                    href="{{ route('banks.index') }}"><span class="menu-icon iconify"
+                        data-icon="pixel:people-carry-solid"></span>
+                    <span class="hide-menu">Bank</span>
+                </a>
+            </li>
+
+            {{-- <li class="sidebar-item">
+                <a class="sidebar-link {{ Route::is('invoices.index') ? 'active' : '' }}"
+                    href="{{ route('invoices.index') }}"><span class="menu-icon iconify"
+                        data-icon="pixel:people-carry-solid"></span>
+                    <span class="hide-menu">Invoice</span>
+                </a>
+            </li> --}}
 
             {{-- <li class="sidebar-item">
                 <a class="sidebar-link {{ Route::is('admin.get-settings') ? 'active' : '' }}"

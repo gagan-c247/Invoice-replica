@@ -195,11 +195,11 @@ function fetchDataAndPopulate(
         tableBody.html(tableLoader());
     }
 
-    $.post(
+    $.get(
         `${apiUrl}?page=${page}&per_page=${perPage}&search=${search}&order_by=${order_by}&order=${order}&${query}`,
         function (response) {
             if (response.data) {
-                populateTable(response.data.data); // Populate table with the correct data
+                populateTable(response.data); // Populate table with the correct data
                 populateControls(response.data);
                 if (response.data.data.length == 0) {
                     $(".table-bottom").hide();
