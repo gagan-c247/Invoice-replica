@@ -11,9 +11,10 @@ return new class extends Migration
      */
     public function up(): void
     {
-       Schema::create('invoices', function (Blueprint $table) {
+        Schema::create('invoices', function (Blueprint $table) {
             $table->id();
             $table->foreignId('project_id');
+            $table->foreignId('bank_account_id');
             $table->foreignId('client_id');
 
             $table->string('invoice_number')->unique();
@@ -30,6 +31,9 @@ return new class extends Migration
             $table->text('note');
 
             $table->enum('status', ['draft','sent','approved','paid'])->default('draft');
+
+            $table->boolean('is_recurring')->default(false);
+            $table->unsignedTinyInteger('billing_day')->nullable();
 
             $table->json('bank_snapshot');
             $table->json('client_snapshot');

@@ -2,7 +2,10 @@
 
 use App\Http\Controllers\Admin\Web\BankController;
 use App\Http\Controllers\Admin\Web\ClientController;
+use App\Http\Controllers\Admin\Web\InvoiceController;
+use App\Http\Controllers\Admin\Web\MultiFactorAuthController;
 use App\Http\Controllers\Admin\Web\ProjectController;
+use App\Http\Middleware\AdminAuthMiddleware;
 // use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
@@ -15,7 +18,13 @@ Route::get('/dashboard', function () {
     return view('dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
 
-Route::middleware('auth')->group(function () {
+
+    Route::get('2fa', [MultiFactorAuthController::class, 'index'])->name('2fa.index');
+    Route::post('2fa', [MultiFactorAuthController::class, 'validate2fa'])->name('admin.login.verification');
+    Route::get('2fa-setting', [MultiFactorAuthController::class, 'create'])->name('2fa.create');
+    Route::post('2fa-setting', [MultiFactorAuthController::class, 'verify2fa'])->name('2fa.verify');
+
+Route::middleware(AdminAuthMiddleware::class, 'auth')->group(function () {
     // Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     // Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     // Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
@@ -28,6 +37,10 @@ Route::middleware('auth')->group(function () {
     Route::resource('projects', ProjectController::class);
 
     Route::resource('banks', BankController::class);
+
+    Route::resource('invoices', InvoiceController::class);
+    Route::get('invoices/dummy/pdf', [InvoiceController::class, 'downloadInvoice'])->name('invoices.dummy_pdf');
+
 });
 
 require __DIR__ . '/auth.php';

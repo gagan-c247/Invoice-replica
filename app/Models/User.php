@@ -25,7 +25,9 @@ class User extends Authenticatable /*implements JWTSubject*/
         'name',
         'email',
         'password',
-        'status'
+        'status',
+        'google2fa_secret',
+        'google2fa_enabled'
     ];
 
     /**
@@ -36,6 +38,7 @@ class User extends Authenticatable /*implements JWTSubject*/
     protected $hidden = [
         'password',
         'remember_token',
+        'google2fa_secret'
     ];
     protected static function booted()
     {

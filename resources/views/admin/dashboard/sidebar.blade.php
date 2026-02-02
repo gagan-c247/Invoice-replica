@@ -30,18 +30,18 @@
             <li class="sidebar-item">
                 <a class="sidebar-link {{ Route::is('bank.index') ? 'active' : '' }}"
                     href="{{ route('banks.index') }}"><span class="menu-icon iconify"
-                        data-icon="pixel:people-carry-solid"></span>
+                        data-icon="material-symbols:account-balance-outline"></span>
                     <span class="hide-menu">Bank</span>
                 </a>
             </li>
 
-            {{-- <li class="sidebar-item">
+            <li class="sidebar-item">
                 <a class="sidebar-link {{ Route::is('invoices.index') ? 'active' : '' }}"
                     href="{{ route('invoices.index') }}"><span class="menu-icon iconify"
-                        data-icon="pixel:people-carry-solid"></span>
+                        data-icon="material-symbols:request-quote-sharp"></span>
                     <span class="hide-menu">Invoice</span>
                 </a>
-            </li> --}}
+            </li>
 
             {{-- <li class="sidebar-item">
                 <a class="sidebar-link {{ Route::is('admin.get-settings') ? 'active' : '' }}"

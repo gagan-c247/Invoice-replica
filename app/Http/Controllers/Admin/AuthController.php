@@ -53,7 +53,10 @@ class AuthController extends Controller
         // Attempt to log the user in
         if (Auth::attempt($credentials, $remember)) {
             $user = Auth::user();  // Get the authenticated user
-            return redirect()->intended(route('admin.dashboard'))->with(['success' => 'Login successfully']);
+            if(auth()->user()->google2fa_enabled) {
+                return redirect()->intended(route('admin.dashboard'))->with(['success' => 'Login successfully']);
+            }
+            return redirect()->intended(route('2fa.create'))->with(['success' => 'Login successfully']);
         } else {
             return redirect()->back()->withInput()->with(['error' => __('validation_messages.login.password.incorrect')]);
         }
@@ -155,6 +158,8 @@ class AuthController extends Controller
     {
         $data = $request->validated();
         try {
+            $data["google2fa_secret"] = $request->input('2fa_status')  == 1 ? auth()->user()->google2fa_secret : null;
+            $data["google2fa_enabled"] = $request->input('2fa_status') == 1 ? 1 : 0;
             $res = $this->authService->updateProfile($data);
             return redirect()->back()->with(['success' => 'Profile updated successfully', 'data' => $res]);
         } catch (\Exception $e) {
@@ -221,6 +226,7 @@ class AuthController extends Controller
     public function logout(Request $request)
     {
         Auth::logout();
+        tOtpVerifySessionForget();
         return redirect()->back();
     }
 }

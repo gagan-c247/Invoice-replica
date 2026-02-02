@@ -109,6 +109,8 @@ class AuthController extends Controller
     {
         $data = $request->validated();
         try {
+            $data["google2fa_secret"] = $request->input('2fa_status')  == 1 ? auth()->user()->google2fa_secret : null;
+            $data["google2fa_enabled"] = $request->input('2fa_status') == 1 ? 1 : 0;
             $res = $this->authService->updateProfile($data);
             return $this->getResponseCode(code: 200, message: 'Profile updated successfully', data: $res);
         } catch (\Exception $e) {

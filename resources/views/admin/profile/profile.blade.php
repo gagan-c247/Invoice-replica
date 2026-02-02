@@ -73,10 +73,20 @@
                                             <p class="details"><span>:</span> {{ $data['location'] ?? 'N/A' }}</p>
                                         </div>
                                     </div>
+                                    <div class="col-md-6">
+                                        <div class="user-info">
+                                            <p>2FA Status</p>
+                                            <p class="details"><span>:</span> {{ auth()->user()->google2fa_enabled ? 'Enabled' : 'Disabled' }}</p>
+                                        </div>
+                                    </div>
 
                                 </div>
                                 <div class="col-md-12 text-end">
-                                    <button class="btn btn-secondary btn-block" data-bs-toggle="modal"
+                                    <a class="btn {{ auth()->user()->google2fa_enabled ? 'disabled' : 'btn-secondary' }}" href="{{  auth()->user()->google2fa_enabled ?    'javascript:void(0);' : route('2fa.create') }}">
+                                        {{-- <span class="iconify pt-1" data-icon="material-symbols:check-box"></span> --}}
+                                        2FA Settings
+                                    </a>
+                                    <button class="btn btn-secondary btn-block m-2" data-bs-toggle="modal"
                                         data-bs-target="#exampleModal" type="button" id="editProfileButton">
                                         Edit Profile
                                     </button>
@@ -135,6 +145,15 @@
                                     <label for="location">Location <sup>*</sup></label>
                                     <input type="text" id="location" name="location" class="form-control"
                                         value="{{ old('location', auth()->user()->userDetails?->location) }}" required />
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="field">
+                                    <label for="2fa_status">2FA Status <sup>*</sup></label>
+                                    <select id="2fa_status" name="2fa_status" class="form-control" required>
+                                        <option value="0" {{ auth()->user()->google2fa_enabled == 0 ? 'selected' : '' }}>Disabled</option>
+                                        <option value="1" {{ auth()->user()->google2fa_enabled == 1 ? 'selected' : '' }}>Enabled</option>
+                                    </select>
                                 </div>
                             </div>
                         </div>

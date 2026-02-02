@@ -83,37 +83,33 @@ function populateTable(response) {
                 <td>
                     <div class="table-action">
                         <!-- Edit -->
-                     <!-- Edit -->
-<a data-bs-toggle="tooltip"
-   title="Edit ${trimString(data.bank_name ?? 'N/A', 15)}"
-   class="cat-from-button"
-   href="/banks/${data.id}/edit">
+                        <a data-bs-toggle="tooltip"
+                        title="Edit ${trimString(data.project_name ?? 'N/A', 15)}"
+                        class="cat-from-button"
+                        href="/projects/${data.id}/edit">
 
-    <span class="edit">
-        <span class="iconify"
-              data-icon="lucide:edit"
-              data-inline="false"></span>
-    </span>
-</a>
+                            <span class="edit">
+                                <span class="iconify"
+                                    data-icon="lucide:edit"
+                                    data-inline="false"></span>
+                            </span>
+                        </a>
 
-<!-- Delete -->
-<a data-bs-toggle="tooltip"
-   title="Delete ${trimString(data.bank_name ?? 'N/A', 15)}"
-   href="javascript:void(0)"
-   onclick="deleteData(${data.id}, '${trimString(data.bank_name ?? 'N/A', 15)}')">
-
-    <span class="delete">
-        <span class="iconify"
-              data-icon="mi:delete"
-              data-inline="false"></span>
-    </span>
-</a>
-
+                        <!-- Delete -->
+                        <a data-bs-toggle="tooltip"
+                        title="Delete ${trimString(data.project_name ?? 'N/A', 15)}"
+                        href="javascript:void(0)"
+                        onclick="deleteData(${data.id}, '${trimString(data.project_name ?? 'N/A', 15)}')">
+                            <span class="delete">
+                                <span class="iconify"
+                                    data-icon="mi:delete"
+                                    data-inline="false"></span>
+                            </span>
+                        </a>
                     </div>
                 </td>
             </tr>
             `;
-
         });
     } else {
         html = emptyTable(message = "No Projects Available");

@@ -19,7 +19,12 @@ class AdminAuthMiddleware
     {
         // Check if the user is authenticated and has an admin role
         if (Auth::check()) {
-            return $next($request);
+            if(Auth::user()->google2fa_enabled && tOtpVerified()) {
+                return $next($request);
+            }elseif(!Auth::user()->google2fa_enabled) {
+                return redirect()->route('2fa.create');
+            }
+            return redirect()->route('2fa.index');
         }
 
         // Redirect to login if not authenticated or not an admin
