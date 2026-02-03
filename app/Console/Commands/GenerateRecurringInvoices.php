@@ -4,7 +4,7 @@ namespace App\Console\Commands;
 
 use App\Models\Invoice;
 use Illuminate\Console\Command;
-
+use DB;
 class GenerateRecurringInvoices extends Command
 {
     /**
@@ -26,8 +26,7 @@ class GenerateRecurringInvoices extends Command
      */
     public function handle()
     {
-        dd(now()->format('M Y'));
-        $today = Carbon::today();
+        $today = \Carbon\Carbon::today();
 
         $invoices = Invoice::where('invoice_type', 'recurring')
             ->whereDate('next_recurring_date', '<=', $today)
@@ -41,21 +40,18 @@ class GenerateRecurringInvoices extends Command
                 $newInvoice = $invoice->replicate();
                 $newInvoice->invoice_number = Invoice::generateInvoiceNumber();
                 $newInvoice->invoice_date = $today;
-                $newInvoice->invoice_title = now()->format()
+                $newInvoice->invoice_title = now()->format('F Y').' Invoice';
+                // Update next recurring date
+                $newInvoice->next_recurring_date =  $this->nextDate('monthly', $today);
+                $newInvoice->status = 'draft';
+
+
                 $newInvoice->save();
 
-                // Copy line items
-                foreach ($invoice->items as $item) {
-                    $newItem = $item->replicate();
-                    $newItem->invoice_id = $newInvoice->id;
-                    $newItem->save();
-                }
 
-                // Update next recurring date
-                $invoice->next_recurring_date =
-                    $this->nextDate($invoice->recurring_type, $today);
 
-                $invoice->save();
+
+                // $invoice->save();
             });
         }
 

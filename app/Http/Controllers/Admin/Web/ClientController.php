@@ -20,7 +20,7 @@ class ClientController extends Controller
                           ->orWhere('phone', 'LIKE', "%{$search}%");
                 });
             }
-            $allClient = $allClient->paginate(50);
+            $allClient = $allClient->orderByDesc('created_at')->paginate(50);
             return response()->json(['data' => $allClient], 200);
         }
 
