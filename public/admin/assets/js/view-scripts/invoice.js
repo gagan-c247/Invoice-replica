@@ -215,14 +215,13 @@ function updateCatValidation() {
                 number: true,
             },
             total_amount: {
-                required: true,
                 number: true,
             },
             amount_in_words: {
                 required: true,
             },
             note: {
-                required: true,
+                maxlength: 1000,
             },
             status: {
                 required: true,
@@ -351,8 +350,9 @@ function calculateTotals() {
     console.log(discountField);
 
     if (subtotalField) subtotalField.value = total;
-    if (totalField) totalField.value = totalForWords = Math.round(total - (parseFloat(discountField.value) || 0));
-    if (amountInWordsField) amountInWordsField.textContent = numberToWords
+    totalForWords = Math.round(total - (parseFloat(discountField.value) || 0));
+    if (totalField) totalField.value = totalForWords > 0 ? totalForWords : 0;
+    if (amountInWordsField) amountInWordsField.value = numberToWords
                                                             .toWords(totalForWords)
                                                             .replace(/-/g, ' ')  // remove hyphen
                                                             .toUpperCase() + ' DOLLARS ONLY';      // uppercase

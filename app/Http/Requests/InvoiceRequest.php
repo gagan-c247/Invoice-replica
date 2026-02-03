@@ -22,10 +22,10 @@ class InvoiceRequest extends FormRequest
             'sac_code'          => 'nullable|string|max:255',
             // 'currency'          => 'required|string|max:3',
 
-            'subtotal'          => 'required|numeric',
-            'total_amount'      => 'required|numeric',
-            'amount_in_words'   => 'required|string',
-            'note'              => 'required|string',
+            'subtotal'          => 'numeric',
+            'total_amount'      => 'numeric',
+            'amount_in_words'   => 'string',
+            'note'              => 'string|max:1000|nullable',
 
             'status'            => 'required|in:draft,sent,approved,paid',
 
@@ -34,6 +34,22 @@ class InvoiceRequest extends FormRequest
 
             'invoice_items.*.description' => 'required|string',
             'invoice_items.*.amount' => 'required|numeric|min:0',
+        ];
+    }
+
+    public function attribute(): array
+    {
+        return [
+            'invoice_items.*.description' => 'item description',
+            'invoice_items.*.amount' => 'item amount',
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'invoice_items.*.description.required' => 'Item description is required',
+            'invoice_items.*.amount.required' => 'Item amount is required',
         ];
     }
 }

@@ -111,7 +111,7 @@
         {{-- State --}}
         <div class="col-md-4">
             <div class="field">
-                <x-forms.label for="state" text="State" />
+                <x-forms.label for="state" text="State" :required="true" />
                 <input type="text"
                     id="state"
                     name="state"

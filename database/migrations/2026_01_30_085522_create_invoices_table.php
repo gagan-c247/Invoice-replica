@@ -24,10 +24,10 @@ return new class extends Migration
             $table->string('currency')->default('USD');
 
             $table->decimal('subtotal', 12, 2);
-            $table->decimal('discount', 12, 2);
+            $table->decimal('discount', 12, 2)->nullable()->default(0);
             $table->decimal('total_amount', 12, 2);
             $table->text('amount_in_words');
-            $table->text('note');
+            $table->text('note')->nullable();
 
             $table->enum('status', ['draft','sent','approved','paid'])->default('draft');
 

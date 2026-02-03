@@ -17,8 +17,20 @@ class AdminSeeder extends Seeder
     {
         $user = User::create([
             'name' => 'Admin',
-            'email' => 'admin@codebank.com',
-            'password' => 'Codebank@123',
+            'email' => 'gagan.s@chapter247.com',
+            'password' => 'Qaz!654321',
+        ]);
+
+        $user = User::create([
+            'name' => 'Rohit A',
+            'email' => 'Rohit.a@chapter247.com',
+            'password' => 'Qaz!654321',
+        ]);
+
+        $user = User::create([
+            'name' => 'Anand J',
+            'email' => 'anand.j@chapter247.com',
+            'password' => 'Qaz!654321',
         ]);
 
         /**

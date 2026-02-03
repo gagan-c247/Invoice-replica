@@ -180,6 +180,7 @@ function updateCatValidation() {
                 noSpecialChars: true,
             },
             state: {
+                required: true,
                 maxlength: 100,
                 noSpecialChars: true,
             },
@@ -223,6 +224,10 @@ function updateCatValidation() {
             city: {
                 required: clientValidation.create_client.city.required,
                 maxlength: clientValidation.create_client.city.maxlength,
+            },
+            state: {
+                required: clientValidation.create_client.state.required,
+                maxlength: clientValidation.create_client.state.maxlength,
             },
             country: {
                 required: clientValidation.create_client.country.required,

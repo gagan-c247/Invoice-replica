@@ -275,23 +275,47 @@ function submitDataForm() {
                     $(".is-invalid").removeClass("is-invalid");
 
                     // Check if there are validation errors
-                    if (xhr.status === 422) {
+                   if (xhr.status === 422) {
                         var errors = xhr.responseJSON.errors;
 
-                        // Loop through the errors and display them
-                        for (var field in errors) {
-                            var input = $(`[name="${field}"]`);
-                            input.addClass("is-invalid error");
+                        // remove old errors
+                        $(".server-error").remove();
+                        $(".is-invalid").removeClass("is-invalid error");
 
-                            // Create error message element and append it
-                            var errorMessage = `<span class="error server-error invalid-feedback">${errors[field][0]}</span>`;
-                            input.after(errorMessage);
+                        for (var field in errors) {
+                            console.log(field);
+
+                            // convert dot notation to bracket notation
+                            var name = field.replace(/\.(\w+)/g, "[$1]");
+                            console.log(name);
+
+                            var input = $(`[name="${name}"]`);
+
+                            if (input.length) {
+                                input.addClass("is-invalid error");
+
+                                var errorMessage =
+                                    `<span class="error server-error invalid-feedback">` +
+                                    errors[field][0] +
+                                    `</span>`;
+
+                                input.after(errorMessage);
+                            }
                         }
-                    } else {
-                        alert(
-                            "An unexpected error occurred. Please try again."
+
+                        toastr.error(
+                            "Few fields are required to be filled.",
+                            "Error",
+                            {
+                                iconClass: "error",
+                                timeOut: 2000,
+                            }
                         );
+
+                    } else {
+                        alert("An unexpected error occurred. Please try again.");
                     }
+
                 },
             });
         }

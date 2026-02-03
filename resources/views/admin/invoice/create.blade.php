@@ -152,7 +152,7 @@
 
          <div class="col-md-6">
             <div class="field">
-                <x-forms.label for="discount" text="Discount" :required="false" />
+                <x-forms.label for="discount" text="Discount ($)" />
                 <input type="text"
                     id="discount"
                     name="discount"
@@ -167,29 +167,30 @@
 
 
         {{-- Subtotal --}}
-        {{-- <div class="col-md-6">
+        <div class="col-md-6" style="display: none;">
             <div class="field">
-                <x-forms.label for="subtotal" text="Subtotal" :required="true" /> --}}
+                <x-forms.label for="subtotal" text="Subtotal" :required="true" />
                 <input type="hidden"
                     id="subtotal"
                     name="subtotal"
                     class="form-control"
                     value="{{ isset($invoice) ? $invoice->subtotal : old('subtotal') }}" />
-                {{-- @error('subtotal')
+                @error('subtotal')
                     <span class="error-message text-danger">{{ $message }}</span>
                 @enderror
             </div>
-        </div> --}}
+        </div>
 
         {{-- Total Amount --}}
         <div class="col-md-6">
             <div class="field">
-                <x-forms.label for="total_amount" text="Total Amount" :required="true" />
+                <x-forms.label for="total_amount" text="Total Amount"  />
                 <input type="text"
                     id="total_amount"
                     name="total_amount"
                     class="form-control"
-                    value="{{ isset($invoice) ? round($invoice->total_amount) : old('total_amount') }}" />
+                    value="{{ isset($invoice) ? round($invoice->total_amount) : 0 }}"
+                    readonly />
                 @error('total_amount')
                     <span class="error-message text-danger">{{ $message }}</span>
                 @enderror
@@ -197,7 +198,7 @@
         </div>
 
         {{-- Amount In Words --}}
-        {{-- <div class="col-md-12">
+        <div class="col-md-12" style="display:none;">
             <div class="field">
                 <x-forms.label for="amount_in_words" text="Amount In Words" :required="true" /> --}}
                 <input
@@ -206,11 +207,11 @@
                         name="amount_in_words"
                         class="form-control"
                         value="{{ isset($invoice) ? $invoice->amount_in_words : old('amount_in_words') }}" />
-                {{-- @error('amount_in_words')
+                 @error('amount_in_words')
                     <span class="error-message text-danger">{{ $message }}</span>
                 @enderror
             </div>
-        </div> --}}
+        </div>
 
 
         {{-- Status --}}

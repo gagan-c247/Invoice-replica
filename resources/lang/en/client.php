@@ -26,6 +26,10 @@ return [
             'required' => 'City is required',
             'maxlength' => 'Maximum 100 characters allowed',
         ],
+        'state' => [
+            'required' => 'State is required',
+            'maxlength' => 'Maximum 100 characters allowed',
+        ],
         'country' => [
             'required' => 'Country is required',
             'maxlength' => 'Maximum 100 characters allowed',

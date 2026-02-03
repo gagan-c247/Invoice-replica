@@ -34,8 +34,8 @@ class InvoiceController extends Controller
     {
 
         $data = $request->validated();
-        $data['bank_snapshot'] = Bank::find($data['bank_account_id'])->toJson();
-        $data['client_snapshot'] = Client::find($data['client_id'])->toJson();
+        $data['bank_snapshot'] = Bank::find($data['bank_account_id']);
+        $data['client_snapshot'] = Client::find($data['client_id']);
         $data['invoice_number'] = Invoice::generateInvoiceNumber();
         $invoice =Invoice::create($data);
 
