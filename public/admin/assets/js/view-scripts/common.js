@@ -253,12 +253,13 @@ function deleteData(id, name) {
 
 function submitDataForm() {
     $(".dataForm").submit(function (e) {
+        console.log($(this).attr("method"), $(this).attr("action"));
         e.preventDefault();
         var formData = new FormData(this);
         if ($(this).valid()) {
             $.ajax({
                 url: $(this).attr("action"),
-                method: "POST",
+                method: $(this).attr("method"),
                 data: formData,
                 processData: false,
                 contentType: false,

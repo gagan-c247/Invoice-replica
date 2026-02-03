@@ -16,7 +16,7 @@ Route::get('/', function () {
 
 Route::get('/dashboard', function () {
     return view('dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
+})->middleware(['auth'])->name('dashboard');
 
 
     Route::get('2fa', [MultiFactorAuthController::class, 'index'])->name('2fa.index');
@@ -40,6 +40,7 @@ Route::middleware(AdminAuthMiddleware::class, 'auth')->group(function () {
 
     Route::resource('invoices', InvoiceController::class);
     Route::get('invoice/pdf/{id}', [InvoiceController::class, 'downloadInvoice'])->name('invoices.pdf');
+    Route::post('invoice/{id}/change-status', [InvoiceController::class, 'updateStatus'])->name('invoices.pdf');
 
 });
 

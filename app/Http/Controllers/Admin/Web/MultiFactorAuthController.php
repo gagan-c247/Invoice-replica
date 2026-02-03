@@ -94,7 +94,7 @@ class MultiFactorAuthController extends Controller
             auth()->user()->update([
                 'google2fa_enabled' => true
             ]);
-
+            tOtpVerify(true);
             return redirect()->route('admin.dashboard')->with('success', '2FA Enabled');
         }
 

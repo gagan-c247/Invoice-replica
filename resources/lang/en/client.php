@@ -11,12 +11,14 @@ return [
             'maxlength' => 'Maximum 50 characters allowed',
         ],
         'email' => [
+            'required' => 'Email is required',
             'email' => 'Please enter a valid email address',
             'maxlength' => 'Maximum 150 characters allowed',
         ],
         'phone' => [
+            'required' => 'Phone number is required',
             'digits' => 'Only numeric digits are allowed',
-            'maxlength' => 'Maximum 20 characters allowed',
+            'maxlength' => 'Maximum 10 characters allowed',
         ],
         'address_line_1' => [
             'required' => 'Address line 1 is required',

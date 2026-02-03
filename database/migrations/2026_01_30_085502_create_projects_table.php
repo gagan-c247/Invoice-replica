@@ -26,8 +26,9 @@ return new class extends Migration
             $table->boolean('auto_generate_invoice')->default(false);
             $table->string('last_invoiced_month')->nullable();
 
-            $table->boolean('is_billable')->default(true);
-            $table->boolean('is_locked')->default(false);
+
+            // $table->boolean('is_billable')->default(true);
+            // $table->boolean('is_locked')->default(false);
 
             $table->foreignId('created_by')->nullable();
             $table->timestamps();

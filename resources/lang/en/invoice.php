@@ -29,6 +29,10 @@ return [
         'invoice_month' => [
             'required' => 'Invoice month is required',
         ],
+        'sac_code' => [
+            'required' => 'SAC Code is required',
+            'max'      => 'SAC Code must not exceed 10 characters',
+        ],
         'currency' => [
             'required' => 'Currency is required',
         ],

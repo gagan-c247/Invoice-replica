@@ -8,7 +8,7 @@
             <div class="field">
                 <x-forms.label for="client_id" text="Client" :required="true" />
                 <select name="client_id" id="client_id" class="form-select" required>
-                    <option value="">-- Select Client --</option>
+                    <option value="">Select Client</option>
                     @foreach($clients as $client)
                         <option value="{{ $client->id }}"
                             {{ (isset($project) && $project->client_id == $client->id) || old('client_id') == $client->id ? 'selected' : '' }}>

@@ -36,7 +36,6 @@ return new class extends Migration
 
             $table->json('bank_snapshot');
             $table->json('client_snapshot');
-            $table->json('project_snapshot');
 
             $table->foreignId('approved_by')->nullable();
             $table->timestamp('approved_at')->nullable();

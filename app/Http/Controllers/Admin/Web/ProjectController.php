@@ -13,7 +13,16 @@ class ProjectController extends Controller
 
     public function index(Request $request)  {
         if ($request->expectsJson()) {
-            $allProjects = Project::with('client:id,name')->paginate(50);
+
+            $allProjects = Project::query();
+            if($request->has('search') && !empty($request->search)) {
+                $search = $request->search;
+                $allProjects = $allProjects->where(function($query) use ($search) {
+                    $query->where('project_name', 'LIKE', "%{$search}%")
+                          ->orWhere('project_code', 'LIKE', "%{$search}%");
+                });
+            }
+            $allProjects = $allProjects->with('client:id,name')->paginate(50);
             return response()->json(['data' => $allProjects], 200);
         }
         return view('admin.project.index');

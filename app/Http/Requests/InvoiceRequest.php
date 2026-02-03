@@ -18,7 +18,7 @@ class InvoiceRequest extends FormRequest
             'client_id'         => 'required|integer|exists:clients,id',
             'invoice_title'     => 'required|string|max:255',
             'invoice_date'      => 'required|date',
-
+            'invoice_type'      => 'required|in:one-time,recurring',
             'sac_code'          => 'nullable|string|max:255',
             // 'currency'          => 'required|string|max:3',
 

@@ -36,7 +36,7 @@
         {{-- Email --}}
         <div class="col-md-6">
             <div class="field">
-                <x-forms.label for="email" text="Email" />
+                <x-forms.label for="email" text="Email" :required="true" />
                 <input type="email"
                     id="email"
                     name="email"
@@ -51,7 +51,7 @@
         {{-- Phone --}}
         <div class="col-md-6">
             <div class="field">
-                <x-forms.label for="phone" text="Phone Number" />
+                <x-forms.label for="phone" text="Phone Number" :required="true" />
                 <input type="text"
                     id="phone"
                     name="phone"

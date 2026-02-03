@@ -160,11 +160,13 @@ function updateCatValidation() {
                 maxlength: 50,
             },
             email: {
+                required: true,
                 email: true,
                 maxlength: 150,
             },
             phone: {
-                maxlength: 20,
+                required: true,
+                maxlength: 10,
                 digits: true,
             },
             address_line_1: {
@@ -210,10 +212,12 @@ function updateCatValidation() {
                 maxlength: clientValidation.create_client.business_number.maxlength,
             },
             email: {
+                required: clientValidation.create_client.email.required,
                 email: clientValidation.create_client.email.email,
                 maxlength: clientValidation.create_client.email.maxlength,
             },
             phone: {
+                required: clientValidation.create_client.phone.required,
                 maxlength: clientValidation.create_client.phone.maxlength,
                 digits: clientValidation.create_client.phone.digits,
             },

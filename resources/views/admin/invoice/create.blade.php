@@ -79,7 +79,7 @@
         {{-- SAC Code --}}
         <div class="col-md-6">
             <div class="field">
-                <x-forms.label for="sac_code" text="SAC Code" />
+                <x-forms.label for="sac_code" text="SAC Code" :required="true" />
                 <input type="text"
                     id="sac_code"
                     name="sac_code"
@@ -221,8 +221,8 @@
                 <select id="status"
                 name="status"
                 class="form-control">
-                <option value="draft" {{ isset($invoice) && $invoice->status == 'draft' ? 'selected' : '' }}>Draft</option>
-                <option value="sent" {{ isset($invoice) && $invoice->status == 'sent' ? 'selected' : '' }}>Sent</option>
+                    <option value="draft" {{ isset($invoice) && $invoice->status == 'draft' ? 'selected' : '' }}>Draft</option>
+                    <option value="sent" {{ isset($invoice) && $invoice->status == 'sent' ? 'selected' : '' }}>Sent To Owner</option>
                     <option value="approved" {{ isset($invoice) && $invoice->status == 'approved' ? 'selected' : '' }}>Approved</option>
                     <option value="paid" {{ isset($invoice) && $invoice->status == 'paid' ? 'selected' : '' }}>Paid</option>
                 </select>

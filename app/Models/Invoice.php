@@ -34,6 +34,7 @@ class Invoice extends Model
         'approved_by',
         'approved_at',
         'created_by',
+        'invoice_type'
     ];
 
     protected $casts = [
@@ -55,9 +56,14 @@ class Invoice extends Model
 
         $lastInvoice = self::latest('id')->first();
 
-        $number = $lastInvoice ? ((int) filter_var($lastInvoice->invoice_number, FILTER_SANITIZE_NUMBER_INT)) + 1 : 1;
+        if ($lastInvoice && str_starts_with($lastInvoice->invoice_number, $prefix)) {
+            $number = (int) substr($lastInvoice->invoice_number, strlen($prefix)) + 1;
+        } else {
+            $number = 1;
+        }
 
         return $prefix . str_pad($number, 5, '0', STR_PAD_LEFT);
     }
+
 
 }

@@ -158,7 +158,7 @@
         <tr>
             <td>
                 <b>Invoice No :</b> {{ $invoice->invoice_number }}<br>
-                <b>Invoice Date :</b> {{ $invoice->invoice_date }}
+                <b>Invoice Date :</b> {{ $invoice->invoice_date->format('d-m-Y') }}
             </td>
             <td class="right">
                 <b>SAC Code :</b> {{ $invoice->sac_code }}

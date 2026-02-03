@@ -16,7 +16,16 @@ class InvoiceController extends Controller
     public function index(Request $request)
     {
         if ($request->expectsJson()) {
-            $allInvoices = Invoice::paginate(50);
+            $allInvoices = Invoice::query();
+            if($request->has('search')) {
+                $search = $request->input('search');
+                $allInvoices->where(function($query) use ($search) {
+                    $query->where('invoice_number', 'like', "%{$search}%")
+                          ->orWhere('invoice_title', 'like', "%{$search}%")
+                          ->orWhereRaw("JSON_EXTRACT(client_snapshot, '$.name') LIKE ?", ["%{$search}%"]);
+                });
+            }
+            $allInvoices = $allInvoices->paginate(50);
             return response()->json(['data' => $allInvoices], status: 200);
         }
         return view('admin.invoice.index');
@@ -39,10 +48,17 @@ class InvoiceController extends Controller
         $data['invoice_number'] = Invoice::generateInvoiceNumber();
         $invoice =Invoice::create($data);
 
-        if ($invoice) {
-            return redirect()->route('invoices.index')->with('success', __('invoice.create_success', ['attribute' => 'Invoice']));
+      if ($invoice) {
+            return response()->json([
+                'success' => true,
+                'message' => __('invoice.create_success', ['attribute' => 'Invoice']),
+                'data' => $invoice
+            ]);
         } else {
-            return redirect()->back()->with('error', __('invoice.create_failed', ['attribute' => 'Invoice']))->withInput();
+            return response()->json([
+                'success' => false,
+                'message' => __('invoice.create_failed', ['attribute' => 'Invoice'])
+            ], 422);
         }
     }
 
@@ -54,16 +70,26 @@ class InvoiceController extends Controller
         return view('admin.invoice.create', compact('invoice', 'allClient', 'allProject', 'allBank'));
     }
 
-    public function update(InvoiceRequest $request, Invoice $invoice)
+    public function update(InvoiceRequest $request, $id)
     {
-         $data = $request->validated();
+        $data = $request->validated();
         $data['bank_snapshot'] = Bank::find($data['bank_account_id']);
         $data['client_snapshot'] = Client::find($data['client_id']);
-
+        $invoice = Invoice::findOrFail($id);
         $invoice->update($data);
 
-        return redirect()->route('invoices.index')
-            ->with('success', __('invoice.update_success'));
+        if ($invoice) {
+            return response()->json([
+                'success' => true,
+                'message' => __('invoice.update_success', ['attribute' => 'Invoice']),
+                'data' => $invoice
+            ]);
+        } else {
+            return response()->json([
+                'success' => false,
+                'message' => __('invoice.update_failed', ['attribute' => 'Invoice'])
+            ], 422);
+        }
     }
 
     public function destroy(Invoice $invoice)
@@ -108,6 +134,29 @@ class InvoiceController extends Controller
 
         return $mpdf->Output($invoice->invoice_number.'-'.date('Ymdhis').'.pdf', 'I');
 
+    }
+
+
+    public function updateStatus($id)
+    {
+        // 1. Get client from database
+        $invoice = Invoice::findOrFail($id);
+
+        // 2. Get current status
+        $currentStatus = $invoice->status;
+
+        // 3. Update status (example: toggle)
+        $invoice->status = 'paid';
+
+        // 4. Save changes
+        $invoice->save();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Invoice status updated successfully',
+            'old_status' => $currentStatus,
+            'new_status' => $invoice->status
+        ]);
     }
 
 }

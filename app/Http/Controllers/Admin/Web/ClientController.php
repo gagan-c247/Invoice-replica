@@ -11,7 +11,16 @@ class ClientController extends Controller
 {
     public function index(Request $request)  {
         if ($request->expectsJson()) {
-            $allClient = Client::paginate(50);
+            $allClient = Client::query();
+            if($request->has('search') && !empty($request->search)) {
+                $search = $request->search;
+                $allClient = $allClient->where(function($query) use ($search) {
+                    $query->where('name', 'LIKE', "%{$search}%")
+                          ->orWhere('email', 'LIKE', "%{$search}%")
+                          ->orWhere('phone', 'LIKE', "%{$search}%");
+                });
+            }
+            $allClient = $allClient->paginate(50);
             return response()->json(['data' => $allClient], 200);
         }
 
@@ -27,9 +36,16 @@ class ClientController extends Controller
         $client = Client::create($data);
 
         if ($client) {
-            return redirect()->route('clients.index')->with('success', __('client.create_success', ['attribute' => 'Client']));
+            return response()->json([
+                'success' => true,
+                'message' => __('client.create_success', ['attribute' => 'Client']),
+                'data' => $client
+            ]);
         } else {
-            return redirect()->back()->with('error', __('client.create_failed', ['attribute' => 'Client']))->withInput();
+            return response()->json([
+                'success' => false,
+                'message' => __('client.create_failed', ['attribute' => 'Client'])
+            ], 422);
         }
     }
 

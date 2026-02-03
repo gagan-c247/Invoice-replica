@@ -8,7 +8,7 @@
 
             <!-- Heading -->
             <div class="col-md-4 col-12">
-                <h1 class="m-0">Invoices </h1>
+                <h1 class="m-0">Invoices</h1>
             </div>
 
             <!-- Actions -->
@@ -55,6 +55,11 @@
                     <th>
                         <div class="heading">
                             <h6>Total Amount</h6>
+                        </div>
+                    </th>
+                    <th>
+                        <div class="heading">
+                            <h6>Invoice Type</h6>
                         </div>
                     </th>
                     <th>

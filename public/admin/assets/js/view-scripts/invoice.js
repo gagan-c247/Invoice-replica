@@ -43,8 +43,8 @@ function populateTable(response) {
                 <!-- Client -->
                 <td>
                     <div class="info">
-                        <p class="mb-0">
-                            ${data.client_snapshot?.name || 'N/A'}
+                        <p class="mb-0" style="text-transform: capitalize;">
+                            ${ (data.client_snapshot?.name) || 'N/A'}
                         </p>
                     </div>
                 </td>
@@ -67,14 +67,38 @@ function populateTable(response) {
                     </div>
                 </td>
 
-                <!-- Status -->
+                <!-- Invoice Type -->
                 <td>
-                    <span class="badge ${data.status}">
-                        ${data.status || 'draft'}
-                    </span>
+                    <div class="info">
+                        <p class="mb-0 fw-semibold">
+                            ${data.invoice_type == 'recurring' ? 'Recurring' : 'One-time'}
+                        </p>
+                    </div>
                 </td>
 
+                <!-- Status -->
+                <td>`;
 
+                if($.inArray(data.status, ['draft', 'sent', 'paid']) >= 0) {
+                html += `<span class="badge ${data.status}">
+                        ${data.status == 'sent' ? 'Sent to Owner' : data.status}
+                    </span>
+                `;
+                } else {
+                html += `
+                <a  class="change-status" style="text-transform: capitalize;"
+                    href="/invoice/${data.id}/change-status"
+                    data-bs-toggle="tooltip"
+                    title="Click to ${data.status === 'approved' ? 'Paid' : 'Approved'}">
+                    <span class="badge">
+                        ${data.status}
+                    </span>
+                    </a>
+                `;
+                }
+
+                html += `
+                </td>
                 <!-- Created At -->
                 <td>
                     <span>
@@ -85,7 +109,7 @@ function populateTable(response) {
                 <!-- Action -->
                 <td>
                 <!-- PDF Download -->
-                <a data-bs-toggle="tooltip"
+                <a data-bs-toggle="tooltip" target="_blank"
                     title="Download ${trimString(data.invoice_number ?? 'N/A', 15)}"
                     href="/invoice/pdf/${data.id}">
 
@@ -94,22 +118,25 @@ function populateTable(response) {
                                 data-icon="material-symbols:picture-as-pdf"
                                 data-inline="false"></span>
                         </span>
-                    </a>
+                    </a>`;
 
-                    <!-- Edit -->
-                    <a data-bs-toggle="tooltip"
-                    title="Edit ${trimString(data.invoice_number ?? 'N/A', 15)}"
-                    class="cat-from-button"
-                    href="/invoices/${data.id}/edit">
 
-                        <span class="edit">
-                            <span class="iconify"
-                                data-icon="lucide:edit"
-                                data-inline="false"></span>
-                        </span>
-                    </a>
+                    if($.inArray(data.status, ['draft', 'sent']) >= 0) {
+                 html += `<!-- Edit -->
+                        <a data-bs-toggle="tooltip"
+                        title="Edit ${trimString(data.invoice_number ?? 'N/A', 15)}"
+                        class="cat-from-button"
+                        href="/invoices/${data.id}/edit">
 
-                    <!-- Delete -->
+                            <span class="edit">
+                                <span class="iconify"
+                                    data-icon="lucide:edit"
+                                    data-inline="false"></span>
+                            </span>
+                        </a>`;
+                    }
+
+                html +=  `  <!-- Delete -->
                     <a data-bs-toggle="tooltip"
                     title="Delete ${trimString(data.invoice_number ?? 'N/A', 15)}"
                     href="javascript:void(0)"
@@ -157,6 +184,8 @@ function initializeCatForm() {
                 method: "GET",
                 dataType: "html",
                 success: function (response) {
+                    console.log(response);
+
                     $("#globalModal .modal-content").html(response);
                     updateCatValidation();
                     submitDataForm();
@@ -203,7 +232,8 @@ function updateCatValidation() {
                 maxlength: 20,
             },
             sac_code: {
-                maxlength: 255,
+                required: true,
+                maxlength: 10,
             },
             currency: {
                 required: true,
@@ -256,8 +286,9 @@ function updateCatValidation() {
             invoice_date: {
                 required: invoiceValidation.create_invoice.invoice_date.required,
             },
-            invoice_month: {
-                required: invoiceValidation.create_invoice.invoice_month.required,
+            sac_code: {
+                required: invoiceValidation.create_invoice.sac_code.required,
+                maxlength: invoiceValidation.create_invoice.sac_code.max,
             },
             currency: {
                 required: invoiceValidation.create_invoice.currency.required,
@@ -278,12 +309,7 @@ function updateCatValidation() {
             },
             status: {
                 required: invoiceValidation.create_invoice.status.required,
-            },
-            billing_day: {
-                digits: "Billing day must be a valid number",
-                min:    "Billing day must be at least 1",
-                max:    "Billing day cannot exceed 31",
-            },
+            }
         }
     });
 }
