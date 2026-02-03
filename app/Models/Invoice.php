@@ -12,16 +12,16 @@ class Invoice extends Model
     protected $table = 'invoices';
 
     protected $fillable = [
-        'project_id',
         'bank_account_id',
         'client_id',
         'invoice_number',
         'invoice_title',
         'invoice_date',
-        'invoice_month',
+        'discount',
         'sac_code',
         'currency',
         'subtotal',
+        'discount',
         'total_amount',
         'amount_in_words',
         'note',
@@ -30,14 +30,14 @@ class Invoice extends Model
         'billing_day',
         'bank_snapshot',
         'client_snapshot',
-        'project_snapshot',
+        'invoice_items',
         'approved_by',
         'approved_at',
         'created_by',
     ];
 
     protected $casts = [
-        'invoice_date'     => 'date:Y-m-d',
+        'invoice_date'     => 'date:d M Y',
         'approved_at'      => 'datetime',
         'is_recurring'     => 'boolean',
         'bank_snapshot'    => 'array',
@@ -45,5 +45,19 @@ class Invoice extends Model
         'project_snapshot' => 'array',
         'subtotal'         => 'decimal:2',
         'total_amount'     => 'decimal:2',
+        'invoice_items'    => 'array',
+        'created_at'       => 'datetime:d M Y, H:i',
     ];
+
+    public static function generateInvoiceNumber()
+    {
+        $prefix = 'C247';
+
+        $lastInvoice = self::latest('id')->first();
+
+        $number = $lastInvoice ? ((int) filter_var($lastInvoice->invoice_number, FILTER_SANITIZE_NUMBER_INT)) + 1 : 1;
+
+        return $prefix . str_pad($number, 5, '0', STR_PAD_LEFT);
+    }
+
 }

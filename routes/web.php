@@ -39,7 +39,7 @@ Route::middleware(AdminAuthMiddleware::class, 'auth')->group(function () {
     Route::resource('banks', BankController::class);
 
     Route::resource('invoices', InvoiceController::class);
-    Route::get('invoices/dummy/pdf', [InvoiceController::class, 'downloadInvoice'])->name('invoices.dummy_pdf');
+    Route::get('invoice/pdf/{id}', [InvoiceController::class, 'downloadInvoice'])->name('invoices.pdf');
 
 });
 

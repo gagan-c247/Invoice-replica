@@ -7,8 +7,8 @@ $white: #ffffff;
 $black: #000000;
 $bordercolor: #dadce0;
 $waring: #EA3535;
-$bg-sucess: #EBFFEE;
-$sucess-color: #14AE5C;
+$bg-success: #EBFFEE;
+$success-color: #14AE5C;
 $bg-error: #FFEBEB;
 $error-color: #EA3535;
 $bg-warning: #FFFBEB;
@@ -72,3 +72,12 @@ $tertiary-700: shade($tertiary, -20%);
 $tertiary-800: shade($tertiary, -30%);
 $tertiary-900: shade($tertiary, -40%);
 $tertiary-950: shade($tertiary, -50%);
+
+$waring-50: shade($waring, 90%);
+$waring-75: shade($waring, 75%);
+$waring-100: shade($waring, 60%);
+$waring-200: shade($waring, 50%);
+$waring-300: shade($waring, 40%);
+$waring-400: shade($waring, 30%);
+$waring-500: $waring; // Base color
+$waring-600: shade($waring, -10%);

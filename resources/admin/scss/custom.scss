@@ -41,11 +41,11 @@
   /* Success Toast */
 
   .toast.success {
-    // background-color: $bg-sucess;
+    // background-color: $bg-success;
     background-color: $white;
 
     .toast-title {
-      color: $sucess-color !important;
+      color: $success-color !important;
     }
 
     &::before {

@@ -13,19 +13,18 @@ return new class extends Migration
     {
         Schema::create('invoices', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('project_id');
             $table->foreignId('bank_account_id');
             $table->foreignId('client_id');
 
             $table->string('invoice_number')->unique();
             $table->string('invoice_title');
             $table->date('invoice_date');
-            $table->string('invoice_month');
 
             $table->string('sac_code')->nullable();
             $table->string('currency')->default('USD');
 
             $table->decimal('subtotal', 12, 2);
+            $table->decimal('discount', 12, 2);
             $table->decimal('total_amount', 12, 2);
             $table->text('amount_in_words');
             $table->text('note');
@@ -45,7 +44,6 @@ return new class extends Migration
             $table->foreignId('created_by')->nullable();
             $table->timestamps();
 
-            $table->foreign('project_id')->references('id')->on('projects');
             $table->foreign('client_id')->references('id')->on('clients');
             $table->foreign('approved_by')->references('id')->on('users')->nullOnDelete();
             $table->foreign('created_by')->references('id')->on('users')->nullOnDelete();

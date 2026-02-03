@@ -17,7 +17,7 @@
 
                     <!-- Search Input -->
                     <div class="field flex-sm-100">
-                        <x-admin.table-search placeholder="Search by Name, Email" />
+                        <x-admin.table-search placeholder="Search by Client Name" />
                     </div>
 
                     <!-- Filters -->
@@ -49,17 +49,7 @@
                     </th>
                     <th>
                         <div class="heading">
-                            <h6>Project</h6>
-                        </div>
-                    </th>
-                    <th>
-                        <div class="heading">
                             <h6>Invoice Date</h6>
-                        </div>
-                    </th>
-                    <th>
-                        <div class="heading">
-                            <h6>Invoice Month</h6>
                         </div>
                     </th>
                     <th>
@@ -89,4 +79,5 @@
     </script>
     <script src="{{ asset('admin/assets/js/view-scripts/invoice.js') }}"></script>
     <script src="{{ asset('admin/assets/js/view-scripts/common.js') }}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/number-to-words"></script>
 @endsection

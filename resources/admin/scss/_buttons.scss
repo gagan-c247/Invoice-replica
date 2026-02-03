@@ -125,4 +125,19 @@ fieldset:disabled .btn {}
 .btn-group-lg>.btn {}
 
 .btn-sm,
-.btn-group-sm>.btn {}
+.btn-group-sm>.btn {
+    @include min-size(80px, auto);
+    padding: calc($padding-xs + .1rem) $padding-sm;
+    font-size: $font-size-xs;
+}
+
+.btn-danger {
+  border-color: $waring-400;
+  background-color: $waring-75;
+  color: $waring-500;
+
+  &:hover {
+    background-color: $waring-500;
+    color: $white;
+  }
+}

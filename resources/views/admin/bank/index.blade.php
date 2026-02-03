@@ -16,9 +16,9 @@
                 <div class="d-flex flex-wrap gap-2 justify-content-start justify-content-md-end">
 
                     <!-- Search Input -->
-                    <div class="field flex-sm-100">
+                    {{-- <div class="field flex-sm-100">
                         <x-admin.table-search placeholder="Search by Name, Email" />
-                    </div>
+                    </div> --}}
 
                     <!-- Filters -->
                     {{-- @include('admin.user.filter') --}}

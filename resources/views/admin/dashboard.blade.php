@@ -12,30 +12,30 @@
             <div class="dashboard-content mt-3">
                 <div class="row g-3">
                     <div class="col-md-3 col-sm-6 col-12">
-                        <a href="/admin/users">
+                        <a href="{{ route('clients.index') }}">
                             <div class="card">
                                 <div class="icon">
-                                    <span class="menu-icon iconify" data-icon="mynaui:users-solid"></span>
+                                    <span class="menu-icon iconify" data-icon="pixel:tech-companies"></span>
                                 </div>
-                                <h5>Users</h5>
-                                <h4>65,563</h4>
+                                <h5>Clients</h5>
+                                <h4>{{ number_format($clientCount) }}</h4>
                             </div>
                         </a>
                     </div>
 
                     <div class="col-md-3 col-sm-6 col-12">
-                        <a href="/admin/blog">
+                        <a href="{{ route('projects.index') }}">
                             <div class="card">
                                 <div class="icon">
-                                    <span class="menu-icon iconify" data-icon="carbon:blog"></span>
+                                    <span class="menu-icon iconify" data-icon="pixel:people-carry-solid"></span>
                                 </div>
-                                <h5>Blogs</h5>
-                                <h4>65,563</h4>
+                                <h5>Projects</h5>
+                                <h4>{{ number_format($projectCount) }}</h4>
                             </div>
                         </a>
                     </div>
 
-                    <div class="col-md-3 col-sm-6 col-12">
+                    {{-- <div class="col-md-3 col-sm-6 col-12">
                         <a href="/admin/category">
                             <div class="card">
                                 <div class="icon">
@@ -58,8 +58,9 @@
                                 <h4>65,563</h4>
                             </div>
                         </a>
-                    </div>
-                    <div class="col-md-3 col-sm-6 col-12">
+                    </div> --}}
+
+                    {{-- <div class="col-md-3 col-sm-6 col-12">
                         <a href="/admin/coupon">
                             <div class="card">
                                 <div class="icon">
@@ -80,7 +81,7 @@
                                 <h4>65,563</h4>
                             </div>
                         </a>
-                    </div>
+                    </div> --}}
 
                 </div>
             </div>

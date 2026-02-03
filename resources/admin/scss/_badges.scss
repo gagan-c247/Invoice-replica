@@ -6,9 +6,9 @@
   text-transform: capitalize;
   border-radius: $border-radius-xs;
   line-height: $line-height-base;
-  &.sucess{
-    background-color: $bg-sucess;
-    color: $sucess-color;
+  &.success{
+    background-color: $bg-success;
+    color: $success-color;
   }
   &.warning{
     background-color: $bg-error;

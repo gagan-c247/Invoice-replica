@@ -1,1 +1,1 @@
-<label for="{{ $for }}">{{ $text }} @isset($required) <sup>*</sup> @endisset:</label>
+<label for="{{ $for ?? null }}">{{ $text }} @isset($required) <sup>*</sup> @endisset:</label>

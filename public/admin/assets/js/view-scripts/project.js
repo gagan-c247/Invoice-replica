@@ -46,7 +46,7 @@ function populateTable(response) {
 
                 <td>
                     <a class="change-status"
-                    href="/project  /${data.id}/change-status"
+                    href="/project/${data.id}/change-status"
                     data-bs-toggle="tooltip"
                     title="Click to ${data.status != 'active' ? 'Inactive' : 'Active'}">
 
@@ -56,28 +56,6 @@ function populateTable(response) {
                                 : "<span class='badge warning'>Inactive</span>"
                         }
                     </a>
-                </td>
-
-                <td>
-                    <div class="d-flex gap-3 align-items-center">
-                        <div class="info">
-                        <p class="mb-0 badge bg-light text-dark border">
-                            ${data.billing_type === 'one_time' ? 'One Time' : 'Recurring'}
-                        </p>
-                        </div>
-                    </div>
-                </td>
-
-                <td class="text-center">
-                    <strong>${data.default_currency || '—'}</strong>
-                </td>
-
-                <td class="text-center">
-                    <i class="iconify" data-icon="${data.is_billable ? 'material-symbols:check-circle' : 'material-symbols:cancel'}"></i>
-                </td>
-
-                <td class="text-center">
-                    <i class="iconify" data-icon="${data.auto_generate_invoice ? 'material-symbols:check-circle' : 'material-symbols:cancel'}"></i>
                 </td>
 
                 <td>

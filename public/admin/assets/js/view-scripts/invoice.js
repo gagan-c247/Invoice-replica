@@ -49,15 +49,6 @@ function populateTable(response) {
                     </div>
                 </td>
 
-                <!-- Project -->
-                <td>
-                    <div class="info">
-                        <p class="mb-0">
-                            ${data.project_snapshot?.project_name || 'N/A'}
-                        </p>
-                    </div>
-                </td>
-
                 <!-- Invoice Date -->
                 <td>
                     <div class="info">
@@ -67,20 +58,11 @@ function populateTable(response) {
                     </div>
                 </td>
 
-                <!-- Invoice Month -->
-                <td>
-                    <div class="info">
-                        <p class="mb-0">
-                            ${data.invoice_month || 'N/A'}
-                        </p>
-                    </div>
-                </td>
-
                 <!-- Total Amount -->
                 <td>
                     <div class="info">
                         <p class="mb-0 fw-semibold">
-                            ${data.total_amount || '0.00'}
+                            ${'$' + Math.round(data.total_amount || '0')}
                         </p>
                     </div>
                 </td>
@@ -102,6 +84,18 @@ function populateTable(response) {
 
                 <!-- Action -->
                 <td>
+                <!-- PDF Download -->
+                <a data-bs-toggle="tooltip"
+                    title="Download ${trimString(data.invoice_number ?? 'N/A', 15)}"
+                    href="/invoice/pdf/${data.id}">
+
+                        <span class="edit">
+                            <span class="iconify"
+                                data-icon="material-symbols:picture-as-pdf"
+                                data-inline="false"></span>
+                        </span>
+                    </a>
+
                     <!-- Edit -->
                     <a data-bs-toggle="tooltip"
                     title="Edit ${trimString(data.invoice_number ?? 'N/A', 15)}"
@@ -294,3 +288,76 @@ function updateCatValidation() {
         }
     });
 }
+
+
+
+// Invoice form js
+
+let itemIndex = 1;
+
+function addLineItem() {
+    const tableBody = document.getElementById('lineItemsBody');
+
+    const row = `
+        <tr>
+            <td>
+                <input type="text"
+                       name="invoice_items[${itemIndex}][description]"
+                       class="form-control"
+                       >
+            </td>
+
+            <td>
+                <input type="number"
+                       step="0.01"
+                       name="invoice_items[${itemIndex}][amount]"
+                       class="form-control item-amount"
+                       onkeyup="calculateTotals()">
+            </td>
+
+            <td class="text-center">
+                <button type="button"
+                        class="btn btn-sm btn-danger"
+                        onclick="removeLineItem(this)">
+                    ×
+                </button>
+            </td>
+        </tr>
+    `;
+
+    tableBody.insertAdjacentHTML('beforeend', row);
+    itemIndex++;
+}
+
+function removeLineItem(btn) {
+    btn.closest('tr').remove();
+    calculateTotals();
+}
+
+function calculateTotals() {
+    let total = 0;
+
+
+    document.querySelectorAll('.item-amount').forEach(input => {
+        total += parseFloat(input.value) || 0;
+    });
+
+    total = totalForWords =  Math.round(total);
+
+    const subtotalField = document.getElementById('subtotal');
+    const totalField = document.getElementById('total_amount');
+    const amountInWordsField = document.getElementById('amount_in_words');
+    const discountField = document.getElementById('discount');
+    console.log(discountField);
+
+    if (subtotalField) subtotalField.value = total;
+    if (totalField) totalField.value = totalForWords = Math.round(total - (parseFloat(discountField.value) || 0));
+    if (amountInWordsField) amountInWordsField.textContent = numberToWords
+                                                            .toWords(totalForWords)
+                                                            .replace(/-/g, ' ')  // remove hyphen
+                                                            .toUpperCase() + ' DOLLARS ONLY';      // uppercase
+}
+
+
+
+

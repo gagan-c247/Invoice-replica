@@ -36,7 +36,7 @@ class InvoiceController extends Controller
         $data = $request->validated();
         $data['bank_snapshot'] = Bank::find($data['bank_account_id'])->toJson();
         $data['client_snapshot'] = Client::find($data['client_id'])->toJson();
-        $data['project_snapshot'] = Project::find($data['project_id'])->toJson();
+        $data['invoice_number'] = Invoice::generateInvoiceNumber();
         $invoice =Invoice::create($data);
 
         if ($invoice) {
@@ -57,9 +57,9 @@ class InvoiceController extends Controller
     public function update(InvoiceRequest $request, Invoice $invoice)
     {
          $data = $request->validated();
-        $data['bank_snapshot'] = Bank::find($data['bank_account_id'])->toJson();
-        $data['client_snapshot'] = Client::find($data['client_id'])->toJson();
-        $data['project_snapshot'] = Project::find($data['project_id'])->toJson();
+        $data['bank_snapshot'] = Bank::find($data['bank_account_id']);
+        $data['client_snapshot'] = Client::find($data['client_id']);
+
         $invoice->update($data);
 
         return redirect()->route('invoices.index')
@@ -75,29 +75,39 @@ class InvoiceController extends Controller
                 ]);
     }
 
-    public function downloadInvoice()
+    public function downloadInvoice($id)
     {
-        $invoice = [
-            'client' => 'ABC Technologies',
-            'number' => 'INV-001',
-            'amount' => '75000'
+        $invoice = Invoice::findOrFail($id);
+
+        $company = [
+            'name' => 'Chapter247 Infotech',
+            'address' => 'Apollo Gold Plaza',
+            "city_state_country" => 'Indore, India',
+            'email' => 'info@chapter247.com',
+            // 'logo' => asset('admin/images/logo/Chapter247LOGO.png')
+            'logo' => null
         ];
 
-        // Render blade to HTML
-        $html = view('admin.invoice.invoice-dummy-pdf', compact('invoice'))->render();
+        $client = [
+            'name' => $invoice->client_snapshot['name'] ?? null,
+            'address' => $invoice->client_snapshot['address_line_1'].' '.($invoice->client_snapshot['address_line_2'] ?? null),
+            "city_state_country" => $invoice->client_snapshot['city'].' '.$invoice->client_snapshot['state'].' '.$invoice->client_snapshot['country'].' '.$invoice->client_snapshot['postal_code'],
+            'email' => $invoice->client_snapshot['email'] ?? null,
+            'phone' => $invoice->client_snapshot['phone'] ?? null
+        ];
 
-        // Create mPDF instance
-        $mpdf = new Mpdf([
-            'mode' => 'utf-8',
-            'format' => 'A4',
-        ]);
 
+        $html = view('admin.invoice.pdf.template', compact(
+            'invoice',
+            'company',
+            'client'
+        ))->render();
+
+        $mpdf = new Mpdf();
         $mpdf->WriteHTML($html);
 
-        // Download PDF
-        return response($mpdf->Output('invoice.pdf', 'S'))
-            ->header('Content-Type', 'application/pdf')
-            ->header('Content-Disposition', 'attachment; filename="invoice.pdf"');
+        return $mpdf->Output($invoice->invoice_number.'-'.date('Ymdhis').'.pdf', 'I');
+
     }
 
 }

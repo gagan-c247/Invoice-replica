@@ -460,10 +460,10 @@ strong {
 /* Success Toast */
 
 .toast.success {
-  background-color: $bg-sucess;
+  background-color: $bg-success;
 
   .toast-title {
-    color: $sucess-color !important;
+    color: $success-color !important;
   }
 
   &::before {
@@ -923,8 +923,8 @@ ul.gj-list-md li {
   .row {
     .col-md-3:nth-child(1) .card {
       .icon {
-        background-color: $bg-sucess; // Define this variable
-        color: $sucess-color; // Define this variable
+        background-color: $bg-success; // Define this variable
+        color: $success-color; // Define this variable
       }
     }
 

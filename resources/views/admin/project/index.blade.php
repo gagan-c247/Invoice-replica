@@ -18,7 +18,7 @@
 
                     <!-- Search Input -->
                     <div class="field flex-sm-100">
-                        <x-admin.table-search placeholder="Search by Name, Email" />
+                        <x-admin.table-search placeholder="Search by Project Name" />
                     </div>
 
                     <!-- Filters -->
@@ -51,26 +51,6 @@
                     <th>
                         <div class="heading">
                             <h6>Status</h6>
-                        </div>
-                    </th>
-                    <th>
-                        <div class="heading">
-                            <h6>Billing Type</h6>
-                        </div>
-                    </th>
-                    <th>
-                        <div class="heading">
-                            <h6>Currency</h6>
-                        </div>
-                    </th>
-                    <th>
-                        <div class="heading">
-                            <h6>Billable</h6>
-                        </div>
-                    </th>
-                    <th>
-                        <div class="heading">
-                            <h6>Auto Invoice</h6>
                         </div>
                     </th>
                 </x-slot:head>
