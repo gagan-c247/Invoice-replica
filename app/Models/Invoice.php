@@ -34,7 +34,8 @@ class Invoice extends Model
         'approved_by',
         'approved_at',
         'created_by',
-        'invoice_type'
+        'invoice_type',
+        'next_recurring_date'
     ];
 
     protected $casts = [

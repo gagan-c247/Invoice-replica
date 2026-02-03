@@ -147,6 +147,7 @@ class InvoiceController extends Controller
 
         // 3. Update status (example: toggle)
         $invoice->status = 'paid';
+        $invoice->next_recurring_date = now()->nextMonth();
 
         // 4. Save changes
         $invoice->save();
