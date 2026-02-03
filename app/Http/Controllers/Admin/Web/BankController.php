@@ -17,7 +17,7 @@ class BankController extends Controller
     public function index(Request $request)
     {
         if ($request->expectsJson()) {
-            $allBank = Bank::paginate(10);
+            $allBank = Bank::orderByDesc('created_at')->paginate(50);
             return response()->json(['data' => $allBank], 200);
         }
         return view('admin.bank.index');

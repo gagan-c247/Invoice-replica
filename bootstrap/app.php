@@ -30,6 +30,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'user.active' => CheckUserActive::class,
         ]);
     })
+    ->withBindings([
+        Illuminate\Contracts\Console\Kernel::class => App\Console\Kernel::class,
+    ])
     ->withExceptions(function (Exceptions $exceptions) {
         //
     })->create();
