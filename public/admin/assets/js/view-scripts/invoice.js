@@ -392,7 +392,6 @@ function calculateTotals() {
 }
 
  $(document).on('change', '#invoice_type' ,function () {
-    alert("sd");
     if ($(this).val() === 'recurring') {
         $('#interval_wrapper').show();
     } else {

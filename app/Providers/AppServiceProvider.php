@@ -2,7 +2,9 @@
 
 namespace App\Providers;
 
+use App\Models\Invoice;
 use Illuminate\Support\ServiceProvider;
+use App\Observers\InvoiceObserver;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -19,6 +21,6 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        Invoice::observe(InvoiceObserver::class);
     }
 }

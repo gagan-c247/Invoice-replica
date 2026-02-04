@@ -249,7 +249,7 @@
             </div>
         </div>
 
-        <div class="col-md-6" id="interval_wrapper" style="{{  $invoice->invoice_type != "recurring" ? 'display:none;' : '' }}">
+        <div class="col-md-6" id="interval_wrapper" style="{{  isset($invoice) && $invoice->invoice_type != "recurring" ? '' : 'display:none;' }}">
             <div class="field">
                 <x-forms.label for="interval" text="Interval" :required="true" />
                 <select id="interval"
