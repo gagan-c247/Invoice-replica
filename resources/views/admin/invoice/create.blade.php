@@ -6,26 +6,26 @@
         {{-- Client --}}
         <div class="col-md-6">
             <div class="field">
-                <x-forms.label for="client_id" text="Client" :required="true" />
-                <select id="client_id"
-                        name="client_id"
-                        class="form-control">
-                        <option selected disabled>Select Client</option>
-                    @foreach ($allClient as $client)
-                        <option value="{{ $client->id }}"
-                            {{ (isset($invoice) && $invoice->client_id == $client->id) || old('client_id') == $client->id ? 'selected' : '' }}>
-                            {{ $client->name }}
+                <x-forms.label for="project_id" text="Project" :required="true" />
+                <select id="project_id"
+                        name="project_id"
+                        class="form-select">
+                        <option selected disabled>Select Project</option>
+                    @foreach ($allProject as $project)
+                        <option value="{{ $project->id }}"
+                            {{ (isset($invoice) && $invoice->project_id == $project->id) || old('project_id') == $project->id ? 'selected' : '' }}>
+                            {{ $project->project_name }}
                         </option>
                     @endforeach
                 </select>
-                @error('client_id')
+                @error('project_id')
                     <span class="error-message text-danger">{{ $message }}</span>
                 @enderror
             </div>
         </div>
 
         {{-- Bank Account --}}
-        <div class="col-md-6">
+        {{-- <div class="col-md-6">
             <div class="field">
                 <x-forms.label for="bank_account_id" text="Bank Account" :required="true" />
                 <select id="bank_account_id"
@@ -42,10 +42,10 @@
                     <span class="error-message text-danger">{{ $message }}</span>
                 @enderror
             </div>
-        </div>
+        </div> --}}
 
         {{-- Invoice Title --}}
-        <div class="col-md-12">
+        <div class="col-md-6">
             <div class="field">
                 <x-forms.label for="invoice_title" text="Invoice Title" :required="true" />
                 <input type="text"
@@ -104,7 +104,9 @@
                             <th width="5%" class="text-center">
                                 <button type="button"
                                         class="btn btn-secondary btn-sm"
-                                        onclick="addLineItem()">+</button>
+                                        onclick="addLineItem()">
+                                    <span class="iconify" data-icon="material-symbols:add" data-inline="false"></span>
+                                </button>
                             </th>
                         </tr>
                     </thead>
@@ -137,9 +139,9 @@
 
                             <td class="text-center">
                                 <button type="button"
-                                        class="btn btn-danger btn-sm"
-                                        onclick="removeLineItem(this)">
-                                    ×
+                                        class=" {{ $index == 0 ? 'btn-disabled btn-disabled-danger' : 'btn btn-danger' }} btn-sm"
+                                    {{ $index == 0 ? 'disabled' : 'onclick="removeLineItem(this)' }}>
+                                    <span class="iconify" data-icon="material-symbols:check-indeterminate-small-rounded" data-inline="false"></span>
                                 </button>
                             </td>
                         </tr>
@@ -157,7 +159,7 @@
                     id="discount"
                     name="discount"
                     class="form-control"
-                    value="{{ isset($invoice) ? $invoice->discount : old('discount') }}"
+                    value="{{ isset($invoice) and $invoice->discount > 0 ? $invoice->discount : old('discount') }}"
                     onkeyup="calculateTotals()" />
                 @error('discount')
                     <span class="error-message text-danger">{{ $message }}</span>
@@ -220,7 +222,7 @@
                 <x-forms.label for="status" text="Status" :required="true" />
                 <select id="status"
                 name="status"
-                class="form-control">
+                class="form-select">
                     <option value="draft" {{ isset($invoice) && $invoice->status == 'draft' ? 'selected' : '' }}>Draft</option>
                     <option value="sent" {{ isset($invoice) && $invoice->status == 'sent' ? 'selected' : '' }}>Sent To Owner</option>
                     <option value="approved" {{ isset($invoice) && $invoice->status == 'approved' ? 'selected' : '' }}>Approved</option>
@@ -237,7 +239,7 @@
                 <x-forms.label for="invoice_type" text="Invoice Type" :required="true" />
                 <select id="invoice_type"
                         name="invoice_type"
-                        class="form-control">
+                        class="form-select">
                         <option value="one-time" {{ isset($invoice) && $invoice->invoice_type == 'one-time' ? 'selected' : '' }}>One-Time</option>
                         <option value="recurring" {{ isset($invoice) && $invoice->invoice_type == 'recurring' ? 'selected' : '' }}>Recurring</option>
                     </select>

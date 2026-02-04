@@ -141,3 +141,17 @@ fieldset:disabled .btn {}
     color: $white;
   }
 }
+
+
+.btn-disabled {
+    border: 1px solid;
+    padding: calc($padding-sm + .1rem) $padding-md;
+    border-radius: $border-radius-sm;
+    font-weight: $font-weight-500;
+    font-size: $font-size-sm;
+}
+
+.btn-disabled-danger {
+  color: $waring-100;
+
+}

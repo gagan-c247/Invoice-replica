@@ -14,8 +14,9 @@ class InvoiceRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'bank_account_id'   => 'required|integer|exists:bank_accounts,id',
-            'client_id'         => 'required|integer|exists:clients,id',
+            // 'bank_account_id'   => 'required|integer|exists:bank_accounts,id',
+            // 'client_id'         => 'required|integer|exists:clients,id',
+            'project_id'         => 'required|integer|exists:projects,id',
             'invoice_title'     => 'required|string|max:255',
             'invoice_date'      => 'required|date',
             'invoice_type'      => 'required|in:one-time,recurring',
@@ -24,6 +25,7 @@ class InvoiceRequest extends FormRequest
 
             'subtotal'          => 'numeric',
             'total_amount'      => 'numeric',
+            'discount'      => 'numeric|gte:1',
             'amount_in_words'   => 'string',
             'note'              => 'string|max:1000|nullable',
 
@@ -50,6 +52,8 @@ class InvoiceRequest extends FormRequest
         return [
             'invoice_items.*.description.required' => 'Item description is required',
             'invoice_items.*.amount.required' => 'Item amount is required',
+            'discount.gte' => 'Discount must be greater than equal 1.
+'
         ];
     }
 }

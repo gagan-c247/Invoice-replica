@@ -19,7 +19,7 @@
         </div>
 
         {{-- Business Number --}}
-        <div class="col-md-6">
+        <div class="col-md-4">
             <div class="field">
                 <x-forms.label for="business_number" text="Business Number / Tax ID" />
                 <input type="text"
@@ -34,7 +34,7 @@
         </div>
 
         {{-- Email --}}
-        <div class="col-md-6">
+        <div class="col-md-4">
             <div class="field">
                 <x-forms.label for="email" text="Email" :required="true" />
                 <input type="email"
@@ -49,7 +49,7 @@
         </div>
 
         {{-- Phone --}}
-        <div class="col-md-6">
+        <div class="col-md-4">
             <div class="field">
                 <x-forms.label for="phone" text="Phone Number" :required="true" />
                 <input type="text"
@@ -131,7 +131,7 @@
                     id="country"
                     name="country"
                     class="form-control"
-                    value="{{ isset($client) ? $client->country : old('country', 'India') }}" />
+                    value="{{ isset($client) ? $client->country : old('country') }}" />
                 @error('country')
                     <span class="error-message text-danger">{{ $message }}</span>
                 @enderror

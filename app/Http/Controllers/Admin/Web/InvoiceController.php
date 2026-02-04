@@ -36,15 +36,18 @@ class InvoiceController extends Controller
         $allClient = Client::get();
         $allProject = Project::get();
         $allBank = Bank::orderByDesc('is_default')->get();
-        return view('admin.invoice.create',compact('allClient','allProject','allBank'));
+        return view('admin.invoice.create',compact('allClient','allProject','allBank'))->render();
     }
 
     public function store(InvoiceRequest $request)
     {
 
         $data = $request->validated();
-        $data['bank_snapshot'] = Bank::find($data['bank_account_id']);
-        $data['client_snapshot'] = Client::find($data['client_id']);
+        $data['bank_snapshot'] = $bank = Bank::orderByDesc('is_default')->first();
+        $data['bank_account_id'] = $bank->id;
+        $data['project_snapshot'] = $project =Project::find($data['project_id']);
+        $data['client_snapshot'] = Client::find($project->client_id);
+        $data['client_id'] = $project->client_id;
         $data['invoice_number'] = Invoice::generateInvoiceNumber();
         $invoice =Invoice::create($data);
 
@@ -73,8 +76,11 @@ class InvoiceController extends Controller
     public function update(InvoiceRequest $request, $id)
     {
         $data = $request->validated();
-        $data['bank_snapshot'] = Bank::find($data['bank_account_id']);
-        $data['client_snapshot'] = Client::find($data['client_id']);
+        $data['bank_snapshot'] = $bank = Bank::orderByDesc('is_default')->first();
+        $data['bank_account_id'] = $bank->id;
+        $data['project_snapshot'] = $project =Project::find($data['project_id']);
+        $data['client_snapshot'] = Client::find($project->client_id);
+        $data['client_id'] = $project->client_id;
         $invoice = Invoice::findOrFail($id);
         $invoice->update($data);
 
@@ -147,7 +153,7 @@ class InvoiceController extends Controller
 
         // 3. Update status (example: toggle)
         $invoice->status = 'paid';
-        $invoice->next_recurring_date = now()->nextMonth();
+        $invoice->next_recurring_date = now()->copy()->addMonth();
 
         // 4. Save changes
         $invoice->save();

@@ -30,7 +30,6 @@
             min-height: 80px;
         }
 
-        /* Support long addresses */
         .address-block {
             white-space: normal;
             word-wrap: break-word;
@@ -55,7 +54,6 @@
             vertical-align: top;
         }
 
-        /* Prevent row break across pages */
         tr {
             page-break-inside: avoid;
         }
@@ -81,13 +79,11 @@
             page-break-inside: avoid;
         }
 
-        /* Item description safe wrapping */
         .item-desc {
             word-wrap: break-word;
             white-space: normal;
         }
 
-        /* Footer safe margin */
         .footer-space {
             margin-top: 25px;
         }
@@ -117,8 +113,7 @@
         <tr>
             <td width="50%">
                 <div class="box">
-                    <b>Your details :</b><br>
-                    FROM<br><br>
+                    <b>FROM :</b><br>
 
                     <div class="address-block">
                         <b>{{ $company['name'] }}</b><br>
@@ -126,17 +121,16 @@
                         {{ $company['city_state_country'] }}<br>
                         {{ $company['email'] }}<br>
 
-                        {{-- Optional extra fields --}}
                         {{ $company['phone'] ?? '' }}<br>
                         {{ $company['gst'] ?? '' }}
                     </div>
                 </div>
             </td>
 
-            <td width="50%">
+            <td width="50%" style="text-transform: capitalize;">
                 <div class="box">
-                    <b>Client's details :</b><br>
-                    TO<br><br>
+                    <b>TO :</b><br>
+
 
                     <div class="address-block">
                         <b>{{ $client['name'] }}</b><br>
@@ -144,7 +138,6 @@
                         {{ $client['city_state_country'] }}<br>
                         {{ $client['email'] }}<br>
 
-                        {{-- Optional extra fields --}}
                         {{ $client['phone'] ?? '' }}<br>
                         {{ $client['gst'] ?? '' }}
                     </div>
@@ -171,7 +164,7 @@
         <thead>
             <tr>
                 <th width="75%">Item</th>
-                <th width="25%" class="right">Subtotal</th>
+                <th width="25%" class="right">Amount ($)</th>
             </tr>
         </thead>
 
@@ -200,21 +193,15 @@
             </td>
         </tr>
 
-        <tr>
-            <td></td>
-            <td>Discount (-)</td>
-            <td class="right">
-                ${{ number_format($invoice->discount, 2) }}
-            </td>
-        </tr>
-
-        {{-- <tr>
-            <td></td>
-            <td class="bold">Total</td>
-            <td class="right bold">
-                ${{ number_format($invoice->total_amount, 2) }}
-            </td>
-        </tr> --}}
+        <?php if($invoice->discount > 0) { ?>
+             <tr>
+                <td></td>
+                <td>Discount (-)</td>
+                <td class="right">
+                    ${{ number_format($invoice->discount, 2) }}
+                </td>
+            </tr>
+        <?php } ?>
     </table>
 
     <table class="mt-20 amount-in-words">
@@ -234,6 +221,21 @@
         </tr>
     </table>
 
+    <!-- Bank Details Added -->
+    <table class="mt-20">
+        <tr>
+            <td width="60%">
+                <b>Bank Details</b><br><br>
+                Bank Name: ABC Bank Ltd.<br>
+                Account Name: Chapter247 Infotech Pvt Ltd<br>
+                Account Number: 123456789012<br>
+                IFSC Code: ABCD0001234<br>
+                {{-- Branch: Indore Main Branch<br> --}}
+                {{-- SWIFT Code: ABCDINBBXXX --}}
+            </td>
+            <td width="40%"></td>
+        </tr>
+    </table>
 
 </div>
 

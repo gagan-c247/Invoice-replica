@@ -84,6 +84,90 @@
                     </div> --}}
 
                 </div>
+                <div class="row g-3 mt-3">
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header" style="text-align: left">
+                                <h3>Monthly Invoices</h3>
+                            </div>
+                            <div class="card-body table-wrapper">
+                                <div class="row mb-3">
+                                    <!-- Client Filter -->
+                                    <div class="col-md-4">
+                                       <div class="field">
+                                            <select name="client_id" id="client_id" class="form-select">
+                                                <option value="">All Clients</option>
+                                                <!-- Loop clients -->
+                                                @foreach($allClient as $client)
+                                                    <option value="{{ $client->id }}">{{ $client->name }}</option>
+                                                @endforeach
+                                            </select>
+                                       </div>
+                                    </div>
+
+                                    <!-- Project Filter -->
+                                    <div class="col-md-4">
+                                        <div class="field">
+                                            <select name="project_id" id="project_id" class="form-select">
+                                            <option value="">All Projects</option>
+                                            <!-- Loop projects -->
+                                            @foreach($allProject as $project)
+                                                <option value="{{ $project->id }}">{{ $project->project_name }}</option>
+                                            @endforeach
+                                        </select>
+                                        </div>
+                                    </div>
+
+                                    <!-- Status Filter -->
+                                    <div class="col-md-4">
+                                        <div class="field">
+                                            <select name="status" id="status" class="form-select">
+                                                <option value="">All Status</option>
+                                                <option value="draft">Draft</option>
+                                                <option value="sent">Sent to Owner</option>
+                                                <option value="approved">Approved</option>
+                                                <option value="paid">Paid</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="table-responsive">
+                                    <table class="table table-striped">
+                                        <thead>
+                                            <tr>
+                                                <th width="50%">Month</th>
+                                                <th width="25%">Total Invoice</th>
+                                                <th width="25%">Total ($)</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach ($monthlyInvoices as $invoice)
+                                                <tr>
+                                                    <td>
+                                                        <div class="d-flex gap-3">
+                                                            <div class="info">
+                                                                {{ $invoice->invoice_month ?? 0 }}
+                                                            </div>
+                                                        </div>
+                                                    </td>
+
+                                                    <td>
+                                                        {{ $invoice->invoice_count ?? 0}}
+                                                    </td>
+
+                                                    <td>
+                                                        ${{ $invoice->monthly_total ? number_format($invoice->monthly_total) : 0 }}
+                                                    </td>
+                                                </tr>
+                                            @endforeach
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
     </main>
 @endsection

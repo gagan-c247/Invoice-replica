@@ -14,6 +14,7 @@ class Invoice extends Model
     protected $fillable = [
         'bank_account_id',
         'client_id',
+        'project_id',
         'invoice_number',
         'invoice_title',
         'invoice_date',
@@ -30,6 +31,7 @@ class Invoice extends Model
         'billing_day',
         'bank_snapshot',
         'client_snapshot',
+        'project_snapshot',
         'invoice_items',
         'approved_by',
         'approved_at',
@@ -57,7 +59,9 @@ class Invoice extends Model
 
         $lastInvoice = self::latest('id')->first();
 
+
         if ($lastInvoice && str_starts_with($lastInvoice->invoice_number, $prefix)) {
+            \Log::info($lastInvoice->invoice_number);
             $number = (int) substr($lastInvoice->invoice_number, strlen($prefix)) + 1;
         } else {
             $number = 1;

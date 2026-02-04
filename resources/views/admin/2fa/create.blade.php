@@ -1,51 +1,53 @@
-@extends('admin.dashboard.layout',["title" => "2FA Settings"])
+@extends('admin.auth.common.app',["title"=>"Two Factor Authentication"  ])
 @section('content')
-    <main class="body-wrapper">
-        <x-admin.breadcrumb :items="[
-            ['label' => 'Dashboard', 'url' => route('admin.dashboard'), 'active' => false],
-            ['label' => 'My Profile', 'url' => route('admin.profile'), 'active' => false],
-            ['label' => '2FA Settings', 'url' => '#', 'active' => true],
-        ]" />
-        {{-- @include('admin.dashboard.breadcrumb') --}}
-        <div class="page-wrapper">
-            <!-- Page-Title -->
-            <div class="row justify-content-between align-items-center mb-3">
-                <div class="col-12 col-sm-auto">
-                    <h1 class="m-0">2FA Settings</h1>
-                </div>
-            </div>
-            <!-- Inner-wrapper -->
-            <div class="inner-wrapper">
-                <!-- Elements-design -->
-                <div class="input-wrapper">
-                    <form action="{{ route('2fa.verify') }}" method="POST">
-                        @csrf
-                        <div class="row gy-3">
-                            <div class="col-lg-8 col-xl-8 col-md-12 mx-auto">
-                                <div class="user-information">
-                                    <div class="row">
-                                        <div class="col-md-12 text-center">
-                                            <h3>Scan this QR Code in Google Authenticator</h3>
-                                            <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data={{ $qrCodeUrl }}" >
-                                        </div>
-                                        <div class="col-md-3"></div>
-                                        <div class="col-md-6 ">
-                                            <div class="field">
-                                                <label for="code">2FA Code <sup>*</sup></label>
-                                                <input type="text" id="code" name="code" class="form-control" />
-                                                @error('code')
-                                                    <span class="error error-message">{{ $message }}</span>
-                                                @enderror
-                                            </div>
-                                        </div>
-                                        <div class="col-md-12 text-center mt-2">
-                                            <button type="submit" class="btn btn-secondary">Update</button>
-                                        </div>
+    <main class="login-wrapper">
+        <div class="container-flud h-100">
+            <div class="row align-items-center h-100">
+                <div class="col-md-6 col-lg-5 col-xl-4 mx-auto">
+                    <div class="login">
+                        <div class="login-card">
+                            <div class="card-header">
+                                <img src="{{ asset('admin/images/logo/Chapter247LOGO.png') }}{{-- asset('admin/images/logo.svg') --}}" class="light-logo" width="250" alt="brand-logo" />
+                            </div>
+                            <div class="login-form">
+                                <h1> Setup Google Authenticator</h1>
+                                <div class="row mt-4">
+                                    <div class="col-md-12 text-center">
+                                        <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data={{ $qrCodeUrl }}" style="height:90px;width:auto;">
                                     </div>
                                 </div>
+
+                            <form id="login-form" autocomplete="off" {{-- -class="{{ route('admin.login.verification') }}" --}}
+                            class="{{ route('2fa.verify') }}"
+                                    method="POST">
+                                    @csrf
+                                    <div class="field mb-3">
+                                        <label for="fieldname">Authentication Code <sup>*</sup></label>
+                                        <input type="text" id="code" name="code" class="form-control" placeholder="******"
+                                            value="{{ old('code') }}" />
+                                        @error('code')
+                                            <span id="code-error" class="error">{{ $message }}</span>
+                                        @enderror
+                                        @if (session('error'))
+                                            <span class="error server-error">{{ session('error') }}</span>
+                                        @endif
+                                    </div>
+                                    <button class="btn btn-secondary btn-block w-100 mt-4 mb-4" type="submit"
+                                        id="login">
+                                        Verify & Continue
+                                    </button>
+                                </form>
                             </div>
                         </div>
-                    </form>
+                    </div>
+                    <div class="copyright-text text-center">
+                        <p>Ⓒ {{ Carbon\Carbon::now()->year }}  {{ config('app.name') }}. All rights reserved.</p>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4 col-xl-4 ml-auto d-none d-lg-block">
+                    <div class="banner-image">
+                        <img src="{{ asset('admin/images/login-banner.webp') }}" class="img-fluid" alt="Login Banner" />
+                    </div>
                 </div>
             </div>
         </div>

@@ -11,7 +11,7 @@
                             </div>
                             <div class="login-form">
                                 <h1>Login to your account</h1>
-                                <p>Welcome back, Please log in to manage and oversee the platform.
+                                <p>Welcome back, Please login to manage and oversee the platform.
                                 </p>
                                 <form id="login-form" autocomplete="off" class="{{ route('admin.login.post') }}"
                                     method="POST">

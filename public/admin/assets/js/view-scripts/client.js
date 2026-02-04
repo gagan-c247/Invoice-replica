@@ -166,7 +166,7 @@ function updateCatValidation() {
             },
             phone: {
                 required: true,
-                maxlength: 10,
+                maxlength: 15,
                 digits: true,
             },
             address_line_1: {
@@ -192,13 +192,13 @@ function updateCatValidation() {
                 noSpecialChars: true,
             },
             postal_code: {
-                maxlength: 20,
+                maxlength: 8,
             },
             status: {
                 required: true,
             },
             notes: {
-                maxlength: 500,
+                maxlength: 1000,
             },
         },
 

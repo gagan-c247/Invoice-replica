@@ -15,6 +15,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('bank_account_id');
             $table->foreignId('client_id');
+            $table->foreignId('project_id');
 
             $table->string('invoice_number')->unique();
             $table->string('invoice_title');
@@ -36,6 +37,7 @@ return new class extends Migration
 
             $table->json('bank_snapshot');
             $table->json('client_snapshot');
+            $table->json('project_snapshot');
 
             $table->date('next_recurring_date')->nullable();
 
@@ -46,6 +48,7 @@ return new class extends Migration
             $table->timestamps();
 
             $table->foreign('client_id')->references('id')->on('clients');
+            $table->foreign('project_id')->references('id')->on('projects');
             $table->foreign('approved_by')->references('id')->on('users')->nullOnDelete();
             $table->foreign('created_by')->references('id')->on('users')->nullOnDelete();
         });

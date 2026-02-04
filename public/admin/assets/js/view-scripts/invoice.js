@@ -344,7 +344,7 @@ function addLineItem() {
                 <button type="button"
                         class="btn btn-sm btn-danger"
                         onclick="removeLineItem(this)">
-                    ×
+                     <span class="iconify" data-icon="material-symbols:check-indeterminate-small-rounded" data-inline="false"></span>
                 </button>
             </td>
         </tr>
