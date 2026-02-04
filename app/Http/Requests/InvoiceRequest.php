@@ -20,12 +20,14 @@ class InvoiceRequest extends FormRequest
             'invoice_title'     => 'required|string|max:255',
             'invoice_date'      => 'required|date',
             'invoice_type'      => 'required|in:one-time,recurring',
+            'interval' => 'required_if:invoice_type,recurring|in:daily,weekly,monthly,yearly',
+
             'sac_code'          => 'nullable|string|max:255',
             // 'currency'          => 'required|string|max:3',
 
             'subtotal'          => 'numeric',
             'total_amount'      => 'numeric',
-            'discount'      => 'numeric|gte:1',
+            'discount'      =>  'nullable|numeric|gte:1',
             'amount_in_words'   => 'string',
             'note'              => 'string|max:1000|nullable',
 
@@ -52,8 +54,8 @@ class InvoiceRequest extends FormRequest
         return [
             'invoice_items.*.description.required' => 'Item description is required',
             'invoice_items.*.amount.required' => 'Item amount is required',
-            'discount.gte' => 'Discount must be greater than equal 1.
-'
+            'discount.gte' => 'Discount must be greater than equal 1',
+            'interval.required_if' => 'Interval is required for recurring invoices'
         ];
     }
 }

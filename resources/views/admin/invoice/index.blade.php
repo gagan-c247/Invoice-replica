@@ -69,6 +69,11 @@
                     </th>
                     <th>
                         <div class="heading">
+                            <h6>Approve By</h6>
+                        </div>
+                    </th>
+                    <th>
+                        <div class="heading">
                             <h6>Created At</h6>
                         </div>
                     </th>

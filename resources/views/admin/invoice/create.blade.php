@@ -236,15 +236,32 @@
 
         <div class="col-md-6">
             <div class="field">
-                <x-forms.label for="invoice_type" text="Invoice Type" :required="true" />
-                <select id="invoice_type"
-                        name="invoice_type"
-                        class="form-select">
-                        <option value="one-time" {{ isset($invoice) && $invoice->invoice_type == 'one-time' ? 'selected' : '' }}>One-Time</option>
-                        <option value="recurring" {{ isset($invoice) && $invoice->invoice_type == 'recurring' ? 'selected' : '' }}>Recurring</option>
-                    </select>
+                    <x-forms.label for="invoice_type" text="Invoice Type" :required="true" />
+                    <select id="invoice_type"
+                    name="invoice_type"
+                    class="form-select">
+                    <option value="one-time" {{ isset($invoice) && $invoice->invoice_type == 'one-time' ? 'selected' : '' }}>One-Time</option>
+                    <option value="recurring" {{ isset($invoice) && $invoice->invoice_type == 'recurring' ? 'selected' : '' }}>Recurring</option>
+                </select>
                 @error('invoice_type')
                 <span class="error-message text-danger">{{ $message }}</span>
+                @enderror
+            </div>
+        </div>
+
+        <div class="col-md-6" id="interval_wrapper" style="{{  $invoice->invoice_type != "recurring" ? 'display:none;' : '' }}">
+            <div class="field">
+                <x-forms.label for="interval" text="Interval" :required="true" />
+                <select id="interval"
+                name="interval"
+                class="form-select">
+                    <option value="daily" {{ isset($invoice) && $invoice->interval == 'daily' ? 'selected' : '' }}>Daily</option>
+                    <option value="weekly" {{ isset($invoice) && $invoice->interval == 'weekly' ? 'selected' : '' }}>Weekly</option>
+                    <option value="monthly" {{ isset($invoice) && $invoice->interval == 'monthly' ? 'selected' : '' }}>Monthly</option>
+                    <option value="yearly" {{ isset($invoice) && $invoice->interval == 'yearly' ? 'selected' : '' }}>Yearly</option>
+                </select>
+                @error('status')
+                    <span class="error-message text-danger">{{ $message }}</span>
                 @enderror
             </div>
         </div>

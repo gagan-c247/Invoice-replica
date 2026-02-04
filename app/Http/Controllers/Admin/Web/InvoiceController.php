@@ -16,7 +16,7 @@ class InvoiceController extends Controller
     public function index(Request $request)
     {
         if ($request->expectsJson()) {
-            $allInvoices = Invoice::query();
+            $allInvoices = Invoice::query()->with('approve:id,name');
             if($request->has('search')) {
                 $search = $request->input('search');
                 $allInvoices->where(function($query) use ($search) {
@@ -82,6 +82,12 @@ class InvoiceController extends Controller
         $data['client_snapshot'] = Client::find($project->client_id);
         $data['client_id'] = $project->client_id;
         $invoice = Invoice::findOrFail($id);
+
+        if ($data['status'] == 'approved') {
+            $data['approved_at'] = now();
+            $data['approved_by'] = auth()->id();
+        }
+
         $invoice->update($data);
 
         if ($invoice) {

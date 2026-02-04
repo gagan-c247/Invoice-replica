@@ -99,6 +99,14 @@ function populateTable(response) {
 
                 html += `
                 </td>
+
+                <!-- Approver -->
+
+                <td data-bs-toggle="tooltip"
+                     ${data.approved_at ? 'title="Approved At '+data.approved_at+'"' : ''}
+                     >
+                    ${data?.approve?.name ?? 'N/A'}
+                </td>
                 <!-- Created At -->
                 <td>
                     <span>
@@ -184,7 +192,6 @@ function initializeCatForm() {
                 method: "GET",
                 dataType: "html",
                 success: function (response) {
-                    console.log(response);
 
                     $("#globalModal .modal-content").html(response);
                     updateCatValidation();
@@ -384,6 +391,14 @@ function calculateTotals() {
                                                             .toUpperCase() + ' DOLLARS ONLY';      // uppercase
 }
 
+ $(document).on('change', '#invoice_type' ,function () {
+    alert("sd");
+    if ($(this).val() === 'recurring') {
+        $('#interval_wrapper').show();
+    } else {
+        $('#interval_wrapper').hide();
+    }
+});
 
 
 

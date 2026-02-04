@@ -14,6 +14,10 @@ return new class extends Migration
         Schema::table('invoices', function (Blueprint $table) {
             $table->json('invoice_items');
             $table->enum('invoice_type',['one-time','recurring'])->default('one-time');
+            $table->enum('interval', ['daily', 'weekly', 'monthly', 'yearly'])
+                  ->nullable()
+                  ->default('daily');
+
         });
     }
 

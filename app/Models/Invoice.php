@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Mpdf\Tag\P;
 
 class Invoice extends Model
 {
@@ -37,12 +38,13 @@ class Invoice extends Model
         'approved_at',
         'created_by',
         'invoice_type',
-        'next_recurring_date'
+        'next_recurring_date',
+        'interval'
     ];
 
     protected $casts = [
         'invoice_date'     => 'date:d M Y',
-        'approved_at'      => 'datetime',
+        'approved_at'      => 'datetime: d M Y H:i',
         'is_recurring'     => 'boolean',
         'bank_snapshot'    => 'array',
         'client_snapshot'  => 'array',
@@ -68,6 +70,10 @@ class Invoice extends Model
         }
 
         return $prefix . str_pad($number, 5, '0', STR_PAD_LEFT);
+    }
+
+    public function approve() {
+        return $this->hasOne(User::class,'id','approved_by');
     }
 
 

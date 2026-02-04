@@ -227,6 +227,6 @@ class AuthController extends Controller
     {
         Auth::logout();
         tOtpVerifySessionForget();
-        return redirect()->back();
+        return redirect()->route('admin.login');
     }
 }
