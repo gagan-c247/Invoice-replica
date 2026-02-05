@@ -123,8 +123,8 @@ class InvoiceController extends Controller
             'address' => 'Apollo Gold Plaza',
             "city_state_country" => 'Indore, India',
             'email' => 'info@chapter247.com',
-            // 'logo' => asset('admin/images/logo/Chapter247LOGO.png')
-            'logo' => null
+            'logo' => asset('admin/images/logo/Chapter247LOGO.png')
+            // 'logo' => null
         ];
 
         $client = [
