@@ -35,7 +35,7 @@ class ProjectRequest extends FormRequest
             'project_name'          => ['required', 'string', 'max:255'],
             'description'           => ['nullable', 'string'],
             'status'                => ['required', Rule::in(['active', 'inactive', 'archived'])],
-            'is_locked'             => ['boolean'],
+            // 'is_locked'             => ['boolean'],
         ];
     }
 
