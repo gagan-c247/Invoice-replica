@@ -100,7 +100,7 @@
 <div class="container">
 
     <!-- Logo -->
-    <div class="logo">
+    <div class="logo" style="height: 100px; width:150px;">
         @if(!empty($company['logo']))
             <img src="{{ $company['logo'] }}">
         @else
