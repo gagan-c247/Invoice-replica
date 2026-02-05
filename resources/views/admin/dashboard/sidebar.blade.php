@@ -15,7 +15,7 @@
                 <a class="sidebar-link {{ Route::is('clients.index') ? 'active' : '' }}"
                     href="{{ route('clients.index') }}"><span class="menu-icon iconify"
                         data-icon="pixel:tech-companies"></span>
-                    <span class="hide-menu">Client</span>
+                    <span class="hide-menu">Clients</span>
                 </a>
             </li>
 
@@ -23,7 +23,7 @@
                 <a class="sidebar-link {{ Route::is('projects.index') ? 'active' : '' }}"
                     href="{{ route('projects.index') }}"><span class="menu-icon iconify"
                         data-icon="pixel:people-carry-solid"></span>
-                    <span class="hide-menu">Project</span>
+                    <span class="hide-menu">Projects</span>
                 </a>
             </li>
 
@@ -31,7 +31,7 @@
                 <a class="sidebar-link {{ Route::is('banks.index') ? 'active' : '' }}"
                     href="{{ route('banks.index') }}"><span class="menu-icon iconify"
                         data-icon="material-symbols:account-balance-outline"></span>
-                    <span class="hide-menu">Bank</span>
+                    <span class="hide-menu">Banks</span>
                 </a>
             </li>
 
@@ -39,7 +39,7 @@
                 <a class="sidebar-link {{ Route::is('invoices.index') ? 'active' : '' }}"
                     href="{{ route('invoices.index') }}"><span class="menu-icon iconify"
                         data-icon="material-symbols:request-quote-sharp"></span>
-                    <span class="hide-menu">Invoice</span>
+                    <span class="hide-menu">Invoices</span>
                 </a>
             </li>
 

@@ -36,7 +36,7 @@
                                         id="login">
                                         Verify & Continue
                                     </button>
-                                    <a class="btn w-40 d-inline-block" href="{{ route('admin.logout') }}"
+                                    <a class="btn w-40 d-inline-block" href="{{ route('admin.logout') }}" style="margin-left: 10px;"
                                         id="cancel">
                                         Cancel
                                     </a>

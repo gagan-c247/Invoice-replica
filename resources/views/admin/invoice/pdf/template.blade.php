@@ -226,10 +226,10 @@
         <tr>
             <td width="60%">
                 <b>Bank Details</b><br><br>
-                Bank Name: ABC Bank Ltd.<br>
-                Account Name: Chapter247 Infotech Pvt Ltd<br>
-                Account Number: 123456789012<br>
-                IFSC Code: ABCD0001234<br>
+                Bank Name: {{ $bankInformation['bank_name'] }}<br>
+                Account Name: {{ $bankInformation['account_holder'] }}<br>
+                Account Number: {{ $bankInformation['account_number'] }}<br>
+                IFSC Code: {{ $bankInformation['ifsc_code'] }}<br>
                 {{-- Branch: Indore Main Branch<br> --}}
                 {{-- SWIFT Code: ABCDINBBXXX --}}
             </td>

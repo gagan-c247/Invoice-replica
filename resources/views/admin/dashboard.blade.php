@@ -11,7 +11,7 @@
             <!-- Inner-wrapper -->
             <div class="dashboard-content mt-3">
                 <div class="row g-3">
-                    <div class="col-md-3 col-sm-6 col-12">
+                    <div class="col-md-4 col-sm-6 col-12">
                         <a href="{{ route('clients.index') }}">
                             <div class="card">
                                 <div class="icon">
@@ -21,11 +21,9 @@
                                 <h4>{{ number_format($clientCount) }}</h4>
                             </div>
                         </a>
-                    </div>
 
-                    <div class="col-md-3 col-sm-6 col-12">
                         <a href="{{ route('projects.index') }}">
-                            <div class="card">
+                            <div class="card mt-3">
                                 <div class="icon">
                                     <span class="menu-icon iconify" data-icon="pixel:people-carry-solid"></span>
                                 </div>
@@ -33,59 +31,19 @@
                                 <h4>{{ number_format($projectCount) }}</h4>
                             </div>
                         </a>
-                    </div>
 
-                    {{-- <div class="col-md-3 col-sm-6 col-12">
-                        <a href="/admin/category">
-                            <div class="card">
+                        <a href="{{ route('invoices.index') }}">
+                            <div class="card mt-3">
                                 <div class="icon">
                                     <span class="menu-icon iconify"
-                                        data-icon="material-symbols:category-outline-rounded"></span>
+                                        data-icon="material-symbols:request-quote-sharp"></span>
                                 </div>
-                                <h5>Categories</h5>
-                                <h4>65,563</h4>
+                                <h5>Invoices</h5>
+                                <h4>{{ number_format($invoiceCount)  }}</h4>
                             </div>
                         </a>
                     </div>
-
-                    <div class="col-md-3 col-sm-6 col-12">
-                        <a href="/admin/pages">
-                            <div class="card">
-                                <div class="icon">
-                                    <span class="menu-icon iconify" data-icon="iconoir:multiple-pages-plus"></span>
-                                </div>
-                                <h5>Pages</h5>
-                                <h4>65,563</h4>
-                            </div>
-                        </a>
-                    </div> --}}
-
-                    {{-- <div class="col-md-3 col-sm-6 col-12">
-                        <a href="/admin/coupon">
-                            <div class="card">
-                                <div class="icon">
-                                    <span class="menu-icon iconify" data-icon="material-symbols:sell"></span>
-                                </div>
-                                <h5>Coupons</h5>
-                                <h4>65,563</h4>
-                            </div>
-                        </a>
-                    </div>
-                    <div class="col-md-3 col-sm-6 col-12">
-                        <a href="/admin/email">
-                            <div class="card">
-                                <div class="icon">
-                                    <span class="menu-icon iconify" data-icon="mdi:email"></span>
-                                </div>
-                                <h5>Emails</h5>
-                                <h4>65,563</h4>
-                            </div>
-                        </a>
-                    </div> --}}
-
-                </div>
-                <div class="row g-3 mt-3">
-                    <div class="col-md-6">
+                    <div class="col-md-8 col-sm-6 col-12">
                         <div class="card">
                             <div class="card-header" style="text-align: left">
                                 <h3>Monthly Invoices</h3>
@@ -95,7 +53,7 @@
                                     <!-- Client Filter -->
                                     <div class="col-md-4">
                                        <div class="field">
-                                            <select name="client_id" id="client_id" class="form-select">
+                                            <select name="client_id" id="filterClient" class="form-select">
                                                 <option value="">All Clients</option>
                                                 <!-- Loop clients -->
                                                 @foreach($allClient as $client)
@@ -108,7 +66,7 @@
                                     <!-- Project Filter -->
                                     <div class="col-md-4">
                                         <div class="field">
-                                            <select name="project_id" id="project_id" class="form-select">
+                                            <select name="project_id" id="filterProject" class="form-select">
                                             <option value="">All Projects</option>
                                             <!-- Loop projects -->
                                             @foreach($allProject as $project)
@@ -121,7 +79,7 @@
                                     <!-- Status Filter -->
                                     <div class="col-md-4">
                                         <div class="field">
-                                            <select name="status" id="status" class="form-select">
+                                            <select name="status" id="filterStatus" class="form-select">
                                                 <option value="">All Status</option>
                                                 <option value="draft">Draft</option>
                                                 <option value="sent">Sent to Owner</option>
@@ -131,37 +89,9 @@
                                         </div>
                                     </div>
                                 </div>
-
                                 <div class="table-responsive">
-                                    <table class="table table-striped">
-                                        <thead>
-                                            <tr>
-                                                <th width="50%">Month</th>
-                                                <th width="25%">Total Invoice</th>
-                                                <th width="25%">Total ($)</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            @foreach ($monthlyInvoices as $invoice)
-                                                <tr>
-                                                    <td>
-                                                        <div class="d-flex gap-3">
-                                                            <div class="info">
-                                                                {{ $invoice->invoice_month ?? 0 }}
-                                                            </div>
-                                                        </div>
-                                                    </td>
-
-                                                    <td>
-                                                        {{ $invoice->invoice_count ?? 0}}
-                                                    </td>
-
-                                                    <td>
-                                                        ${{ $invoice->monthly_total ? number_format($invoice->monthly_total) : 0 }}
-                                                    </td>
-                                                </tr>
-                                            @endforeach
-                                        </tbody>
+                                    <table class="table table-striped" id="invoiceTable">
+                                        @include('admin.dashboard.invoice-filter',["monthlyInvoices" => $monthlyInvoices])
                                     </table>
                                 </div>
                             </div>
@@ -170,4 +100,52 @@
                 </div>
             </div>
     </main>
+@endsection
+@section('scripts')
+<script>
+    $(document).ready(function () {
+
+        $(document).on("change", "#filterClient, #filterProject, #filterStatus",function () {
+            filterInvoices();
+        });
+
+        function filterInvoices() {
+            let client = $("#filterClient").val();
+            let project = $("#filterProject").val();
+            let status = $("#filterStatus").val();
+
+            $("#invoiceTable tr").each(function () {
+                let row = $(this);
+
+                let matchClient =
+                    !client || row.data("client") == client;
+
+                let matchProject =
+                    !project || row.data("project") == project;
+
+                let matchStatus =
+                    !status || row.data("status") == status;
+
+                if (matchClient && matchProject && matchStatus) {
+                    row.show();
+                } else {
+                    row.hide();
+                }
+            });
+            $.ajax({
+                url: "/admin/invoice-monthly/filter",
+                type: "GET",
+                data: {
+                    client: client,
+                    project: project,
+                    status: status
+                },
+                success: function (res) {
+                    $("#invoiceTable").html(res.html);
+                }
+            });
+        }
+    });
+
+</script>
 @endsection

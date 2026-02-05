@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\Auth\{ChangePassword, LoginRequest, ResetPassword, UpdateProfile, UpdateProfileImage};
+use App\Models\ActivityLog;
 use App\Services\Admin\Auth\AuthService;
 use App\Traits\ResponseCodeTrait;
 use Exception;
@@ -53,11 +54,30 @@ class AuthController extends Controller
         // Attempt to log the user in
         if (Auth::attempt($credentials, $remember)) {
             $user = Auth::user();  // Get the authenticated user
+
+            ActivityLog::create([
+                'user_id' => $user->id,
+                'module' => 'auth',
+                'action' => 'login_success',
+                'description' => $user->name.'('.$user->email.')'.' logged in',
+                'ip_address' => $request->ip(),
+                'user_agent' => $request->userAgent(),
+            ]);
+
             if(auth()->user()->google2fa_enabled) {
                 return redirect()->intended(route('admin.dashboard'))->with(['success' => 'Login successfully']);
             }
             return redirect()->intended(route('2fa.create'))->with(['success' => 'Login successfully']);
         } else {
+            // Failed login
+            ActivityLog::create([
+                'user_id' => null,
+                'module' => 'auth',
+                'action' => 'login_failed',
+                'description' => 'Failed login attempt for '.$request->email,
+                'ip_address' => $request->ip(),
+                'user_agent' => $request->userAgent(),
+            ]);
             return redirect()->back()->withInput()->with(['error' => __('validation_messages.login.password.incorrect')]);
         }
     }
@@ -124,7 +144,18 @@ class AuthController extends Controller
         $old_password = $request->input('old_password');
         $new_password = $request->input('password');
         try {
-            $res = $this->authService->changePassword($old_password, $new_password);
+                $this->authService->changePassword($old_password, $new_password);
+                $user = auth()->user();
+
+                ActivityLog::create([
+                    'user_id' => auth()->id(),
+                    'module' => 'auth',
+                    'action' => 'password_changed',
+                    'description' => $user->name.'('.$user->email.')'.' changed account password',
+                    'ip_address' => $request->ip(),
+                    'user_agent' => $request->userAgent(),
+                ]);
+
             return $this->getResponseCode(code: 200, message: 'Password changed successfully');
         } catch (\Exception $e) {
             $errors = ["old_password" => [$e->getMessage()]];
@@ -160,6 +191,17 @@ class AuthController extends Controller
         try {
             $data["google2fa_secret"] = $request->input('2fa_status')  == 1 ? auth()->user()->google2fa_secret : null;
             $data["google2fa_enabled"] = $request->input('2fa_status') == 1 ? 1 : 0;
+
+            if($data["google2fa_enabled"] == 0) {
+                ActivityLog::create([
+                    'user_id' => auth()->id(),
+                    'module' => 'user',
+                    'action' => 'totp_disabled',
+                    'description' => 'TOTP disabled',
+                    'ip_address' => request()->ip(),
+                ]);
+            }
+
             $res = $this->authService->updateProfile($data);
             return redirect()->back()->with(['success' => 'Profile updated successfully', 'data' => $res]);
         } catch (\Exception $e) {

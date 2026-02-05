@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin\Web;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\InvoiceRequest;
+use App\Models\ActivityLog;
 use App\Models\Bank;
 use App\Models\Client;
 use App\Models\Invoice;
@@ -134,15 +135,34 @@ class InvoiceController extends Controller
             'phone' => $invoice->client_snapshot['phone'] ?? null
         ];
 
+        $bankInformation = [
+            'bank_name' => $invoice->bank_snapshot['bank_name'],
+            'ifsc_code' => $invoice->bank_snapshot['ifsc_code'],
+            'account_number' => $invoice->bank_snapshot['account_number'],
+            'account_holder' => $invoice->bank_snapshot['account_holder_name']
+        ];
 
         $html = view('admin.invoice.pdf.template', compact(
             'invoice',
             'company',
-            'client'
-        ))->render();
+            'client',
+            'bankInformation'
+            ))->render();
 
-        $mpdf = new Mpdf();
-        $mpdf->WriteHTML($html);
+            $mpdf = new Mpdf();
+            $mpdf->WriteHTML($html);
+
+            $user = auth()->user();
+
+            ActivityLog::create([
+                'user_id' => auth()->id(),
+                'module' => 'invoice',
+                'action' => 'pdf_generated',
+                'reference_id' => $invoice->id,
+                'description' => 'Invoice PDF Download: '.$invoice->invoice_number.' by '.$user->email,
+                'ip_address' => request()->ip(),
+                'user_agent' => request()->userAgent(),
+            ]);
 
         return $mpdf->Output($invoice->invoice_number.'-'.date('Ymdhis').'.pdf', 'I');
 

@@ -4,14 +4,9 @@ namespace App\Http\Controllers\Admin\Web;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\MultiFactorAuthRequest;
+use App\Models\ActivityLog;
 use Illuminate\Http\Request;
-use PhpParser\Node\Expr\AssignOp\Mul;
 use PragmaRX\Google2FA\Google2FA;
-// use BaconQrCode\Renderer\ImageRenderer;
-// use BaconQrCode\Renderer\RendererStyle\RendererStyle;
-// use BaconQrCode\Renderer\ImageRenderer;
-// use BaconQrCode\Writer;
-
 
 class MultiFactorAuthController extends Controller
 {
@@ -30,22 +25,42 @@ class MultiFactorAuthController extends Controller
         );
 
         // return view('2fa.qr', compact('qrCodeUrl'));
-            return view('admin.2fa.index',compact('qrCodeUrl'));
+        return view('admin.2fa.index',compact('qrCodeUrl'));
     }
 
     public function validate2fa(MultiFactorAuthRequest $request)
     {
-          $google2fa = new Google2FA();
+        $google2fa = new Google2FA();
+        $user = auth()->user();
 
         $valid = $google2fa->verifyKey(
-            auth()->user()->google2fa_secret,
-            $request->code
-        );
+               $user->google2fa_secret,
+                $request->code
+            );
 
         if ($valid) {
             tOtpVerify(true);
+            ActivityLog::create([
+                'user_id' => $user->id,
+                'module' => 'auth',
+                'action' => 'totp_verified',
+                'description' => 'TOTP verification successful '.$user->email,
+                'ip_address' => $request->ip(),
+                'user_agent' => $request->userAgent(),
+            ]);
+
             return redirect()->route('admin.dashboard')->with('success', '2FA Verified');
         }
+
+        ActivityLog::create([
+            'user_id' => $user->id,
+            'module' => 'auth',
+            'action' => 'totp_failed',
+            'description' => 'TOTP verification failed for '.$user->email,
+            'ip_address' => $request->ip(),
+            'user_agent' => $request->userAgent(),
+        ]);
+
         return back()->withErrors(["code" => "Invalid OTP"]);
     }
 
@@ -95,6 +110,15 @@ class MultiFactorAuthController extends Controller
                 'google2fa_enabled' => true
             ]);
             tOtpVerify(true);
+
+            ActivityLog::create([
+                'user_id' => auth()->id(),
+                'module' => 'auth',
+                'action' => 'totp_enabled',
+                'description' => 'TOTP enabled '.auth()->user()->email,
+                'ip_address' => request()->ip(),
+            ]);
+
             return redirect()->route('admin.dashboard')->with('success', '2FA Enabled');
         }
 

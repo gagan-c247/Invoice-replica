@@ -8,9 +8,6 @@ $(document).ready(function () {
             },
             password: {
                 required: true,
-                minlength: 8,
-                maxlength: 15,
-                strongPassword: true, // Ensures the password is alphanumeric
             },
         },
         messages: {

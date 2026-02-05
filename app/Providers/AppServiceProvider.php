@@ -5,6 +5,12 @@ namespace App\Providers;
 use App\Models\Invoice;
 use Illuminate\Support\ServiceProvider;
 use App\Observers\InvoiceObserver;
+use App\Models\Bank;
+use App\Models\Client;
+use App\Models\Project;
+use App\Observers\BankObserver;
+use App\Observers\ClientObserver;
+use App\Observers\ProjectObserver;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -22,5 +28,9 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Invoice::observe(InvoiceObserver::class);
+        Bank::observe(BankObserver::class);
+        Client::observe(ClientObserver::class);
+        Project::observe(ProjectObserver::class);
+
     }
 }

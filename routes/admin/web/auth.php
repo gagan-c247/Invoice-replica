@@ -28,6 +28,7 @@ Route::prefix('admin')->group(function () {
         Route::middleware(MultiFactorVerification::class)->group(function() {
             //dashboard routes
             Route::get('/dashboard', [DashboardController::class, 'index'])->name('admin.dashboard');//->middleware('permission:manage_dashboard');
+            Route::get('/invoice-monthly/filter', [DashboardController::class, 'filter'])->name('invoices.filter');
             // profile routes
             Route::get('/profile', [AuthController::class, 'profile'])->name('admin.profile');
             Route::post('/update-profile-picture', [AuthController::class, 'updateProfilePicture'])->name('admin.update-profile-picture');

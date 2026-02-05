@@ -26,11 +26,11 @@
                                             <span class="error server-error">{{ session('error') }}</span>
                                         @endif
                                     </div>
-                                    <button class="btn btn-secondary mt-4 mb-4 w-40" type="submit"
+                                    <button class="btn btn-secondary mt-4 mb-4 mr-4 w-40" type="submit"
                                         id="login">
                                         Verify & Continue
                                     </button>
-                                    <a class="btn w-40 d-inline-block" href="{{ route('admin.logout') }}"
+                                    <a class="btn w-40 d-inline-block" href="{{ route('admin.logout') }}" style="margin-left: 10px;"
                                         id="cancel">
                                         Cancel
                                     </a>
