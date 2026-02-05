@@ -149,7 +149,7 @@ class InvoiceController extends Controller
             'bankInformation'
             ))->render();
 
-            $mpdf = new Mpdf();
+            $mpdf = new Mpdf(['tempDir' => storage_path('mpdf')]);
             $mpdf->WriteHTML($html);
 
             $user = auth()->user();
