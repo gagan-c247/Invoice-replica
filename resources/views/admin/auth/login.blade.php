@@ -36,7 +36,7 @@
                                             <span class="error">{{ $message }}</span>
                                         @enderror
                                     </div>
-                                    <div class="field-group d-flex justify-content-between align-items-center">
+                                    {{-- <div class="field-group d-flex justify-content-between align-items-center">
                                         <div class="field">
                                             <div class="form-check form-check-inline">
                                                 <input id="remember" type="checkbox" name="remember" />
@@ -44,7 +44,7 @@
                                             </div>
                                         </div>
                                         <a href="{{ route('admin.forgot-password') }}">Forgot Password?</a>
-                                    </div>
+                                    </div> --}}
                                     <button class="btn btn-secondary btn-block w-100 mt-4 mb-4" type="submit"
                                         id="login">
                                         Login
