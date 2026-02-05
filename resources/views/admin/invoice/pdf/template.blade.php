@@ -102,7 +102,7 @@
     <!-- Logo -->
     <div class="logo">
         @if(!empty($company['logo']))
-            <img src="{{ public_path($company['logo']) }}">
+            <img src="{{ $company['logo'] }}">
         @else
             <h2>Your Logo</h2>
         @endif
