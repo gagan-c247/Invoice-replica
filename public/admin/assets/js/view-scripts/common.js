@@ -131,21 +131,23 @@ function populateControls(meta) {
         );
     });
 
-    search.oninput = () => {
-        clearTimeout(debounceTimeout); // Clear the previous timeout
-        if (search.value.length > 2 || search.value.length === 0) {
-            debounceTimeout = setTimeout(() => {
-                fetchDataAndPopulate(
-                    1,
-                    perPage.val(),
-                    search.value,
-                    $(this).attr("data-order"),
-                    $(this).attr("data-order-by"),
-                    queryString
-                );
-            }, 500); // Set a new timeout
-        }
-    };
+    if(search) {
+        search.oninput = () => {
+            clearTimeout(debounceTimeout); // Clear the previous timeout
+            if (search.value.length > 2 || search.value.length === 0) {
+                debounceTimeout = setTimeout(() => {
+                    fetchDataAndPopulate(
+                        1,
+                        perPage.val(),
+                        search.value,
+                        $(this).attr("data-order"),
+                        $(this).attr("data-order-by"),
+                        queryString
+                    );
+                }, 500); // Set a new timeout
+            }
+        };
+    }
 }
 
 // Capitalize the first letter of each word in a string
