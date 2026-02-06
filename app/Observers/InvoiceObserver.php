@@ -16,7 +16,7 @@ class InvoiceObserver
             'module' => 'invoice',
             'action' => 'created',
             'reference_id' => $invoice->id,
-            'description' => 'Invoice created for' . $invoice->invoice_number,
+            'description' => 'Invoice created for ' . $invoice->invoice_number,
             'new_data' => $invoice,
             'ip_address' => request()->ip(),
             'user_agent' => request()->userAgent(),
