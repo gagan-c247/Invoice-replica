@@ -127,12 +127,15 @@ class InvoiceController extends Controller
             // 'logo' => null
         ];
 
+        $snapshot = $invoice->client_snapshot ?? [];
         $client = [
-            'name' => $invoice->client_snapshot['name'] ?? null,
-            'address' => $invoice->client_snapshot['address_line_1'].' '.($invoice->client_snapshot['address_line_2'] ?? null),
-            "city_state_country" => $invoice->client_snapshot['city'].' '.$invoice->client_snapshot['state'].' '.$invoice->client_snapshot['country'].' '.$invoice->client_snapshot['postal_code'],
-            'email' => $invoice->client_snapshot['email'] ?? null,
-            'phone' => $invoice->client_snapshot['phone'] ?? null
+            'name' => $snapshot['name'] ?? null,
+            'address' => $snapshot['address'] ?? trim(
+                ($snapshot['address_line_1'] ?? '').' '.($snapshot['address_line_2'] ?? '').' '.
+                ($snapshot['city'] ?? '').' '.($snapshot['state'] ?? '').' '.($snapshot['country'] ?? '').' '.($snapshot['postal_code'] ?? '')
+            ),
+            'email' => $snapshot['email'] ?? null,
+            'phone' => $snapshot['phone'] ?? null
         ];
 
         $bankInformation = [

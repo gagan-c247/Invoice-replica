@@ -151,12 +151,12 @@ function updateCatValidation() {
     $(".dataForm").validate({
         rules: {
             name: {
-                required: true,
                 maxlength: 100,
                 minlength: 3,
                 noSpecialChars: true,
             },
             business_number: {
+                required: true,
                 maxlength: 50,
             },
             email: {
@@ -169,30 +169,9 @@ function updateCatValidation() {
                 maxlength: 15,
                 digits: true,
             },
-            address_line_1: {
+            address: {
                 required: true,
-                maxlength: 255,
-            },
-            address_line_2: {
-                maxlength: 255,
-            },
-            city: {
-                required: true,
-                maxlength: 100,
-                noSpecialChars: true,
-            },
-            state: {
-                required: true,
-                maxlength: 100,
-                noSpecialChars: true,
-            },
-            country: {
-                required: true,
-                maxlength: 100,
-                noSpecialChars: true,
-            },
-            postal_code: {
-                maxlength: 8,
+                maxlength: 1000,
             },
             status: {
                 required: true,
@@ -204,11 +183,11 @@ function updateCatValidation() {
 
         messages: {
             name: {
-                required: clientValidation.create_client.name.required,
                 maxlength: clientValidation.create_client.name.maxlength,
                 minlength: clientValidation.create_client.name.minlength,
             },
             business_number: {
+                required: clientValidation.create_client.business_number.required,
                 maxlength: clientValidation.create_client.business_number.maxlength,
             },
             email: {
@@ -221,21 +200,9 @@ function updateCatValidation() {
                 maxlength: clientValidation.create_client.phone.maxlength,
                 digits: clientValidation.create_client.phone.digits,
             },
-            address_line_1: {
-                required: clientValidation.create_client.address_line_1.required,
-                maxlength: clientValidation.create_client.address_line_1.maxlength,
-            },
-            city: {
-                required: clientValidation.create_client.city.required,
-                maxlength: clientValidation.create_client.city.maxlength,
-            },
-            state: {
-                required: clientValidation.create_client.state.required,
-                maxlength: clientValidation.create_client.state.maxlength,
-            },
-            country: {
-                required: clientValidation.create_client.country.required,
-                maxlength: clientValidation.create_client.country.maxlength,
+            address: {
+                required: clientValidation.create_client.address.required,
+                maxlength: clientValidation.create_client.address.maxlength,
             },
             status: {
                 required: clientValidation.create_client.status.required,

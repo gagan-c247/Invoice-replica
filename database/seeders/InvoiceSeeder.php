@@ -37,8 +37,10 @@ class InvoiceSeeder extends Seeder
                     'account_number' => 'XXXX1234',
                 ]),
                 'client_snapshot' => json_encode([
-                    'organization_name' => $clients[$index]->organization_name,
-                    'address' => $clients[$index]->address,
+                    'name' => $clients[$index]->name ?? $clients[$index]->organization_name ?? null,
+                    'address' => $clients[$index]->address ?? null,
+                    'email' => $clients[$index]->email ?? null,
+                    'phone' => $clients[$index]->phone ?? null,
                 ]),
                 'project_snapshot' => json_encode([
                     'project_name' => $projects[$index]->project_name,
