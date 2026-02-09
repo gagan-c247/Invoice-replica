@@ -6,6 +6,14 @@ $(document).ready(function () {
     tableBody.html(tableLoader());
     fetchDataAndPopulate();
     initializeCatForm();
+    // Initialize validation and submit for inline form above listing
+    updateCatValidation();
+    submitDataForm();
+    // Create button scrolls to form (form is on page, not in modal)
+    $(".bank-create-button").on("click", function (e) {
+        e.preventDefault();
+        document.getElementById("bankFormSection").scrollIntoView({ behavior: "smooth" });
+    });
 });
 
 /**
@@ -60,12 +68,22 @@ function populateTable(response) {
                     </div>
                 </td>
 
-                <!-- Default -->
+                <!-- SAC Code -->
                 <td>
-                    ${data.is_default
-                        ? `<span class="badge success">Yes</span>`
-                        : `<span class="badge secondary">No</span>`
-                    }
+                    <div class="info">
+                        <p class="mb-0">
+                            ${data.sac_code || 'N/A'}
+                        </p>
+                    </div>
+                </td>
+
+                <!-- Swift Code -->
+                <td>
+                    <div class="info">
+                        <p class="mb-0 text-uppercase">
+                            ${data.swift_code || 'N/A'}
+                        </p>
+                    </div>
                 </td>
 
 
@@ -122,11 +140,13 @@ function populateTable(response) {
  * - Initializing the select2 for the category form.
  */
 function initializeCatForm() {
+    // Only bind edit links (banks/:id/edit) to open in modal; create form is inline on page
     $(".cat-from-button")
         .off("click")
         .click(function (e) {
-            e.preventDefault();
             let url = $(this).attr("href");
+            if (!url || url.indexOf("/edit") === -1) return;
+            e.preventDefault();
             $.ajax({
                 url: url,
                 method: "GET",
@@ -156,21 +176,33 @@ function updateCatValidation() {
                 required: true,
                 maxlength: 255,
             },
+            bank_address: {
+                required: true,
+            },
             account_holder_name: {
                 required: true,
                 maxlength: 255,
+            },
+            account_holder_address: {
+                required: true,
             },
             account_number: {
                 required: true,
                 maxlength: 50,
                 digits: true, // assuming numeric account numbers
             },
-            ifsc: {
+            ifsc_code: {
                 required: true,
                 maxlength: 20,
             },
-            // Checkbox / boolean
-            // is_default: { }
+            sac_code: {
+                required: true,
+                maxlength: 50,
+            },
+            swift_code: {
+                required: true,
+                maxlength: 50,
+            },
         },
 
         messages: {
@@ -178,18 +210,40 @@ function updateCatValidation() {
                 required: bankValidation.create_bank.bank_name.required,
                 maxlength: bankValidation.create_bank.bank_name.max,
             },
+            bank_address: {
+                required:
+                    bankValidation.create_bank.bank_address?.required ||
+                    "Bank address is required",
+            },
             account_holder_name: {
                 required: bankValidation.create_bank.account_holder_name.required,
                 maxlength: bankValidation.create_bank.account_holder_name.max,
+            },
+            account_holder_address: {
+                required:
+                    bankValidation.create_bank.account_holder_address?.required ||
+                    "Account holder address is required",
             },
             account_number: {
                 required: bankValidation.create_bank.account_number.required,
                 maxlength: bankValidation.create_bank.account_number.max,
                 digits:   "Account number must contain only digits.",
             },
-            ifsc: {
+            ifsc_code: {
                 required: bankValidation.create_bank.ifsc.required,
                 maxlength: bankValidation.create_bank.ifsc.max,
+            },
+            sac_code: {
+                required:
+                    bankValidation.create_bank.sac_code?.required ||
+                    "SAC code is required",
+                maxlength: bankValidation.create_bank.sac_code?.max || "SAC code may not be greater than 50 characters",
+            },
+            swift_code: {
+                required:
+                    bankValidation.create_bank.swift_code?.required ||
+                    "Swift code is required",
+                maxlength: bankValidation.create_bank.swift_code?.max || "Swift code may not be greater than 50 characters",
             },
         }
     });

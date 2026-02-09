@@ -11,11 +11,10 @@ return [
             'required' => 'Please select a client',
             'exists'   => 'Selected client does not exist',
         ],
-        'project_code' => [
-            'required' => 'Project code is required',
-            'string'   => 'Project code must be a valid string',
-            'max'      => 'Project code may not be greater than :max characters',
-            'unique'   => 'This project code is already in use',
+        'short_code' => [
+            'required' => 'Short code is required',
+            'digits'   => 'Short code must be exactly 3 digits (e.g. 001, 123)',
+            'unique'   => 'This short code is already in use',
         ],
         'project_name' => [
             'required' => 'Project name is required',

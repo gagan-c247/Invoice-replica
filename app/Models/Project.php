@@ -13,6 +13,7 @@ class Project extends Model
     protected $fillable = [
         'client_id',
         'project_code',
+        'short_code',
         'project_name',
         'description',
         'status',

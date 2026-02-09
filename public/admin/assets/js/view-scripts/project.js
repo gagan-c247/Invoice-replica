@@ -32,6 +32,17 @@ function populateTable(response) {
                 <td>
                     <div class="d-flex gap-3 align-items-center">
                         <div class="info">
+                        <p data-bs-toggle="tooltip" title="${data.short_code || 'N/A'}"
+                            class="mb-0 text-uppercase fw-medium">
+                            ${data.short_code || 'N/A'}
+                        </p>
+                        </div>
+                    </div>
+                </td>
+
+                <td>
+                    <div class="d-flex gap-3 align-items-center">
+                        <div class="info">
                         <p data-bs-toggle="tooltip" title="${data.project_name || 'N/A'}"
                             class="mb-0 text-capitalize fw-medium">
                             ${data.project_name || 'N/A'}
@@ -143,9 +154,11 @@ function updateCatValidation() {
         client_id: {
             required: true,
         },
-        project_code: {
+        short_code: {
             required: true,
-            maxlength: 50,
+            digits: true,
+            minlength: 3,
+            maxlength: 3,
             // You can add remote: true later if you want AJAX uniqueness check
         },
         project_name: {
@@ -188,9 +201,11 @@ function updateCatValidation() {
         client_id: {
             required: projectValidation.create_project.client_id.required,
         },
-        project_code: {
-            required:   projectValidation.create_project.project_code.required,
-            maxlength:  projectValidation.create_project.project_code.max,
+        short_code: {
+            required:   projectValidation.create_project.short_code.required,
+            digits:     projectValidation.create_project.short_code.digits,
+            minlength:  projectValidation.create_project.short_code.digits,
+            maxlength:  projectValidation.create_project.short_code.digits,
             // unique message can be added if you implement remote validation
         },
         project_name: {
