@@ -4,7 +4,6 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Mpdf\Tag\P;
 
 class Invoice extends Model
 {
@@ -19,7 +18,9 @@ class Invoice extends Model
         'invoice_number',
         'invoice_title',
         'invoice_date',
+        'billable_date',
         'discount',
+        'discount_note',
         'sac_code',
         'currency',
         'subtotal',
@@ -44,6 +45,7 @@ class Invoice extends Model
 
     protected $casts = [
         'invoice_date'     => 'date:d M Y',
+        'billable_date'    => 'date:d M Y',
         'approved_at'      => 'datetime: d M Y H:i',
         'is_recurring'     => 'boolean',
         'bank_snapshot'    => 'array',
@@ -55,21 +57,24 @@ class Invoice extends Model
         'created_at'       => 'datetime:d M Y, H:i',
     ];
 
+    /**
+     * Generate invoice number in format: DD + MM + sequence_of_day + YY
+     * Example: 9th Feb 2026, 3rd invoice of the day => 09020326
+     */
     public static function generateInvoiceNumber()
     {
-        $prefix = 'C247';
+        $today = now();
+        $day = $today->format('d');   // 09
+        $month = $today->format('m'); // 02
+        $year = $today->format('y');  // 26
 
-        $lastInvoice = self::latest('id')->first();
+        // Count invoices created today (same calendar day in app timezone)
+        $countToday = self::whereDate('created_at', $today->toDateString())->count();
+        $sequence = $countToday + 1; // 1-based: 1st, 2nd, 3rd invoice of the day
 
+        $sequencePadded = str_pad((string) $sequence, 2, '0', STR_PAD_LEFT);
 
-        if ($lastInvoice && str_starts_with($lastInvoice->invoice_number, $prefix)) {
-            \Log::info($lastInvoice->invoice_number);
-            $number = (int) substr($lastInvoice->invoice_number, strlen($prefix)) + 1;
-        } else {
-            $number = 1;
-        }
-
-        return $prefix . str_pad($number, 5, '0', STR_PAD_LEFT);
+        return $day . $month . $sequencePadded . $year;
     }
 
     public function approve() {

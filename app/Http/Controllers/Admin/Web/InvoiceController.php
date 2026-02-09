@@ -9,6 +9,7 @@ use App\Models\Bank;
 use App\Models\Client;
 use App\Models\Invoice;
 use App\Models\Project;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Mpdf\Mpdf;
 
@@ -36,7 +37,7 @@ class InvoiceController extends Controller
     {
         $allClient = Client::get();
         $allProject = Project::get();
-        $allBank = Bank::orderByDesc('is_default')->get();
+        $allBank = Bank::orderBy('id')->get();
         return view('admin.invoice.create',compact('allClient','allProject','allBank'))->render();
     }
 
@@ -44,12 +45,19 @@ class InvoiceController extends Controller
     {
 
         $data = $request->validated();
-        $data['bank_snapshot'] = $bank = Bank::orderByDesc('is_default')->first();
+        $data['bank_snapshot'] = $bank = Bank::orderBy('id')->first();
         $data['bank_account_id'] = $bank->id;
         $data['project_snapshot'] = $project =Project::find($data['project_id']);
         $data['client_snapshot'] = Client::find($project->client_id);
         $data['client_id'] = $project->client_id;
         $data['invoice_number'] = Invoice::generateInvoiceNumber();
+        
+        // Generate invoice title: short_code + " Invoice " + month name + year
+        $invoiceDate = isset($data['invoice_date']) ? Carbon::parse($data['invoice_date']) : now();
+        $monthName = $invoiceDate->format('F'); // Full month name like "February"
+        $year = $invoiceDate->format('Y'); // Full year like "2026"
+        $data['invoice_title'] = $project->short_code . ' Invoice ' . $monthName . ' ' . $year;
+        
         $invoice =Invoice::create($data);
 
       if ($invoice) {
@@ -70,18 +78,25 @@ class InvoiceController extends Controller
     {
         $allClient = Client::get();
         $allProject = Project::get();
-        $allBank = Bank::orderByDesc('is_default')->get();
+        $allBank = Bank::orderBy('id')->get();
         return view('admin.invoice.create', compact('invoice', 'allClient', 'allProject', 'allBank'));
     }
 
     public function update(InvoiceRequest $request, $id)
     {
         $data = $request->validated();
-        $data['bank_snapshot'] = $bank = Bank::orderByDesc('is_default')->first();
+        $data['bank_snapshot'] = $bank = Bank::orderBy('id')->first();
         $data['bank_account_id'] = $bank->id;
         $data['project_snapshot'] = $project =Project::find($data['project_id']);
         $data['client_snapshot'] = Client::find($project->client_id);
         $data['client_id'] = $project->client_id;
+        
+        // Generate invoice title: short_code + " Invoice " + month name + year
+        $invoiceDate = isset($data['invoice_date']) ? Carbon::parse($data['invoice_date']) : now();
+        $monthName = $invoiceDate->format('F'); // Full month name like "February"
+        $year = $invoiceDate->format('Y'); // Full year like "2026"
+        $data['invoice_title'] = $project->short_code . ' Invoice ' . $monthName . ' ' . $year;
+        
         $invoice = Invoice::findOrFail($id);
 
         if ($data['status'] == 'approved') {

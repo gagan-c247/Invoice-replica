@@ -13,6 +13,7 @@
                         <option selected disabled>Select Project</option>
                     @foreach ($allProject as $project)
                         <option value="{{ $project->id }}"
+                            data-short-code="{{ $project->short_code }}"
                             {{ (isset($invoice) && $invoice->project_id == $project->id) || old('project_id') == $project->id ? 'selected' : '' }}>
                             {{ $project->project_name }}
                         </option>
@@ -52,9 +53,10 @@
                     id="invoice_title"
                     name="invoice_title"
                     class="form-control"
+                    readonly
                     value="{{ isset($invoice)
                         ? $invoice->invoice_title
-                        : old('invoice_title', \Carbon\Carbon::now()->format('F Y') . ' Invoice') }}" />
+                        : old('invoice_title', '') }}" />
                 @error('invoice_title')
                     <span class="error-message text-danger">{{ $message }}</span>
                 @enderror
@@ -71,6 +73,21 @@
                     class="form-control"
                     value="{{ isset($invoice) ? $invoice->invoice_date->format('Y-m-d') : old('invoice_date') }}" />
                 @error('invoice_date')
+                    <span class="error-message text-danger">{{ $message }}</span>
+                @enderror
+            </div>
+        </div>
+
+        {{-- Billable Date --}}
+        <div class="col-md-6">
+            <div class="field">
+                <x-forms.label for="billable_date" text="Billable Date" />
+                <input type="date"
+                    id="billable_date"
+                    name="billable_date"
+                    class="form-control"
+                    value="{{ isset($invoice) && $invoice->billable_date ? $invoice->billable_date->format('Y-m-d') : old('billable_date') }}" />
+                @error('billable_date')
                     <span class="error-message text-danger">{{ $message }}</span>
                 @enderror
             </div>
@@ -162,6 +179,22 @@
                     value="{{ isset($invoice) and $invoice->discount > 0 ? $invoice->discount : old('discount') }}"
                     onkeyup="calculateTotals()" />
                 @error('discount')
+                    <span class="error-message text-danger">{{ $message }}</span>
+                @enderror
+            </div>
+        </div>
+
+        {{-- Discount Note --}}
+        <div class="col-md-6">
+            <div class="field">
+                <x-forms.label for="discount_note" text="Discount Note" />
+                <input type="text"
+                    id="discount_note"
+                    name="discount_note"
+                    class="form-control"
+                    maxlength="100"
+                    value="{{ isset($invoice) ? $invoice->discount_note : old('discount_note') }}" />
+                @error('discount_note')
                     <span class="error-message text-danger">{{ $message }}</span>
                 @enderror
             </div>
