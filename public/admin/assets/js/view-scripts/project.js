@@ -136,6 +136,22 @@ function initializeCatForm() {
                     submitDataForm();
                     $("#globalModal").modal("show");
                     implementSelect2OnModel();
+
+                    // Initialize bootstrap tooltips inside modal content
+                    // (important for tooltips in AJAX-loaded forms, and avoids clipping)
+                    setTimeout(() => {
+                        try {
+                            const scope = document.querySelector("#globalModal");
+                            if (!scope || typeof bootstrap === "undefined" || !bootstrap.Tooltip) return;
+                            scope.querySelectorAll('[data-bs-toggle="tooltip"]').forEach((el) => {
+                                const existing = bootstrap.Tooltip.getInstance?.(el);
+                                if (existing) existing.dispose();
+                                new bootstrap.Tooltip(el, { container: "body" });
+                            });
+                        } catch (e) {
+                            // no-op: tooltip init should never block form usage
+                        }
+                    }, 50);
                 },
             });
         });

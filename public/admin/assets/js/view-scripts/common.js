@@ -291,11 +291,20 @@ function submitDataForm() {
                     toastr.success(response.message, "Success", {
                         iconClass: "success",
                     });
-                    // Reset inline form if it exists (e.g. bank form above listing)
-                    if ($form.hasClass("bank-inline-form") && $form[0]) {
-                        $form[0].reset();
+                    // Bank settings page: single form, no table – switch to update after first create
+                    if ($form.hasClass("bank-inline-form")) {
+                        if (response.data && response.data.id) {
+                            var actionUrl = $form.attr("action");
+                            var updateUrl = actionUrl.replace(/\/banks\/?$/, "/banks/" + response.data.id);
+                            $form.attr("action", updateUrl);
+                            if (!$form.find('input[name="_method"]').length) {
+                                $form.append('<input type="hidden" name="_method" value="PUT">');
+                            }
+                        }
+                    } else {
+                        if ($form[0]) $form[0].reset();
+                        reloadTable();
                     }
-                    reloadTable();
                 },
                 error: function (xhr) {
                     // Reset button state

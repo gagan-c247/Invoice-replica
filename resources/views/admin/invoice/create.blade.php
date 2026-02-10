@@ -94,7 +94,7 @@
         </div>
 
         {{-- SAC Code --}}
-        <div class="col-md-6">
+        <!-- <div class="col-md-6">
             <div class="field">
                 <x-forms.label for="sac_code" text="SAC Code" :required="true" />
                 <input type="text"
@@ -106,7 +106,7 @@
                     <span class="error-message text-danger">{{ $message }}</span>
                 @enderror
             </div>
-        </div>
+        </div> -->
 
         {{-- Line Items --}}
         <div class="col-md-12">

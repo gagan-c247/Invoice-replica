@@ -52,9 +52,9 @@ return [
     | General Bank Messages
     |--------------------------------------------------------------------------
     */
-    'create_success' => 'Bank details added successfully.',
+    'create_success' => 'Settings saved successfully.',
     'create_failed'  => 'Failed to add bank details.',
-    'update_success' => 'Bank details updated successfully.',
+    'update_success' => 'Settings saved successfully.',
     'update_failed'  => 'Failed to update bank details.',
     'delete_success' => 'Bank details deleted successfully.',
     'delete_failed'  => 'Failed to delete bank details.',
