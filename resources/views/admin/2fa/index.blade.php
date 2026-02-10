@@ -35,6 +35,11 @@
                                         Cancel
                                     </a>
                                 </form>
+
+                                <div class="mt-3" style="font-size:13px;">
+                                    <span>Can’t use your authenticator app? </span>
+                                    <a href="{{ route('2fa.email.form') }}">Verify using email code</a>
+                                </div>
                             </div>
                         </div>
                     </div>
