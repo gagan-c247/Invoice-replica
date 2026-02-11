@@ -69,64 +69,83 @@
         border-bottom: 1px solid #999;
     }
     
+    .pdf-form-textarea {
+        border: none;
+        border-bottom: 1px dashed #ccc;
+        background: transparent;
+        padding: 2px 4px;
+        font-family: sans-serif;
+        font-size: 12px;
+        color: #333;
+        outline: none;
+        width: 100%;
+        resize: vertical;
+    }
+    
+    .pdf-form-textarea:focus {
+        border-bottom: 1px solid #007bff;
+        background: rgba(0, 123, 255, 0.05);
+    }
+    
+    .pdf-form-textarea:hover {
+        border-bottom: 1px solid #999;
+    }
+    
     .invoice-container {
         max-width: 900px;
         margin: 0 auto;
-        padding: 20px;
+        padding: 40px;
         font-family: sans-serif;
         font-size: 12px;
         color: #333;
         background: white;
+        box-shadow: 0 0 10px rgba(0,0,0,0.1);
     }
     
     .add-item-btn {
-        opacity: 0.3;
+        opacity: 0.2;
         transition: opacity 0.3s;
-        font-size: 11px;
-        padding: 4px 8px;
+        font-size: 10px;
+        padding: 2px 6px;
+        border: 1px dashed #ccc;
+        background: transparent;
     }
     
     .add-item-btn:hover {
         opacity: 1;
+        border-color: #007bff;
     }
     
-    .form-actions-section {
-        margin-top: 30px;
-        padding-top: 20px;
-        border-top: 1px dashed #ddd;
-        opacity: 0.5;
+    .form-actions-bar {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: rgba(255, 255, 255, 0.95);
+        border-top: 1px solid #ddd;
+        padding: 10px 20px;
+        text-align: right;
+        box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+        z-index: 1000;
+        opacity: 0.7;
         transition: opacity 0.3s;
     }
     
-    .form-actions-section:hover {
+    .form-actions-bar:hover {
         opacity: 1;
+    }
+    
+    body {
+        padding-bottom: 60px;
     }
 </style>
 
 <main class="body-wrapper">
     <div class="page-wrapper">
-        <!-- Page Title -->
-        <div class="row pt-3 mb-3 justify-content-between align-items-center gy-4">
-            <div class="col-md-12">
-                <h1 class="m-0">Create Invoice</h1>
-            </div>
-        </div>
-
-        <!-- Invoice Form (PDF Style) -->
-        <div class="row">
-            <div class="col-12">
-                <div class="card">
-                    <div class="card-header">
-                        <h5 class="mb-0">
-                            <span class="iconify me-2" data-icon="mdi:file-document-edit" data-inline="false"></span>
-                            Create Invoice
-                        </h5>
-                    </div>
-                    <div class="card-body">
-                        <form id="invoiceForm" class="dataForm" action="{{ route('invoices.store-form') }}" method="POST">
-                            @csrf
-                            
-                            <div class="invoice-container">
+        <form id="invoiceForm" class="dataForm" action="{{ route('invoices.store-form') }}" method="POST">
+            @csrf
+            
+            <div class="invoice-container">
                 
                 <!-- Logo -->
                 <div class="logo" style="margin-bottom: 20px; height: 100px; width: 150px;">
@@ -225,6 +244,63 @@
                     </tr>
                 </table>
 
+                <!-- Billable Date & Status (PDF Style) -->
+                <table style="width: 100%; border-collapse: collapse; margin-top: 15px;">
+                    <tr>
+                        <td width="50%">
+                            <b>Billable Date :</b> 
+                            <input type="date" 
+                                   id="billable_date" 
+                                   name="billable_date" 
+                                   class="pdf-form-date" 
+                                   value="{{ old('billable_date') }}">
+                            @error('billable_date')
+                                <span class="text-danger small">{{ $message }}</span>
+                            @enderror
+                        </td>
+                        <td width="50%" style="text-align: right;">
+                            <b>Status :</b> 
+                            <select id="status" name="status" class="pdf-form-select" required style="display: inline-block; width: auto; min-width: 150px; margin-left: 5px;">
+                                <option value="draft" {{ old('status') == 'draft' ? 'selected' : '' }}>Draft</option>
+                                <option value="sent" {{ old('status') == 'sent' ? 'selected' : '' }}>Sent To Owner</option>
+                                <option value="approved" {{ old('status') == 'approved' ? 'selected' : '' }}>Approved</option>
+                                <option value="paid" {{ old('status') == 'paid' ? 'selected' : '' }}>Paid</option>
+                            </select>
+                            @error('status')
+                                <span class="text-danger small">{{ $message }}</span>
+                            @enderror
+                        </td>
+                    </tr>
+                </table>
+
+                <!-- Invoice Type & Interval (PDF Style) -->
+                <table style="width: 100%; border-collapse: collapse; margin-top: 10px;">
+                    <tr>
+                        <td width="50%">
+                            <b>Invoice Type :</b> 
+                            <select id="invoice_type" name="invoice_type" class="pdf-form-select" required style="display: inline-block; width: auto; min-width: 150px; margin-left: 5px;">
+                                <option value="one-time" {{ old('invoice_type') == 'one-time' ? 'selected' : '' }}>One-Time</option>
+                                <option value="recurring" {{ old('invoice_type') == 'recurring' ? 'selected' : '' }}>Recurring</option>
+                            </select>
+                            @error('invoice_type')
+                                <span class="text-danger small">{{ $message }}</span>
+                            @enderror
+                        </td>
+                        <td width="50%" id="interval_wrapper" style="display: none; text-align: right;">
+                            <b>Interval :</b> 
+                            <select id="interval" name="interval" class="pdf-form-select" style="display: inline-block; width: auto; min-width: 120px; margin-left: 5px;">
+                                <option value="daily" {{ old('interval') == 'daily' ? 'selected' : '' }}>Daily</option>
+                                <option value="weekly" {{ old('interval') == 'weekly' ? 'selected' : '' }}>Weekly</option>
+                                <option value="monthly" {{ old('interval') == 'monthly' ? 'selected' : '' }}>Monthly</option>
+                                <option value="yearly" {{ old('interval') == 'yearly' ? 'selected' : '' }}>Yearly</option>
+                            </select>
+                            @error('interval')
+                                <span class="text-danger small">{{ $message }}</span>
+                            @enderror
+                        </td>
+                    </tr>
+                </table>
+
                 <!-- Items -->
                 <table style="width: 100%; border-collapse: collapse; margin-top: 20px;">
                     <thead>
@@ -246,15 +322,26 @@
                                     <span class="text-danger small">{{ $message }}</span>
                                 @enderror
                             </td>
-                            <td style="padding: 8px; border-bottom: 1px solid #eee; vertical-align: top; text-align: right;">
-                                <input type="number" 
-                                       step="0.01" 
-                                       name="invoice_items[0][amount]" 
-                                       class="pdf-form-input item-amount" 
-                                       required
-                                       onkeyup="calculateTotals()"
-                                       placeholder="0.00"
-                                       style="text-align: right;">
+                            <td style="padding: 8px; border-bottom: 1px solid #eee; vertical-align: top; text-align: right; position: relative;">
+                                <div style="display: inline-block; position: relative; width: 100%;">
+                                    <input type="number" 
+                                           step="0.01" 
+                                           name="invoice_items[0][amount]" 
+                                           class="pdf-form-input item-amount" 
+                                           required
+                                           onkeyup="calculateTotals()"
+                                           placeholder="0.00"
+                                           style="text-align: right; width: calc(100% - 25px);">
+                                    <button type="button"
+                                            class="btn btn-sm btn-danger"
+                                            onclick="removeLineItem(this)"
+                                            title="Remove item"
+                                            style="position: absolute; right: 0; top: 50%; transform: translateY(-50%); padding: 2px 6px; font-size: 10px; opacity: 0.2; transition: opacity 0.3s; background: transparent; border: none; color: #dc3545; display: none;"
+                                            onmouseover="this.style.opacity='1'; this.style.display='inline-block';"
+                                            onmouseout="this.style.opacity='0.2';">
+                                        <span class="iconify" data-icon="material-symbols:check-indeterminate-small-rounded" data-inline="false"></span>
+                                    </button>
+                                </div>
                                 @error('invoice_items.0.amount')
                                     <span class="text-danger small">{{ $message }}</span>
                                 @enderror
@@ -286,6 +373,47 @@
                         <td>Discount (-)</td>
                         <td style="text-align: right;">
                             $<span id="discountDisplay">0.00</span>
+                        </td>
+                    </tr>
+                </table>
+
+                <!-- Discount Input (PDF Style) -->
+                <table style="width: 100%; border-collapse: collapse; margin-top: 10px;">
+                    <tr>
+                        <td width="70%"></td>
+                        <td width="15%">
+                            <b>Discount ($) :</b>
+                        </td>
+                        <td width="15%" style="text-align: right;">
+                            <input type="number" 
+                                   step="0.01" 
+                                   id="discount" 
+                                   name="discount" 
+                                   class="pdf-form-input" 
+                                   value="{{ old('discount', 0) }}"
+                                   onkeyup="calculateTotals()"
+                                   style="text-align: right;">
+                            @error('discount')
+                                <span class="text-danger small">{{ $message }}</span>
+                            @enderror
+                        </td>
+                    </tr>
+                    <tr>
+                        <td width="70%"></td>
+                        <td width="15%">
+                            <b>Discount Note :</b>
+                        </td>
+                        <td width="15%" style="text-align: right;">
+                            <input type="text" 
+                                   id="discount_note" 
+                                   name="discount_note" 
+                                   class="pdf-form-input" 
+                                   maxlength="100"
+                                   value="{{ old('discount_note') }}"
+                                   style="text-align: right;">
+                            @error('discount_note')
+                                <span class="text-danger small">{{ $message }}</span>
+                            @enderror
                         </td>
                     </tr>
                 </table>
@@ -324,139 +452,50 @@
                     </tr>
                 </table>
 
-                            </div>
+                <!-- Note (PDF Style) -->
+                <table style="width: 100%; border-collapse: collapse; margin-top: 20px;">
+                    <tr>
+                        <td>
+                            <b>Note :</b><br>
+                            <textarea id="note" 
+                                      name="note" 
+                                      class="pdf-form-textarea" 
+                                      rows="2"
+                                      style="margin-top: 5px; width: 100%;">{{ old('note') }}</textarea>
+                            @error('note')
+                                <span class="text-danger small">{{ $message }}</span>
+                            @enderror
+                        </td>
+                    </tr>
+                </table>
 
-                            <!-- Additional Fields Section (All fields from popup form) -->
-                            <div class="mt-4 pt-4 border-top">
-                                <h6 class="mb-3">
-                                    <span class="iconify me-2" data-icon="mdi:cog" data-inline="false"></span>
-                                    Additional Information
-                                </h6>
-                                <div class="row gy-3">
-                                    <div class="col-md-3">
-                                        <div class="field">
-                                            <x-forms.label for="billable_date" text="Billable Date" />
-                                            <input type="date" 
-                                                   id="billable_date" 
-                                                   name="billable_date" 
-                                                   class="form-control" 
-                                                   value="{{ old('billable_date') }}">
-                                            @error('billable_date')
-                                                <span class="error-message text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-                                    </div>
-                                    <div class="col-md-3">
-                                        <div class="field">
-                                            <x-forms.label for="discount" text="Discount ($)" />
-                                            <input type="number" 
-                                                   step="0.01" 
-                                                   id="discount" 
-                                                   name="discount" 
-                                                   class="form-control" 
-                                                   value="{{ old('discount', 0) }}"
-                                                   onkeyup="calculateTotals()">
-                                            @error('discount')
-                                                <span class="error-message text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-                                    </div>
-                                    <div class="col-md-3">
-                                        <div class="field">
-                                            <x-forms.label for="discount_note" text="Discount Note" />
-                                            <input type="text" 
-                                                   id="discount_note" 
-                                                   name="discount_note" 
-                                                   class="form-control" 
-                                                   maxlength="100"
-                                                   value="{{ old('discount_note') }}">
-                                            @error('discount_note')
-                                                <span class="error-message text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-                                    </div>
-                                    <div class="col-md-3">
-                                        <div class="field">
-                                            <x-forms.label for="status" text="Status" :required="true" />
-                                            <select id="status" name="status" class="form-select" required>
-                                                <option value="draft" {{ old('status') == 'draft' ? 'selected' : '' }}>Draft</option>
-                                                <option value="sent" {{ old('status') == 'sent' ? 'selected' : '' }}>Sent To Owner</option>
-                                                <option value="approved" {{ old('status') == 'approved' ? 'selected' : '' }}>Approved</option>
-                                                <option value="paid" {{ old('status') == 'paid' ? 'selected' : '' }}>Paid</option>
-                                            </select>
-                                            @error('status')
-                                                <span class="error-message text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <div class="field">
-                                            <x-forms.label for="invoice_type" text="Invoice Type" :required="true" />
-                                            <select id="invoice_type" name="invoice_type" class="form-select" required>
-                                                <option value="one-time" {{ old('invoice_type') == 'one-time' ? 'selected' : '' }}>One-Time</option>
-                                                <option value="recurring" {{ old('invoice_type') == 'recurring' ? 'selected' : '' }}>Recurring</option>
-                                            </select>
-                                            @error('invoice_type')
-                                                <span class="error-message text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-                                    </div>
-                                    <div class="col-md-6" id="interval_wrapper" style="display: none;">
-                                        <div class="field">
-                                            <x-forms.label for="interval" text="Interval" :required="true" />
-                                            <select id="interval" name="interval" class="form-select">
-                                                <option value="daily" {{ old('interval') == 'daily' ? 'selected' : '' }}>Daily</option>
-                                                <option value="weekly" {{ old('interval') == 'weekly' ? 'selected' : '' }}>Weekly</option>
-                                                <option value="monthly" {{ old('interval') == 'monthly' ? 'selected' : '' }}>Monthly</option>
-                                                <option value="yearly" {{ old('interval') == 'yearly' ? 'selected' : '' }}>Yearly</option>
-                                            </select>
-                                            @error('interval')
-                                                <span class="error-message text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-                                    </div>
-                                    <div class="col-md-12">
-                                        <div class="field">
-                                            <x-forms.label for="note" text="Note" />
-                                            <textarea id="note" name="note" class="form-control" rows="3">{{ old('note') }}</textarea>
-                                            @error('note')
-                                                <span class="error-message text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Form Actions -->
-                            <div class="mt-4 pt-4 border-top d-flex justify-content-end gap-2">
-                                <a href="{{ route('invoices.index') }}" class="btn btn-secondary">
-                                    <span class="iconify me-2" data-icon="mdi:close" data-inline="false"></span>
-                                    Cancel
-                                </a>
-                                <button type="submit" class="btn btn-primary">
-                                    <span class="spinner" style="display: none;"></span>
-                                    <span class="iconify me-2" data-icon="mdi:content-save" data-inline="false"></span>
-                                    Create Invoice
-                                </button>
-                            </div>
-                            
-                            <!-- Display general form errors -->
-                            @if($errors->any())
-                                <div class="alert alert-danger mt-3">
-                                    <ul class="mb-0">
-                                        @foreach($errors->all() as $error)
-                                            <li>{{ $error }}</li>
-                                        @endforeach
-                                    </ul>
-                                </div>
-                            @endif
-                        </form>
-                    </div>
-                </div>
             </div>
-        </div>
+        </form>
+    </div>
+
+    <!-- Fixed Form Actions Bar -->
+    <div class="form-actions-bar">
+        <a href="{{ route('invoices.index') }}" class="btn btn-sm btn-secondary" style="font-size: 11px; margin-right: 10px;">
+            Cancel
+        </a>
+        <button type="submit" form="invoiceForm" class="btn btn-sm btn-primary" style="font-size: 11px;">
+            <span class="spinner" style="display: none;"></span>
+            Create Invoice
+        </button>
     </div>
 </main>
+
+<!-- Display general form errors -->
+@if($errors->any())
+    <div class="alert alert-danger" style="position: fixed; top: 80px; right: 20px; z-index: 1001; max-width: 400px;">
+        <ul class="mb-0">
+            @foreach($errors->all() as $error)
+                <li>{{ $error }}</li>
+            @endforeach
+        </ul>
+    </div>
+@endif
+
 @endsection
 
 @section('scripts')
@@ -467,4 +506,28 @@
 <script src="{{ asset('admin/assets/js/view-scripts/invoice-form.js') }}"></script>
 <script src="{{ asset('admin/assets/js/view-scripts/common.js') }}"></script>
 <script src="https://cdn.jsdelivr.net/npm/number-to-words"></script>
+<script>
+    // Show remove button on hover for line items
+    document.addEventListener('DOMContentLoaded', function() {
+        const lineItemsBody = document.getElementById('lineItemsBody');
+        if (lineItemsBody) {
+            lineItemsBody.addEventListener('mouseenter', function(e) {
+                if (e.target.closest('tr')) {
+                    const removeBtn = e.target.closest('tr').querySelector('button[onclick*="removeLineItem"]');
+                    if (removeBtn) {
+                        removeBtn.style.display = 'inline-block';
+                    }
+                }
+            }, true);
+            lineItemsBody.addEventListener('mouseleave', function(e) {
+                if (e.target.closest('tr')) {
+                    const removeBtn = e.target.closest('tr').querySelector('button[onclick*="removeLineItem"]');
+                    if (removeBtn) {
+                        removeBtn.style.display = 'none';
+                    }
+                }
+            }, true);
+        }
+    });
+</script>
 @endsection

@@ -127,9 +127,9 @@ function addLineItem() {
                             class="btn btn-sm btn-danger"
                             onclick="removeLineItem(this)"
                             title="Remove item"
-                            style="position: absolute; right: 0; top: 50%; transform: translateY(-50%); padding: 2px 6px; font-size: 10px; opacity: 0.2; transition: opacity 0.3s; background: transparent; border: none; color: #dc3545;"
-                            onmouseover="this.style.opacity='1'"
-                            onmouseout="this.style.opacity='0.2'">
+                            style="position: absolute; right: 0; top: 50%; transform: translateY(-50%); padding: 2px 6px; font-size: 10px; opacity: 0.2; transition: opacity 0.3s; background: transparent; border: none; color: #dc3545; display: none;"
+                            onmouseover="this.style.opacity='1'; this.style.display='inline-block';"
+                            onmouseout="this.style.opacity='0.2';">
                         <span class="iconify" data-icon="material-symbols:check-indeterminate-small-rounded" data-inline="false"></span>
                     </button>
                 </div>
