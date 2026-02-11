@@ -11,6 +11,7 @@ use App\Models\Invoice;
 use App\Models\Project;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\File;
 use Mpdf\Mpdf;
 
 class InvoiceController extends Controller
@@ -39,6 +40,17 @@ class InvoiceController extends Controller
         $allProject = Project::get();
         $allBank = Bank::orderBy('id')->get();
         return view('admin.invoice.create',compact('allClient','allProject','allBank'))->render();
+    }
+
+    /**
+     * Show a single invoice.
+     *
+     * Currently we don't have a dedicated \"show\" page, so
+     * redirect to the PDF download for this invoice.
+     */
+    public function show(Invoice $invoice)
+    {
+        return redirect()->route('invoices.pdf', $invoice->id);
     }
 
     public function store(InvoiceRequest $request)
@@ -133,31 +145,36 @@ class InvoiceController extends Controller
     {
         $invoice = Invoice::findOrFail($id);
 
+        // Company info + logo (local file path for mPDF)
+        $logoPath = public_path('admin/images/logo/Chapter247LOGO.png');
+        $logoSrc = File::exists($logoPath)
+            ? ('file:///' . str_replace('\\', '/', $logoPath))
+            : null;
+
         $company = [
             'name' => 'Chapter247 Infotech',
             'address' => 'Apollo Gold Plaza',
             "city_state_country" => 'Indore, India',
             'email' => 'info@chapter247.com',
-            'logo' => asset('admin/images/logo/Chapter247LOGO.png')
-            // 'logo' => null
+            'logo' => $logoSrc,
         ];
 
+        // Client snapshot: we now use a single `address` column on clients.
         $snapshot = $invoice->client_snapshot ?? [];
         $client = [
-            'name' => $snapshot['name'] ?? null,
-            'address' => $snapshot['address'] ?? trim(
-                ($snapshot['address_line_1'] ?? '').' '.($snapshot['address_line_2'] ?? '').' '.
-                ($snapshot['city'] ?? '').' '.($snapshot['state'] ?? '').' '.($snapshot['country'] ?? '').' '.($snapshot['postal_code'] ?? '')
-            ),
-            'email' => $snapshot['email'] ?? null,
-            'phone' => $snapshot['phone'] ?? null
+            'name'    => $snapshot['name']    ?? '',
+            'address' => $snapshot['address'] ?? '',
+            'email'   => $snapshot['email']   ?? '',
+            'phone'   => $snapshot['phone']   ?? '',
         ];
 
+        // Bank snapshot – guard missing keys to avoid notices/fatals.
+        $bankSnapshot = $invoice->bank_snapshot ?? [];
         $bankInformation = [
-            'bank_name' => $invoice->bank_snapshot['bank_name'],
-            'ifsc_code' => $invoice->bank_snapshot['ifsc_code'],
-            'account_number' => $invoice->bank_snapshot['account_number'],
-            'account_holder' => $invoice->bank_snapshot['account_holder_name']
+            'bank_name'      => $bankSnapshot['bank_name']         ?? '',
+            'ifsc_code'      => $bankSnapshot['ifsc_code']         ?? '',
+            'account_number' => $bankSnapshot['account_number']    ?? '',
+            'account_holder' => $bankSnapshot['account_holder_name'] ?? '',
         ];
 
         $html = view('admin.invoice.pdf.template', compact(
@@ -165,22 +182,28 @@ class InvoiceController extends Controller
             'company',
             'client',
             'bankInformation'
-            ))->render();
+        ))->render();
 
-            $mpdf = new Mpdf(['tempDir' => storage_path('mpdf')]);
-            $mpdf->WriteHTML($html);
+        // Ensure mPDF temp directory exists
+        $tempDir = storage_path('mpdf');
+        if (! File::isDirectory($tempDir)) {
+            File::makeDirectory($tempDir, 0775, true);
+        }
 
-            $user = auth()->user();
+        $mpdf = new Mpdf(['tempDir' => $tempDir]);
+        $mpdf->WriteHTML($html);
 
-            ActivityLog::create([
-                'user_id' => auth()->id(),
-                'module' => 'invoice',
-                'action' => 'pdf_generated',
-                'reference_id' => $invoice->id,
-                'description' => 'Invoice PDF Download: '.$invoice->invoice_number.' by '.$user->email,
-                'ip_address' => request()->ip(),
-                'user_agent' => request()->userAgent(),
-            ]);
+        $user = auth()->user();
+
+        ActivityLog::create([
+            'user_id' => auth()->id(),
+            'module' => 'invoice',
+            'action' => 'pdf_generated',
+            'reference_id' => $invoice->id,
+            'description' => 'Invoice PDF Download: '.$invoice->invoice_number.' by '.$user->email,
+            'ip_address' => request()->ip(),
+            'user_agent' => request()->userAgent(),
+        ]);
 
         return $mpdf->Output($invoice->invoice_number.'-'.date('Ymdhis').'.pdf', 'I');
 
@@ -208,6 +231,78 @@ class InvoiceController extends Controller
             'old_status' => $currentStatus,
             'new_status' => $invoice->status
         ]);
+    }
+
+    /**
+     * Display the invoice creation form that looks like the PDF
+     */
+    public function createForm()
+    {
+        $allProject = Project::with('client')->get();
+        $allClients = Client::all()->keyBy('id');
+        $bank = Bank::orderBy('id')->first();
+        
+        // Company info (same as PDF)
+        $logoPath = public_path('admin/images/logo/Chapter247LOGO.png');
+        $logoSrc = File::exists($logoPath) ? asset('admin/images/logo/Chapter247LOGO.png') : null;
+        
+        $company = [
+            'name' => 'Chapter247 Infotech',
+            'address' => 'Apollo Gold Plaza',
+            'city_state_country' => 'Indore, India',
+            'email' => 'info@chapter247.com',
+            'logo' => $logoSrc,
+        ];
+        
+        // Bank information
+        $bankInformation = $bank ? [
+            'bank_name' => $bank->bank_name ?? '',
+            'ifsc_code' => $bank->ifsc_code ?? '',
+            'account_number' => $bank->account_number ?? '',
+            'account_holder' => $bank->account_holder_name ?? '',
+        ] : [];
+        
+        // Generate preview invoice number
+        $previewInvoiceNumber = Invoice::generateInvoiceNumber();
+        
+        return view('admin.invoice.create-form', compact(
+            'allProject',
+            'allClients',
+            'company',
+            'bankInformation',
+            'previewInvoiceNumber'
+        ));
+    }
+
+    /**
+     * Store the invoice from the PDF-style form
+     */
+    public function storeForm(InvoiceRequest $request)
+    {
+        $data = $request->validated();
+        $data['bank_snapshot'] = $bank = Bank::orderBy('id')->first();
+        $data['bank_account_id'] = $bank->id;
+        $data['project_snapshot'] = $project = Project::find($data['project_id']);
+        $data['client_snapshot'] = Client::find($project->client_id);
+        $data['client_id'] = $project->client_id;
+        $data['invoice_number'] = Invoice::generateInvoiceNumber();
+        
+        // Generate invoice title: short_code + " Invoice " + month name + year
+        $invoiceDate = isset($data['invoice_date']) ? Carbon::parse($data['invoice_date']) : now();
+        $monthName = $invoiceDate->format('F'); // Full month name like "February"
+        $year = $invoiceDate->format('Y'); // Full year like "2026"
+        $data['invoice_title'] = $project->short_code . ' Invoice ' . $monthName . ' ' . $year;
+        
+        $invoice = Invoice::create($data);
+
+        if ($invoice) {
+            return redirect()->route('invoices.index')
+                ->with('success', __('invoice.create_success', ['attribute' => 'Invoice']));
+        } else {
+            return redirect()->back()
+                ->withInput()
+                ->withErrors(['error' => __('invoice.create_failed', ['attribute' => 'Invoice'])]);
+        }
     }
 
 }
