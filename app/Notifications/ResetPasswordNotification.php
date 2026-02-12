@@ -7,6 +7,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Config;
 
@@ -64,7 +65,7 @@ class ResetPasswordNotification extends Notification
     {
         // Use admin password reset route if available, otherwise use default
         $routeName = 'admin.password.reset';
-        if (!route()->has($routeName)) {
+        if (!Route::has($routeName)) {
             $routeName = 'password.reset';
         }
         

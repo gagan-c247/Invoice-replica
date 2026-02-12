@@ -116,6 +116,19 @@ class AuthController extends Controller
         }
     }
     /**
+     * Display the password reset form.
+     *
+     * @param Request $request
+     * @return \Illuminate\View\View
+     *
+     * This method displays the password reset form view with the token from the URL.
+     */
+    public function resetPasswordForm(Request $request)
+    {
+        $title = 'Reset Password';
+        return view('auth.reset-password', ['request' => $request, 'title' => $title]);
+    }
+    /**
      * Display the change password view for the admin panel.
      *
      * @param Request $request
