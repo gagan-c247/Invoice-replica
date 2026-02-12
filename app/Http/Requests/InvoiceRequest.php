@@ -19,6 +19,7 @@ class InvoiceRequest extends FormRequest
             'project_id'         => 'required|integer|exists:projects,id',
             'invoice_title'     => 'required|string|max:255',
             'invoice_date'      => 'required|date',
+            'billable_date'      => 'nullable|date',
             'invoice_type'      => 'required|in:one-time,recurring',
             'interval' => 'required_if:invoice_type,recurring|in:daily,weekly,monthly,yearly',
 
@@ -28,6 +29,7 @@ class InvoiceRequest extends FormRequest
             'subtotal'          => 'numeric',
             'total_amount'      => 'numeric',
             'discount'      =>  'nullable|numeric|gte:1',
+            'discount_note'     => 'nullable|string|max:100',
             'amount_in_words'   => 'string',
             'note'              => 'string|max:1000|nullable',
 

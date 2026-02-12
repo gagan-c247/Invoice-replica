@@ -13,13 +13,12 @@ class Bank extends Model
 
     protected $fillable = [
         'bank_name',
+        'bank_address',
         'account_holder_name',
+        'account_holder_address',
         'account_number',
         'ifsc_code',
-        'is_default',
-    ];
-
-    protected $casts = [
-        'is_default' => 'boolean',
+        'sac_code',
+        'swift_code',
     ];
 }

@@ -14,12 +14,7 @@ class Client extends Model
         'business_number',
         'email',
         'phone',
-        'address_line_1',
-        'address_line_2',
-        'city',
-        'state',
-        'country',
-        'postal_code',
+        'address',
         'status',
         'notes',
     ];

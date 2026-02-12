@@ -40,6 +40,11 @@
                     </th>
                     <th>
                         <div class="heading">
+                            <h6>Short Code</h6>
+                        </div>
+                    </th>
+                    <th>
+                        <div class="heading">
                             <h6>Project Name</h6>
                         </div>
                     </th>

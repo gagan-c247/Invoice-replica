@@ -12,78 +12,65 @@ use App\Http\Controllers\Controller;
 class BankController extends Controller
 {
     /**
-     * List banks
+     * Single bank settings page – one form, one row in database.
      */
     public function index(Request $request)
     {
-        if ($request->expectsJson()) {
-            $allBank = Bank::orderByDesc('created_at')->paginate(50);
-            return response()->json(['data' => $allBank], 200);
-        }
-        return view('admin.bank.index');
+        $bank = Bank::first();
+        return view('admin.bank.index', compact('bank'));
     }
 
-    public function create() {
-        return view('admin.bank.create');
-    }
-
-
-    /**
-     * Store bank
-     */
-    public function store(BankRequest $request)
+    public function create()
     {
-        // If default is selected, reset others
-        if ($request->boolean('is_default')) {
-            Bank::where('is_default', true)->update(['is_default' => false]);
-        }
-
-        $bank = Bank::create($request->validated());
-
-         if ($bank) {
-            return redirect()->route('banks.index')->with('success', __('bank.create_success', ['attribute' => 'Bank']));
-        } else {
-            return redirect()->back()->with('error', __('bank.create_failed', ['attribute' => 'Bank']))->withInput();
-        }
+        return redirect()->route('banks.index');
     }
 
-    /**
-     * Show single bank
-     */
     public function edit(Bank $bank)
     {
-        return view('admin.bank.create', compact('bank'));
+        return redirect()->route('banks.index');
     }
 
-    /**
-     * Update bank
-     */
-    public function update(BankRequest $request, Bank $bank): JsonResponse
+    public function destroy(Bank $bank): JsonResponse
     {
-        if ($request->boolean('is_default')) {
-            Bank::where('id', '!=', $bank->id)
-                ->update(['is_default' => false]);
-        }
-
-        $bank->update($request->validated());
-
+        $bank->delete();
         return response()->json([
             'success' => true,
-            'message' => 'Bank updated successfully',
-            'data' => $bank
+            'message' => __('bank.delete_success'),
         ]);
     }
 
     /**
-     * Delete bank
+     * Store bank (only when no record exists – first-time setup).
      */
-    public function destroy(Bank $bank): JsonResponse
+    public function store(BankRequest $request): JsonResponse
     {
-        $bank->delete();
+        if (Bank::exists()) {
+            return response()->json([
+                'success' => false,
+                'message' => __('bank.update_success'),
+            ], 422);
+        }
+
+        $bank = Bank::create($request->validated());
 
         return response()->json([
             'success' => true,
-            'message' => 'Bank deleted successfully'
+            'message' => __('bank.create_success'),
+            'data' => $bank,
+        ]);
+    }
+
+    /**
+     * Update the single bank record.
+     */
+    public function update(BankRequest $request, Bank $bank): JsonResponse
+    {
+        $bank->update($request->validated());
+
+        return response()->json([
+            'success' => true,
+            'message' => __('bank.update_success'),
+            'data' => $bank,
         ]);
     }
 }

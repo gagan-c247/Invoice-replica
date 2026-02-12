@@ -135,7 +135,6 @@
                     <div class="address-block">
                         <b>{{ $client['name'] }}</b><br>
                         {{ $client['address'] }}<br>
-                        {{ $client['city_state_country'] }}<br>
                         {{ $client['email'] }}<br>
 
                         {{ $client['phone'] ?? '' }}<br>

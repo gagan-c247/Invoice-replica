@@ -27,8 +27,23 @@ return [
             'string'   => 'IFSC code must be a valid string',
             'max'      => 'IFSC code may not be greater than :max characters',
         ],
-        'is_default' => [
-            'boolean' => 'Default flag must be a valid boolean',
+        'sac_code' => [
+            'required' => 'SAC code is required',
+            'string'   => 'SAC code must be a valid string',
+            'max'      => 'SAC code may not be greater than :max characters',
+        ],
+        'swift_code' => [
+            'required' => 'Swift code is required',
+            'string'   => 'Swift code must be a valid string',
+            'max'      => 'Swift code may not be greater than :max characters',
+        ],
+        'bank_address' => [
+            'required' => 'Bank address is required',
+            'string'   => 'Bank address must be a valid string',
+        ],
+        'account_holder_address' => [
+            'required' => 'Account holder address is required',
+            'string'   => 'Account holder address must be a valid string',
         ],
     ],
 
@@ -37,9 +52,9 @@ return [
     | General Bank Messages
     |--------------------------------------------------------------------------
     */
-    'create_success' => 'Bank details added successfully.',
+    'create_success' => 'Settings saved successfully.',
     'create_failed'  => 'Failed to add bank details.',
-    'update_success' => 'Bank details updated successfully.',
+    'update_success' => 'Settings saved successfully.',
     'update_failed'  => 'Failed to update bank details.',
     'delete_success' => 'Bank details deleted successfully.',
     'delete_failed'  => 'Failed to delete bank details.',

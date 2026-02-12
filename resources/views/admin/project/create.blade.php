@@ -6,7 +6,23 @@
         <!-- Client -->
         <div class="col-md-12">
             <div class="field">
-                <x-forms.label for="client_id" text="Client" :required="true" />
+                <div class="d-inline-flex align-items-center gap-2 mb-1">
+                    <x-forms.label for="client_id" text="Client" :required="true" class="mb-0" />
+
+                    <span
+                        class="d-inline-flex align-items-center"
+                        data-bs-toggle="tooltip"
+                        data-bs-placement="right"
+                        title="Can’t find a client in the list? Create one from the Clients section."
+                        style="cursor:pointer; color:#6c757d;">
+
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24">
+                            <path fill="currentColor"
+                                d="M11 9h2V7h-2m1 13c-4.41 0-8-3.59-8-8s3.59-8 8-8s8 3.59 8 8s-3.59 8-8 8m0-18A10 10 0 0 0 2 12a10 10 0 0 0 10 10a10 10 0 0 0 10-10A10 10 0 0 0 12 2m-1 15h2v-6h-2z" />
+                        </svg>
+                    </span>
+                </div>
+
                 <select name="client_id" id="client_id" class="form-select" required>
                     <option value="">Select Client</option>
                     @foreach($clients as $client)
@@ -16,8 +32,25 @@
                         </option>
                     @endforeach
                 </select>
+
                 @error('client_id')
                     <span class="error">{{ $message }}</span>
+                @enderror
+            </div>
+        </div>
+
+        <!-- Short Code -->
+        <div class="col-md-12">
+            <div class="field">
+                <x-forms.label for="short_code" text="Short Code" :required="true" />
+                <input type="text"
+                    id="short_code"
+                    name="short_code"
+                    class="form-control"
+                    value="{{ isset($project) ? $project->short_code : old('short_code') }}"
+                    required />
+                @error('short_code')
+                    <span class="error error-message text-danger">{{ $message }}</span>
                 @enderror
             </div>
         </div>
@@ -66,3 +99,14 @@
         </div>
     </div>
 </x:admin.form-modal>
+
+@push('scripts')
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+            tooltipTriggerList.forEach(function (tooltipTriggerEl) {
+                new bootstrap.Tooltip(tooltipTriggerEl);
+            });
+        });
+    </script>
+@endpush

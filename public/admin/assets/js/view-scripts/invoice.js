@@ -192,12 +192,22 @@ function initializeCatForm() {
                 method: "GET",
                 dataType: "html",
                 success: function (response) {
-
                     $("#globalModal .modal-content").html(response);
                     updateCatValidation();
                     submitDataForm();
                     $("#globalModal").modal("show");
                     implementSelect2OnModel();
+                },
+                error: function (xhr) {
+                    if (typeof toastr !== "undefined") {
+                        toastr.error(
+                            xhr.status === 500 ? "Server error. Please try again." : "Failed to load form.",
+                            "Error",
+                            { iconClass: "error", timeOut: 3000 }
+                        );
+                    } else {
+                        alert("Failed to load form. Please try again.");
+                    }
                 },
             });
         });
@@ -397,6 +407,44 @@ function calculateTotals() {
     } else {
         $('#interval_wrapper').hide();
     }
+});
+
+// Auto-generate invoice title when project or invoice_date changes
+function generateInvoiceTitle() {
+    const projectSelect = document.getElementById('project_id');
+    const invoiceDateInput = document.getElementById('invoice_date');
+    const invoiceTitleInput = document.getElementById('invoice_title');
+    
+    if (!projectSelect || !invoiceDateInput || !invoiceTitleInput) {
+        return;
+    }
+    
+    const selectedOption = projectSelect.options[projectSelect.selectedIndex];
+    const shortCode = selectedOption ? selectedOption.getAttribute('data-short-code') : null;
+    const invoiceDate = invoiceDateInput.value;
+    
+    if (!shortCode || !invoiceDate) {
+        return;
+    }
+    
+    // Parse date and format month name and year
+    const date = new Date(invoiceDate + 'T00:00:00'); // Add time to avoid timezone issues
+    const monthNames = ['January', 'February', 'March', 'April', 'May', 'June',
+        'July', 'August', 'September', 'October', 'November', 'December'];
+    const monthName = monthNames[date.getMonth()];
+    const year = date.getFullYear();
+    
+    // Format: short_code + " Invoice " + month name + year
+    invoiceTitleInput.value = shortCode + ' Invoice ' + monthName + ' ' + year;
+}
+
+// Bind events
+$(document).on('change', '#project_id', generateInvoiceTitle);
+$(document).on('change', '#invoice_date', generateInvoiceTitle);
+
+// Generate on page load if project and date are already selected (for edit mode)
+$(document).ready(function() {
+    setTimeout(generateInvoiceTitle, 100);
 });
 
 

@@ -3,11 +3,11 @@
 return [
     'create_client' => [
         'name' => [
-            'required' => 'Client name is required',
             'maxlength' => 'Maximum 100 characters allowed',
             'minlength' => 'Minimum 3 characters required',
         ],
         'business_number' => [
+            'required' => 'Business number is required',
             'maxlength' => 'Maximum 50 characters allowed',
         ],
         'email' => [
@@ -20,21 +20,9 @@ return [
             'digits' => 'Only numeric digits are allowed',
             'maxlength' => 'Maximum 10 characters allowed',
         ],
-        'address_line_1' => [
-            'required' => 'Address line 1 is required',
-            'maxlength' => 'Maximum 255 characters allowed',
-        ],
-        'city' => [
-            'required' => 'City is required',
-            'maxlength' => 'Maximum 100 characters allowed',
-        ],
-        'state' => [
-            'required' => 'State is required',
-            'maxlength' => 'Maximum 100 characters allowed',
-        ],
-        'country' => [
-            'required' => 'Country is required',
-            'maxlength' => 'Maximum 100 characters allowed',
+        'address' => [
+            'required' => 'Address is required',
+            'maxlength' => 'Maximum 1000 characters allowed',
         ],
         'status' => [
             'required' => 'Status is required',

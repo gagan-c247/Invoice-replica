@@ -28,12 +28,16 @@
             </li>
 
             <li class="sidebar-item">
-                <a class="sidebar-link {{ Route::is('banks.index') ? 'active' : '' }}"
-                    href="{{ route('banks.index') }}"><span class="menu-icon iconify"
-                        data-icon="material-symbols:account-balance-outline"></span>
-                    <span class="hide-menu">Banks</span>
-                </a>
-            </li>
+    <a class="sidebar-link {{ Route::is('banks.index') ? 'active' : '' }}"
+        href="{{ route('banks.index') }}">
+        
+        <span class="menu-icon iconify"
+            data-icon="material-symbols:settings-outline"></span>
+
+        <span class="hide-menu">Settings</span>
+    </a>
+</li>
+
 
             <li class="sidebar-item">
                 <a class="sidebar-link {{ Route::is('invoices.index') ? 'active' : '' }}"

@@ -257,22 +257,61 @@ function submitDataForm() {
     $(".dataForm").submit(function (e) {
         console.log($(this).attr("method"), $(this).attr("action"));
         e.preventDefault();
+        var $form = $(this);
         var formData = new FormData(this);
-        if ($(this).valid()) {
+        if ($form.valid()) {
+            // Find submit button and add loading state
+            var $submitBtn = $form.find('button[type="submit"]');
+            var originalText = $submitBtn.html();
+            var isLoading = $submitBtn.data('loading');
+            
+            // Prevent multiple submissions
+            if (isLoading) {
+                return false;
+            }
+            
+            // Set loading state
+            $submitBtn.data('loading', true);
+            $submitBtn.prop('disabled', true);
+            $submitBtn.html('<span class="spinner"></span> Submitting...');
+            
             $.ajax({
-                url: $(this).attr("action"),
-                method: $(this).attr("method"),
+                url: $form.attr("action"),
+                method: $form.attr("method"),
                 data: formData,
                 processData: false,
                 contentType: false,
                 success: function (response) {
+                    // Reset button state
+                    $submitBtn.prop('disabled', false);
+                    $submitBtn.html(originalText);
+                    $submitBtn.data('loading', false);
+                    
                     $("#globalModal").modal("hide");
                     toastr.success(response.message, "Success", {
                         iconClass: "success",
                     });
-                    reloadTable();
+                    // Bank settings page: single form, no table – switch to update after first create
+                    if ($form.hasClass("bank-inline-form")) {
+                        if (response.data && response.data.id) {
+                            var actionUrl = $form.attr("action");
+                            var updateUrl = actionUrl.replace(/\/banks\/?$/, "/banks/" + response.data.id);
+                            $form.attr("action", updateUrl);
+                            if (!$form.find('input[name="_method"]').length) {
+                                $form.append('<input type="hidden" name="_method" value="PUT">');
+                            }
+                        }
+                    } else {
+                        if ($form[0]) $form[0].reset();
+                        reloadTable();
+                    }
                 },
                 error: function (xhr) {
+                    // Reset button state
+                    $submitBtn.prop('disabled', false);
+                    $submitBtn.html(originalText);
+                    $submitBtn.data('loading', false);
+                    
                     // Clear any existing validation errors
                     $(".invalid-feedback").remove();
                     $(".is-invalid").removeClass("is-invalid");
