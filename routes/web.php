@@ -24,6 +24,9 @@ Route::get('/', function () {
     Route::post('2fa', [MultiFactorAuthController::class, 'validate2fa'])->name('admin.login.verification');
     Route::get('2fa-setting', [MultiFactorAuthController::class, 'create'])->name('2fa.create');
     Route::post('2fa-setting', [MultiFactorAuthController::class, 'verify2fa'])->name('2fa.verify');
+    Route::get('2fa/email', [MultiFactorAuthController::class, 'emailForm'])->name('2fa.email.form');
+    Route::post('2fa/email/resend', [MultiFactorAuthController::class, 'resendEmailCode'])->name('2fa.email.resend');
+    Route::post('2fa/email/verify', [MultiFactorAuthController::class, 'verifyEmailCode'])->name('2fa.email.verify');
 
 Route::middleware(AdminAuthMiddleware::class, 'auth', MultiFactorVerification::class)->group(function () {
     // Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

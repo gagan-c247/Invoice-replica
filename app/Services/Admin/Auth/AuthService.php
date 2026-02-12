@@ -21,9 +21,17 @@ class AuthService
     public function resetPassword($email)
     {
         try {
-            $response = Password::sendResetLink(
-                ['email' => $email]
-            );
+            $response = Password::sendResetLink(['email' => $email]);
+
+            // If the email is not found or something went wrong, Password::sendResetLink
+            // returns a status string (e.g. Password::INVALID_USER). We should NOT
+            // silently treat that as success.
+            if ($response !== Password::RESET_LINK_SENT) {
+                // Translate Laravel's status code into a human-readable message.
+                // This will typically use the messages from resources/lang/en/passwords.php
+                throw new Exception(trans($response), 422);
+            }
+
             return $response;
         } catch (\Exception $e) {
             throw new Exception($e->getMessage());
