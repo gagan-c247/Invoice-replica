@@ -102,18 +102,15 @@
         box-shadow: 0 0 10px rgba(0,0,0,0.1);
     }
     
-    .add-item-btn {
-        opacity: 0.2;
-        transition: opacity 0.3s;
-        font-size: 10px;
-        padding: 2px 6px;
-        border: 1px dashed #ccc;
-        background: transparent;
+    .from-to-box {
+        padding: 12px;
+        min-height: 100px;
     }
     
-    .add-item-btn:hover {
-        opacity: 1;
-        border-color: #007bff;
+    .invoice-container .address-block {
+        white-space: normal;
+        word-wrap: break-word;
+        line-height: 1.5;
     }
     
     .form-actions-bar {
@@ -138,6 +135,19 @@
     body {
         padding-bottom: 60px;
     }
+    
+    /* Validation messages in red */
+    #invoiceForm .text-danger,
+    #invoiceForm label.error,
+    .invoice-container .text-danger,
+    .invoice-container label.error {
+        color: #dc3545 !important;
+        font-size: 12px;
+    }
+    .invoice-form-errors ul,
+    .invoice-form-errors li {
+        color: #dc3545 !important;
+    }
 </style>
 
 <main class="body-wrapper">
@@ -156,13 +166,32 @@
                     @endif
                 </div>
 
-                <!-- Company & Client -->
+                <!-- Project (above FROM/TO for alignment) -->
+                <table style="width: 100%; border-collapse: collapse; margin-bottom: 15px;">
+                    <tr>
+                        <td>
+                            <b>Project :</b>
+                            <select id="project_id" name="project_id" class="pdf-form-select" required style="display: inline-block; width: auto; min-width: 280px; margin-left: 8px; vertical-align: middle;">
+                                <option value="" selected disabled>Select Project</option>
+                                @foreach ($allProject as $project)
+                                    <option value="{{ $project->id }}" 
+                                        data-short-code="{{ $project->short_code }}"
+                                        data-client-id="{{ $project->client_id }}">
+                                        {{ $project->project_name }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </td>
+                    </tr>
+                </table>
+
+                <!-- Company & Client (aligned FROM / TO) -->
                 <table style="width: 100%; border-collapse: collapse;">
                     <tr>
-                        <td width="50%">
-                            <div class="box" style="padding: 12px; min-height: 80px;">
+                        <td width="50%" style="vertical-align: top;">
+                            <div class="box from-to-box">
                                 <b>FROM :</b><br>
-                                <div class="address-block" style="white-space: normal; word-wrap: break-word; line-height: 1.5;">
+                                <div class="address-block">
                                     <b>{{ $company['name'] }}</b><br>
                                     {{ $company['address'] }}<br>
                                     {{ $company['city_state_country'] }}<br>
@@ -170,28 +199,16 @@
                                 </div>
                             </div>
                         </td>
-
-                        <td width="50%" style="text-transform: capitalize;">
-                            <div class="box" style="padding: 12px; min-height: 80px;">
+                        <td width="50%" style="vertical-align: top; text-transform: capitalize;">
+                            <div class="box from-to-box">
                                 <b>TO :</b><br>
-                                <div class="address-block" style="white-space: normal; word-wrap: break-word; line-height: 1.5;">
-                                    <div id="clientInfo" style="min-height: 60px;">
-                                        <select id="project_id" name="project_id" class="pdf-form-select" required style="margin-top: 5px;">
-                                            <option value="" selected disabled>Select Project</option>
-                                            @foreach ($allProject as $project)
-                                                <option value="{{ $project->id }}" 
-                                                    data-short-code="{{ $project->short_code }}"
-                                                    data-client-id="{{ $project->client_id }}">
-                                                    {{ $project->project_name }}
-                                                </option>
-                                            @endforeach
-                                        </select>
-                                        <div id="clientDetails" style="margin-top: 10px; display: none;">
-                                            <b id="clientName"></b><br>
-                                            <span id="clientAddress"></span><br>
-                                            <span id="clientEmail"></span><br>
-                                            <span id="clientPhone"></span>
-                                        </div>
+                                <div class="address-block" id="clientInfo">
+                                    <span id="clientPlaceholder" style="color: #999;">Select project above</span>
+                                    <div id="clientDetails" style="min-height: 60px; line-height: 1.5; display: none;">
+                                        <b id="clientName"></b><br>
+                                        <span id="clientAddress"></span><br>
+                                        <span id="clientEmail"></span><br>
+                                        <span id="clientPhone"></span>
                                     </div>
                                 </div>
                             </div>
@@ -218,8 +235,9 @@
                                    id="sac_code" 
                                    name="sac_code" 
                                    class="pdf-form-input" 
-                                   style="display: inline-block; width: auto; min-width: 100px;"
-                                   value="{{ old('sac_code') }}">
+                                   readonly
+                                   style="display: inline-block; width: auto; min-width: 100px; cursor: default;"
+                                   value="{{ old('sac_code', $bankInformation['sac_code'] ?? '') }}">
                         </td>
                     </tr>
                 </table>
@@ -235,66 +253,9 @@
                                    class="pdf-form-input" 
                                    required
                                    readonly
-                                   style="display: inline-block; width: auto; min-width: 300px; margin-left: 5px;"
-                                   value="{{ old('invoice_title') }}">
+                                   style="display: inline-block; width: auto; min-width: 300px; margin-left: 5px; cursor: default;"
+                                   value="{{ old('invoice_title', 'Invoice ' . now()->format('F Y')) }}">
                             @error('invoice_title')
-                                <span class="text-danger small">{{ $message }}</span>
-                            @enderror
-                        </td>
-                    </tr>
-                </table>
-
-                <!-- Billable Date & Status (PDF Style) -->
-                <table style="width: 100%; border-collapse: collapse; margin-top: 15px;">
-                    <tr>
-                        <td width="50%">
-                            <b>Billable Date :</b> 
-                            <input type="date" 
-                                   id="billable_date" 
-                                   name="billable_date" 
-                                   class="pdf-form-date" 
-                                   value="{{ old('billable_date') }}">
-                            @error('billable_date')
-                                <span class="text-danger small">{{ $message }}</span>
-                            @enderror
-                        </td>
-                        <td width="50%" style="text-align: right;">
-                            <b>Status :</b> 
-                            <select id="status" name="status" class="pdf-form-select" required style="display: inline-block; width: auto; min-width: 150px; margin-left: 5px;">
-                                <option value="draft" {{ old('status') == 'draft' ? 'selected' : '' }}>Draft</option>
-                                <option value="sent" {{ old('status') == 'sent' ? 'selected' : '' }}>Sent To Owner</option>
-                                <option value="approved" {{ old('status') == 'approved' ? 'selected' : '' }}>Approved</option>
-                                <option value="paid" {{ old('status') == 'paid' ? 'selected' : '' }}>Paid</option>
-                            </select>
-                            @error('status')
-                                <span class="text-danger small">{{ $message }}</span>
-                            @enderror
-                        </td>
-                    </tr>
-                </table>
-
-                <!-- Invoice Type & Interval (PDF Style) -->
-                <table style="width: 100%; border-collapse: collapse; margin-top: 10px;">
-                    <tr>
-                        <td width="50%">
-                            <b>Invoice Type :</b> 
-                            <select id="invoice_type" name="invoice_type" class="pdf-form-select" required style="display: inline-block; width: auto; min-width: 150px; margin-left: 5px;">
-                                <option value="one-time" {{ old('invoice_type') == 'one-time' ? 'selected' : '' }}>One-Time</option>
-                                <option value="recurring" {{ old('invoice_type') == 'recurring' ? 'selected' : '' }}>Recurring</option>
-                            </select>
-                            @error('invoice_type')
-                                <span class="text-danger small">{{ $message }}</span>
-                            @enderror
-                        </td>
-                        <td width="50%" id="interval_wrapper" style="display: none; text-align: right;">
-                            <b>Interval :</b> 
-                            <select id="interval" name="interval" class="pdf-form-select" style="display: inline-block; width: auto; min-width: 120px; margin-left: 5px;">
-                                <option value="daily" {{ old('interval') == 'daily' ? 'selected' : '' }}>Daily</option>
-                                <option value="weekly" {{ old('interval') == 'weekly' ? 'selected' : '' }}>Weekly</option>
-                                <option value="monthly" {{ old('interval') == 'monthly' ? 'selected' : '' }}>Monthly</option>
-                                <option value="yearly" {{ old('interval') == 'yearly' ? 'selected' : '' }}>Yearly</option>
-                            </select>
-                            @error('interval')
                                 <span class="text-danger small">{{ $message }}</span>
                             @enderror
                         </td>
@@ -306,7 +267,7 @@
                     <thead>
                         <tr>
                             <th width="75%" style="text-align: left; border-bottom: 1px solid #ccc; padding: 8px; background: #f5f5f5;">Item</th>
-                            <th width="25%" style="text-align: right; border-bottom: 1px solid #ccc; padding: 8px; background: #f5f5f5;">Amount ($)</th>
+                            <th width="25%" style="text-align: right; border-bottom: 1px solid #ccc; padding: 8px; background: #f5f5f5;">Amount (USD)</th>
                         </tr>
                     </thead>
                     <tbody id="lineItemsBody">
@@ -350,8 +311,9 @@
                     </tbody>
                 </table>
                 <div style="margin-top: 10px; text-align: right;">
-                    <button type="button" class="btn btn-sm btn-secondary add-item-btn" onclick="addLineItem()" title="Add Item">
-                        <span class="iconify" data-icon="material-symbols:add" data-inline="false"></span>
+                    <button type="button" class="btn btn-sm btn-secondary" onclick="addLineItem()" title="Add Item">
+                        <span class="iconify me-1" data-icon="material-symbols:add" data-inline="false"></span>
+                        Add Item
                     </button>
                 </div>
                 @if($errors->has('invoice_items'))
@@ -364,7 +326,7 @@
                         <td width="70%"></td>
                         <td width="15%">Subtotal</td>
                         <td width="15%" style="text-align: right;">
-                            $<span id="subtotalDisplay">0.00</span>
+                            USD <span id="subtotalDisplay">0.00</span>
                             <input type="hidden" id="subtotal" name="subtotal" required>
                         </td>
                     </tr>
@@ -372,7 +334,7 @@
                         <td></td>
                         <td>Discount (-)</td>
                         <td style="text-align: right;">
-                            $<span id="discountDisplay">0.00</span>
+                            USD <span id="discountDisplay">0.00</span>
                         </td>
                     </tr>
                 </table>
@@ -382,7 +344,7 @@
                     <tr>
                         <td width="70%"></td>
                         <td width="15%">
-                            <b>Discount ($) :</b>
+                            <b>Discount (USD) :</b>
                         </td>
                         <td width="15%" style="text-align: right;">
                             <input type="number" 
@@ -424,7 +386,7 @@
                         <td></td>
                         <td style="font-weight: bold;">Total</td>
                         <td style="text-align: right; font-weight: bold;">
-                            $<span id="totalDisplay">0</span>
+                            USD <span id="totalDisplay">0</span>
                             <input type="hidden" id="total_amount" name="total_amount" required>
                         </td>
                     </tr>
@@ -432,23 +394,85 @@
                         <td></td>
                         <td style="font-weight: bold;">Total (In Words)</td>
                         <td style="text-align: right; font-weight: bold;">
-                            <span id="amountInWordsDisplay">ZERO DOLLARS ONLY</span>
+                            <span id="amountInWordsDisplay">ZERO USD ONLY (excluding transaction charges)</span>
                             <input type="hidden" id="amount_in_words" name="amount_in_words" required>
                         </td>
                     </tr>
                 </table>
 
-                <!-- Bank Details -->
+                <!-- Bank Account Details -->
                 <table style="width: 100%; border-collapse: collapse; margin-top: 20px;">
                     <tr>
                         <td width="60%">
-                            <b>Bank Details</b><br><br>
-                            Bank Name: {{ $bankInformation['bank_name'] ?? 'N/A' }}<br>
-                            Account Name: {{ $bankInformation['account_holder'] ?? 'N/A' }}<br>
+                            <b>Bank Account Details</b><br><br>
+                            Account Holder Name: {{ $bankInformation['account_holder'] ?? 'N/A' }}<br>
+                            Bank: {{ $bankInformation['bank_name'] ?? 'N/A' }}<br>
                             Account Number: {{ $bankInformation['account_number'] ?? 'N/A' }}<br>
                             IFSC Code: {{ $bankInformation['ifsc_code'] ?? 'N/A' }}<br>
+                            @if(!empty($bankInformation['swift_code']))
+                            Swift Code: {{ $bankInformation['swift_code'] }}<br>
+                            @endif
+                            @if(!empty($bankInformation['account_holder_address']))
+                            Account Holder Address: {{ $bankInformation['account_holder_address'] }}<br>
+                            @endif
+                            @if(!empty($bankInformation['bank_address']))
+                            Bank Address: {{ $bankInformation['bank_address'] }}<br>
+                            @endif
                         </td>
                         <td width="40%"></td>
+                    </tr>
+                </table>
+
+                <!-- Status, Billable Date, Invoice Type (just before Note) -->
+                <table style="width: 100%; border-collapse: collapse; margin-top: 20px;">
+                    <tr>
+                        <td width="33%">
+                            <b>Status :</b> 
+                            <select id="status" name="status" class="pdf-form-select" required style="display: inline-block; width: auto; min-width: 130px; margin-left: 5px;">
+                                <option value="draft" {{ old('status') == 'draft' ? 'selected' : '' }}>Draft</option>
+                                <option value="sent" {{ old('status') == 'sent' ? 'selected' : '' }}>Sent To Owner</option>
+                                <option value="approved" {{ old('status') == 'approved' ? 'selected' : '' }}>Approved</option>
+                                <option value="paid" {{ old('status') == 'paid' ? 'selected' : '' }}>Paid</option>
+                            </select>
+                            @error('status')
+                                <span class="text-danger small">{{ $message }}</span>
+                            @enderror
+                        </td>
+                        <td width="33%">
+                            <b>Billable Date :</b> 
+                            <input type="date" 
+                                   id="billable_date" 
+                                   name="billable_date" 
+                                   class="pdf-form-date" 
+                                   value="{{ old('billable_date') }}">
+                            @error('billable_date')
+                                <span class="text-danger small">{{ $message }}</span>
+                            @enderror
+                        </td>
+                        <td width="34%">
+                            <b>Invoice Type :</b> 
+                            <select id="invoice_type" name="invoice_type" class="pdf-form-select" required style="display: inline-block; width: auto; min-width: 120px; margin-left: 5px;">
+                                <option value="one-time" {{ old('invoice_type') == 'one-time' ? 'selected' : '' }}>One-Time</option>
+                                <option value="recurring" {{ old('invoice_type') == 'recurring' ? 'selected' : '' }}>Recurring</option>
+                            </select>
+                            @error('invoice_type')
+                                <span class="text-danger small">{{ $message }}</span>
+                            @enderror
+                        </td>
+                    </tr>
+                    <tr id="interval_wrapper" style="display: none;">
+                        <td colspan="3" style="padding-top: 8px;">
+                            <b>Interval :</b> 
+                            <select id="interval" name="interval" class="pdf-form-select" style="display: inline-block; width: auto; min-width: 120px; margin-left: 5px;">
+                                <option value="daily" {{ old('interval') == 'daily' ? 'selected' : '' }}>Daily</option>
+                                <option value="weekly" {{ old('interval') == 'weekly' ? 'selected' : '' }}>Weekly</option>
+                                <option value="monthly" {{ old('interval') == 'monthly' ? 'selected' : '' }}>Monthly</option>
+                                <option value="yearly" {{ old('interval') == 'yearly' ? 'selected' : '' }}>Yearly</option>
+                            </select>
+                            @error('interval')
+                                <span class="text-danger small">{{ $message }}</span>
+                            @enderror
+                        </td>
                     </tr>
                 </table>
 
@@ -463,6 +487,43 @@
                                       rows="2"
                                       style="margin-top: 5px; width: 100%;">{{ old('note') }}</textarea>
                             @error('note')
+                                <span class="text-danger small">{{ $message }}</span>
+                            @enderror
+                        </td>
+                    </tr>
+                </table>
+
+                <!-- Email Settings -->
+                <table style="width: 100%; border-collapse: collapse; margin-top: 24px;">
+                    <tr>
+                        <td>
+                            <h6 class="mb-3" style="font-size: 13px; font-weight: 600;">Email Settings</h6>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="padding-bottom: 12px;">
+                            <b>Email Subject :</b><br>
+                            <input type="text" 
+                                   id="email_subject" 
+                                   name="email_subject" 
+                                   class="pdf-form-input" 
+                                   style="margin-top: 6px; width: 100%; max-width: 500px;"
+                                   value="{{ old('email_subject', 'Invoice ' . now()->format('F Y')) }}"
+                                   placeholder="Uses invoice title by default">
+                            @error('email_subject')
+                                <span class="text-danger small">{{ $message }}</span>
+                            @enderror
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <b>Email Content :</b><br>
+                            <textarea id="email_content" 
+                                      name="email_content" 
+                                      class="form-control ckeditor" 
+                                      rows="10"
+                                      style="margin-top: 6px; width: 100%;">{{ old('email_content', $defaultEmailContent ?? '') }}</textarea>
+                            @error('email_content')
                                 <span class="text-danger small">{{ $message }}</span>
                             @enderror
                         </td>
@@ -487,10 +548,10 @@
 
 <!-- Display general form errors -->
 @if($errors->any())
-    <div class="alert alert-danger" style="position: fixed; top: 80px; right: 20px; z-index: 1001; max-width: 400px;">
-        <ul class="mb-0">
+    <div class="alert alert-danger invoice-form-errors" style="position: fixed; top: 80px; right: 20px; z-index: 1001; max-width: 400px;">
+        <ul class="mb-0" style="color: #dc3545;">
             @foreach($errors->all() as $error)
-                <li>{{ $error }}</li>
+                <li style="color: #dc3545;">{{ $error }}</li>
             @endforeach
         </ul>
     </div>
@@ -499,6 +560,8 @@
 @endsection
 
 @section('scripts')
+{{-- CKEditor 4.22.1: last open-source version with full toolbar. 4.23+ is LTS and requires a license key. --}}
+<script src="https://cdn.ckeditor.com/4.22.1/standard/ckeditor.js"></script>
 <script>
     const invoiceValidation = @json(__('invoice'));
     const clientsData = @json($allClients->keyBy('id')->toArray());
@@ -507,24 +570,43 @@
 <script src="{{ asset('admin/assets/js/view-scripts/common.js') }}"></script>
 <script src="https://cdn.jsdelivr.net/npm/number-to-words"></script>
 <script>
-    // Show remove button on hover for line items
     document.addEventListener('DOMContentLoaded', function() {
-        const lineItemsBody = document.getElementById('lineItemsBody');
+        // Rich text editor for email content (standard build = full toolbar)
+        if (typeof CKEDITOR !== 'undefined') {
+            CKEDITOR.replace('email_content', {
+                height: 220,
+                removePlugins: 'elementspath',
+                resize_enabled: false
+            });
+        }
+        // Before submit: sync CKEditor content to textarea
+        var form = document.getElementById('invoiceForm');
+        if (form) {
+            form.addEventListener('submit', function() {
+                if (typeof CKEDITOR !== 'undefined' && CKEDITOR.instances.email_content) {
+                    CKEDITOR.instances.email_content.updateElement();
+                }
+            });
+        }
+        // Sync email subject from invoice title on load
+        var titleEl = document.getElementById('invoice_title');
+        var subjectEl = document.getElementById('email_subject');
+        if (titleEl && subjectEl) {
+            subjectEl.value = titleEl.value;
+        }
+        // Show remove button on hover for line items
+        var lineItemsBody = document.getElementById('lineItemsBody');
         if (lineItemsBody) {
             lineItemsBody.addEventListener('mouseenter', function(e) {
                 if (e.target.closest('tr')) {
-                    const removeBtn = e.target.closest('tr').querySelector('button[onclick*="removeLineItem"]');
-                    if (removeBtn) {
-                        removeBtn.style.display = 'inline-block';
-                    }
+                    var removeBtn = e.target.closest('tr').querySelector('button[onclick*="removeLineItem"]');
+                    if (removeBtn) removeBtn.style.display = 'inline-block';
                 }
             }, true);
             lineItemsBody.addEventListener('mouseleave', function(e) {
                 if (e.target.closest('tr')) {
-                    const removeBtn = e.target.closest('tr').querySelector('button[onclick*="removeLineItem"]');
-                    if (removeBtn) {
-                        removeBtn.style.display = 'none';
-                    }
+                    var removeBtn = e.target.closest('tr').querySelector('button[onclick*="removeLineItem"]');
+                    if (removeBtn) removeBtn.style.display = 'none';
                 }
             }, true);
         }

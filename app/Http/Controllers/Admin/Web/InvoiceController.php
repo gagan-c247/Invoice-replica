@@ -168,13 +168,17 @@ class InvoiceController extends Controller
             'phone'   => $snapshot['phone']   ?? '',
         ];
 
-        // Bank snapshot – guard missing keys to avoid notices/fatals.
+        // Bank snapshot – guard missing keys; include all fields for PDF.
         $bankSnapshot = $invoice->bank_snapshot ?? [];
         $bankInformation = [
-            'bank_name'      => $bankSnapshot['bank_name']         ?? '',
-            'ifsc_code'      => $bankSnapshot['ifsc_code']         ?? '',
-            'account_number' => $bankSnapshot['account_number']    ?? '',
-            'account_holder' => $bankSnapshot['account_holder_name'] ?? '',
+            'bank_name'               => $bankSnapshot['bank_name']               ?? '',
+            'bank_address'            => $bankSnapshot['bank_address']           ?? '',
+            'account_holder'          => $bankSnapshot['account_holder_name']     ?? '',
+            'account_holder_name'     => $bankSnapshot['account_holder_name']     ?? '',
+            'account_holder_address' => $bankSnapshot['account_holder_address']  ?? '',
+            'account_number'          => $bankSnapshot['account_number']          ?? '',
+            'ifsc_code'               => $bankSnapshot['ifsc_code']               ?? '',
+            'swift_code'              => $bankSnapshot['swift_code']              ?? '',
         ];
 
         $html = view('admin.invoice.pdf.template', compact(
@@ -254,23 +258,33 @@ class InvoiceController extends Controller
             'logo' => $logoSrc,
         ];
         
-        // Bank information
+        // Bank information (SAC code from bank; default 998314 if not set)
+        $defaultSacCode = '998314';
         $bankInformation = $bank ? [
-            'bank_name' => $bank->bank_name ?? '',
-            'ifsc_code' => $bank->ifsc_code ?? '',
-            'account_number' => $bank->account_number ?? '',
-            'account_holder' => $bank->account_holder_name ?? '',
-        ] : [];
+            'bank_name'               => $bank->bank_name ?? '',
+            'bank_address'            => $bank->bank_address ?? '',
+            'account_holder'          => $bank->account_holder_name ?? '',
+            'account_holder_address'  => $bank->account_holder_address ?? '',
+            'account_number'          => $bank->account_number ?? '',
+            'ifsc_code'               => $bank->ifsc_code ?? '',
+            'swift_code'              => $bank->swift_code ?? '',
+            'sac_code'                => $bank->sac_code ?? $defaultSacCode,
+        ] : ['sac_code' => $defaultSacCode];
         
         // Generate preview invoice number
         $previewInvoiceNumber = Invoice::generateInvoiceNumber();
+        
+        // Default email content template (placeholders: [Client Name], [Company Name])
+        $defaultEmailContent = "Dear [Client Name],\n\nI hope you are doing well.\n\nPlease find the attached invoice for the services provided by [Company Name]. All invoice details are included in the attached document.\n\nKindly review and process the payment as per the invoice. Please feel free to reach out if any clarification is required.\n\nThank you for your continued partnership.\n\nBest regards,\n[Company Name]";
+        $defaultEmailContent = str_replace('[Company Name]', $company['name'], $defaultEmailContent);
         
         return view('admin.invoice.create-form', compact(
             'allProject',
             'allClients',
             'company',
             'bankInformation',
-            'previewInvoiceNumber'
+            'previewInvoiceNumber',
+            'defaultEmailContent'
         ));
     }
 
@@ -287,11 +301,17 @@ class InvoiceController extends Controller
         $data['client_id'] = $project->client_id;
         $data['invoice_number'] = Invoice::generateInvoiceNumber();
         
+        // SAC code from bank (settings); default 998314 if not set
+        $data['sac_code'] = $bank->sac_code ?? ($data['sac_code'] ?? '998314');
+        
         // Generate invoice title: short_code + " Invoice " + month name + year
         $invoiceDate = isset($data['invoice_date']) ? Carbon::parse($data['invoice_date']) : now();
         $monthName = $invoiceDate->format('F'); // Full month name like "February"
         $year = $invoiceDate->format('Y'); // Full year like "2026"
         $data['invoice_title'] = $project->short_code . ' Invoice ' . $monthName . ' ' . $year;
+        
+        // Email subject: use invoice title if not provided
+        $data['email_subject'] = !empty($data['email_subject']) ? $data['email_subject'] : $data['invoice_title'];
         
         $invoice = Invoice::create($data);
 

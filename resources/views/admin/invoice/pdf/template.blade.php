@@ -163,7 +163,7 @@
         <thead>
             <tr>
                 <th width="75%">Item</th>
-                <th width="25%" class="right">Amount ($)</th>
+                <th width="25%" class="right">Amount (USD)</th>
             </tr>
         </thead>
 
@@ -175,7 +175,7 @@
                 </td>
 
                 <td class="right">
-                    ${{ number_format($item['amount'], 2) }}
+                    USD {{ number_format($item['amount'], 2) }}
                 </td>
             </tr>
         @endforeach
@@ -188,7 +188,7 @@
             <td width="70%"></td>
             <td width="15%">Subtotal</td>
             <td width="15%" class="right">
-                ${{ number_format($invoice->subtotal, 2) }}
+                USD {{ number_format($invoice->subtotal, 2) }}
             </td>
         </tr>
 
@@ -197,7 +197,7 @@
                 <td></td>
                 <td>Discount (-)</td>
                 <td class="right">
-                    ${{ number_format($invoice->discount, 2) }}
+                    USD {{ number_format($invoice->discount, 2) }}
                 </td>
             </tr>
         <?php } ?>
@@ -208,29 +208,36 @@
             <td></td>
             <td class="bold">Total</td>
             <td class="right bold">
-                ${{ number_format($invoice->total_amount) }}
+                USD {{ number_format($invoice->total_amount) }}
             </td>
         </tr>
           <tr>
             <td></td>
             <td class="bold">Total (In Words)</td>
             <td class="right bold">
-                {{ $invoice->amount_in_words }}
+                {{ $invoice->amount_in_words }}{!! str_contains($invoice->amount_in_words ?? '', 'excluding transaction charges') ? '' : ' (excluding transaction charges)' !!}
             </td>
         </tr>
     </table>
 
-    <!-- Bank Details Added -->
+    <!-- Bank Account Details -->
     <table class="mt-20">
         <tr>
             <td width="60%">
-                <b>Bank Details</b><br><br>
-                Bank Name: {{ $bankInformation['bank_name'] }}<br>
-                Account Name: {{ $bankInformation['account_holder'] }}<br>
-                Account Number: {{ $bankInformation['account_number'] }}<br>
-                IFSC Code: {{ $bankInformation['ifsc_code'] }}<br>
-                {{-- Branch: Indore Main Branch<br> --}}
-                {{-- SWIFT Code: ABCDINBBXXX --}}
+                <b>Bank Account Details</b><br><br>
+                Account Holder Name: {{ $bankInformation['account_holder'] ?? $bankInformation['account_holder_name'] ?? 'N/A' }}<br>
+                Bank: {{ $bankInformation['bank_name'] ?? 'N/A' }}<br>
+                Account Number: {{ $bankInformation['account_number'] ?? 'N/A' }}<br>
+                IFSC Code: {{ $bankInformation['ifsc_code'] ?? 'N/A' }}<br>
+                @if(!empty($bankInformation['swift_code']))
+                Swift Code: {{ $bankInformation['swift_code'] }}<br>
+                @endif
+                @if(!empty($bankInformation['account_holder_address']))
+                Account Holder Address: {{ $bankInformation['account_holder_address'] }}<br>
+                @endif
+                @if(!empty($bankInformation['bank_address']))
+                Bank Address: {{ $bankInformation['bank_address'] }}<br>
+                @endif
             </td>
             <td width="40%"></td>
         </tr>

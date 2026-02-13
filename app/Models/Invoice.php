@@ -28,6 +28,8 @@ class Invoice extends Model
         'total_amount',
         'amount_in_words',
         'note',
+        'email_subject',
+        'email_content',
         'status',
         'is_recurring',
         'billing_day',

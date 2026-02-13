@@ -48,6 +48,7 @@ function loadClientData() {
     
     if (!clientId || !clientsData || !clientsData[clientId]) {
         $('#clientDetails').hide();
+        $('#clientPlaceholder').show();
         return;
     }
     
@@ -59,7 +60,7 @@ function loadClientData() {
     $('#clientEmail').text(client.email || '');
     $('#clientPhone').text(client.phone || '');
     
-    // Show client details, hide select
+    $('#clientPlaceholder').hide();
     $('#clientDetails').show();
     
     // Also populate SAC code if project has default_sac_code
@@ -67,7 +68,7 @@ function loadClientData() {
 }
 
 /**
- * Generate invoice title based on project short code and invoice date
+ * Generate invoice title: default "Invoice Month Year" or "{short_code} Invoice Month Year" when project selected
  */
 function generateInvoiceTitle() {
     const projectSelect = document.getElementById('project_id');
@@ -78,23 +79,30 @@ function generateInvoiceTitle() {
         return;
     }
     
-    const selectedOption = projectSelect.options[projectSelect.selectedIndex];
-    const shortCode = selectedOption ? selectedOption.getAttribute('data-short-code') : null;
-    const invoiceDate = invoiceDateInput.value;
-    
-    if (!shortCode || !invoiceDate) {
-        return;
-    }
-    
-    // Parse date and format month name and year
-    const date = new Date(invoiceDate + 'T00:00:00'); // Add time to avoid timezone issues
     const monthNames = ['January', 'February', 'March', 'April', 'May', 'June',
         'July', 'August', 'September', 'October', 'November', 'December'];
+    
+    const invoiceDate = invoiceDateInput.value;
+    const date = invoiceDate
+        ? new Date(invoiceDate + 'T00:00:00')
+        : new Date();
     const monthName = monthNames[date.getMonth()];
     const year = date.getFullYear();
     
-    // Format: short_code + " Invoice " + month name + year
-    invoiceTitleInput.value = shortCode + ' Invoice ' + monthName + ' ' + year;
+    const selectedOption = projectSelect.options[projectSelect.selectedIndex];
+    const shortCode = selectedOption ? selectedOption.getAttribute('data-short-code') : null;
+    
+    if (shortCode && invoiceDate) {
+        invoiceTitleInput.value = shortCode + ' Invoice ' + monthName + ' ' + year;
+    } else {
+        invoiceTitleInput.value = 'Invoice ' + monthName + ' ' + year;
+    }
+    
+    // Sync email subject to match invoice title (editable by user)
+    const emailSubjectInput = document.getElementById('email_subject');
+    if (emailSubjectInput) {
+        emailSubjectInput.value = invoiceTitleInput.value;
+    }
 }
 
 /**
@@ -197,18 +205,20 @@ function calculateTotals() {
     if (totalDisplay) totalDisplay.textContent = Math.round(total).toLocaleString();
     if (totalInput) totalInput.value = total.toFixed(2);
     
+    const amountInWordsSuffix = ' (excluding transaction charges)';
     // Convert to words
     if (typeof numberToWords !== 'undefined' && amountInWordsDisplay && amountInWordsInput) {
         const totalRounded = Math.round(total);
         const words = numberToWords.toWords(totalRounded)
             .replace(/-/g, ' ')  // remove hyphen
-            .toUpperCase() + ' DOLLARS ONLY';
+            .toUpperCase() + ' USD ONLY' + amountInWordsSuffix;
         
         amountInWordsDisplay.textContent = words;
         amountInWordsInput.value = words;
     } else {
-        if (amountInWordsDisplay) amountInWordsDisplay.textContent = 'ZERO DOLLARS ONLY';
-        if (amountInWordsInput) amountInWordsInput.value = 'ZERO DOLLARS ONLY';
+        const zeroWords = 'ZERO USD ONLY' + amountInWordsSuffix;
+        if (amountInWordsDisplay) amountInWordsDisplay.textContent = zeroWords;
+        if (amountInWordsInput) amountInWordsInput.value = zeroWords;
     }
 }
 

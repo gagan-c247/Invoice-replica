@@ -32,6 +32,8 @@ class InvoiceRequest extends FormRequest
             'discount_note'     => 'nullable|string|max:100',
             'amount_in_words'   => 'string',
             'note'              => 'string|max:1000|nullable',
+            'email_subject'     => 'nullable|string|max:255',
+            'email_content'     => 'nullable|string',
 
             'status'            => 'required|in:draft,sent,approved,paid',
 
