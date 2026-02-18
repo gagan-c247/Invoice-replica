@@ -647,6 +647,9 @@
 @section('scripts')
 {{-- CKEditor 4.22.1: Standard build with strict toolbar configuration --}}
 <script src="https://cdn.ckeditor.com/4.22.1/standard/ckeditor.js"></script>
+{{-- <script src="https://cdn.ckeditor.com/4.25.1-lts/standard/ckeditor.js"></script> --}}
+
+
 <script>
     const invoiceValidation = @json(__('invoice'));
     const clientsData = @json($allClients->keyBy('id')->toArray());
@@ -743,13 +746,23 @@
 
 // });
 
-CKEDITOR.replace('email_content', {
-    height: 220,
-    resize_enabled: false,
-    toolbar: [
-        ['Bold', 'Italic', 'Strike', '-', 'BulletedList']
-    ]
-});
+// CKEDITOR.replace('email_content', {
+//     height: 220,
+//     resize_enabled: false,
+//     toolbar: [
+//         ['Bold', 'Italic', 'Strike', '-', 'BulletedList']
+//     ]
+// });
+if (!CKEDITOR.instances.email_content) {
+    CKEDITOR.replace('email_content', {
+        height: 220,
+        resize_enabled: false,
+        versionCheck: false,
+        toolbar: [
+            ['Bold', 'Italic', 'Strike', '-', 'BulletedList']
+        ]
+    });
+}
 
 
 </script>

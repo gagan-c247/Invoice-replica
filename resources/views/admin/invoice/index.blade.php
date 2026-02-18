@@ -24,9 +24,9 @@
                     {{-- @include('admin.user.filter') --}}
 
                     <!-- Create Invoice Button (Modal) -->
-                <a href="{{ route('invoices.create') }}" class="cat-from-button btn btn-secondary with-icon">Generate
+                {{-- <a href="{{ route('invoices.create') }}" class="cat-from-button btn btn-secondary with-icon">Generate
                                 Invoice <span class="iconify" data-icon="mdi:plus-circle-outline"
-                                    data-inline="false"></span></a>
+                                    data-inline="false"></span></a> --}}
                     
                     <!-- Create Invoice Form Button (PDF Style) -->
                 <a href="{{ route('invoices.create-form') }}" class="btn btn-primary with-icon">Create Invoice Form
