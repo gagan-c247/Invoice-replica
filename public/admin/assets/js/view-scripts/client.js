@@ -152,22 +152,17 @@ function updateCatValidation() {
         rules: {
             name: {
                 maxlength: 100,
-                minlength: 3,
-                noSpecialChars: true,
             },
             business_number: {
                 required: true,
                 maxlength: 50,
             },
             email: {
-                required: true,
                 email: true,
                 maxlength: 150,
             },
             phone: {
-                required: true,
-                maxlength: 15,
-                digits: true,
+                maxlength: 20,
             },
             address: {
                 required: true,
@@ -184,21 +179,17 @@ function updateCatValidation() {
         messages: {
             name: {
                 maxlength: clientValidation.create_client.name.maxlength,
-                minlength: clientValidation.create_client.name.minlength,
             },
             business_number: {
                 required: clientValidation.create_client.business_number.required,
                 maxlength: clientValidation.create_client.business_number.maxlength,
             },
             email: {
-                required: clientValidation.create_client.email.required,
                 email: clientValidation.create_client.email.email,
                 maxlength: clientValidation.create_client.email.maxlength,
             },
             phone: {
-                required: clientValidation.create_client.phone.required,
                 maxlength: clientValidation.create_client.phone.maxlength,
-                digits: clientValidation.create_client.phone.digits,
             },
             address: {
                 required: clientValidation.create_client.address.required,

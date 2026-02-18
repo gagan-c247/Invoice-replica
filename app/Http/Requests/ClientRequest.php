@@ -22,10 +22,10 @@ class ClientRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => 'nullable|string|min:3|max:100',
+            'name' => 'nullable|string|max:100',
             'business_number' => 'required|string|max:50',
             'email' => 'nullable|email|max:150',
-            'phone' => 'nullable|digits_between:7,20',
+            'phone' => 'nullable|string|max:20',
             'address' => 'required|string|max:1000',
             'status' => 'required|in:active,inactive',
             'notes' => 'nullable|string|max:500',
@@ -35,7 +35,6 @@ class ClientRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'name.min' => __('client.create_client.name.minlength'),
             'name.max' => __('client.create_client.name.maxlength'),
 
             'business_number.required' => __('client.create_client.business_number.required'),
@@ -44,7 +43,7 @@ class ClientRequest extends FormRequest
             'email.email' => __('client.create_client.email.email'),
             'email.max' => __('client.create_client.email.maxlength'),
 
-            'phone.digits_between' => __('client.create_client.phone.digits'),
+            'phone.max' => __('client.create_client.phone.maxlength'),
 
             'address.required' => __('client.create_client.address.required'),
             'address.max' => __('client.create_client.address.maxlength'),
