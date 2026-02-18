@@ -48,6 +48,8 @@
                     name="short_code"
                     class="form-control"
                     value="{{ isset($project) ? $project->short_code : old('short_code') }}"
+                    maxlength="3"
+                    autocomplete="off"
                     required />
                 @error('short_code')
                     <span class="error error-message text-danger">{{ $message }}</span>

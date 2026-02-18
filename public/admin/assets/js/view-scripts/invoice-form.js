@@ -6,6 +6,34 @@ $(document).ready(function() {
     
     // Initialize form validation
     updateInvoiceFormValidation();
+
+    // Initialize Select2 for Project dropdown (PDF create-form page)
+    // This page is not a modal, so we can't rely on the modal helper initializer.
+    if ($.fn.select2) {
+        const $project = $("#project_id");
+        if ($project.length && !$project.hasClass("select2-hidden-accessible")) {
+            // Get placeholder from data attribute or use default
+            const placeholder = $project.data('placeholder') || "Select Project";
+            
+            $project.select2({
+                closeOnSelect: true,
+                placeholder: placeholder,
+                allowClear: false,
+                dropdownParent: $project.parent(),
+            });
+
+            // Ensure placeholder option text matches
+            if ($project.find('option[value=""]').length) {
+                $project.find('option[value=""]').text(placeholder);
+            }
+
+            // Search input placeholder inside dropdown
+            $project.on("select2:open", function () {
+                let searchInput = $(".select2-container--open .select2-search__field");
+                searchInput.attr("placeholder", "Type to search...");
+            });
+        }
+    }
     
     // Handle project selection to load client data
     $('#project_id').on('change', function() {
@@ -74,6 +102,8 @@ function generateInvoiceTitle() {
     const projectSelect = document.getElementById('project_id');
     const invoiceDateInput = document.getElementById('invoice_date');
     const invoiceTitleInput = document.getElementById('invoice_title');
+    const invoiceTitleDisplay = document.getElementById('invoiceTitleDisplay');
+    const invoiceTitleHeading = document.getElementById('invoiceTitleHeading');
     
     if (!projectSelect || !invoiceDateInput || !invoiceTitleInput) {
         return;
@@ -92,10 +122,19 @@ function generateInvoiceTitle() {
     const selectedOption = projectSelect.options[projectSelect.selectedIndex];
     const shortCode = selectedOption ? selectedOption.getAttribute('data-short-code') : null;
     
+    let titleText = '';
     if (shortCode && invoiceDate) {
-        invoiceTitleInput.value = shortCode + ' Invoice ' + monthName + ' ' + year;
+        titleText = shortCode + ' Invoice ' + monthName + ' ' + year;
+        invoiceTitleInput.value = titleText;
     } else {
-        invoiceTitleInput.value = 'Invoice ' + monthName + ' ' + year;
+        titleText = 'Invoice ' + monthName + ' ' + year;
+        invoiceTitleInput.value = titleText;
+    }
+    
+    // Update the centered display heading (always visible, same as input field)
+    if (invoiceTitleDisplay && invoiceTitleHeading) {
+        invoiceTitleHeading.textContent = titleText;
+        invoiceTitleDisplay.style.display = 'block';
     }
     
     // Sync email subject to match invoice title (editable by user)
@@ -121,31 +160,41 @@ function addLineItem() {
                        placeholder="Item description"
                        style="font-weight: bold;">
             </td>
-            <td style="padding: 8px; border-bottom: 1px solid #eee; vertical-align: top; text-align: right; position: relative;">
-                <div style="display: inline-block; position: relative; width: 100%;">
-                    <input type="number"
-                           step="0.01"
-                           name="invoice_items[${itemIndex}][amount]"
-                           class="pdf-form-input item-amount"
-                           required
-                           onkeyup="calculateTotals()"
-                           placeholder="0.00"
-                           style="text-align: right; width: calc(100% - 25px);">
-                    <button type="button"
-                            class="btn btn-sm btn-danger"
-                            onclick="removeLineItem(this)"
-                            title="Remove item"
-                            style="position: absolute; right: 0; top: 50%; transform: translateY(-50%); padding: 2px 6px; font-size: 10px; opacity: 0.2; transition: opacity 0.3s; background: transparent; border: none; color: #dc3545; display: none;"
-                            onmouseover="this.style.opacity='1'; this.style.display='inline-block';"
-                            onmouseout="this.style.opacity='0.2';">
-                        <span class="iconify" data-icon="material-symbols:check-indeterminate-small-rounded" data-inline="false"></span>
-                    </button>
-                </div>
+            <td style="padding: 8px; border-bottom: 1px solid #eee; vertical-align: top; text-align: right;">
+                <input type="number"
+                       step="0.01"
+                       name="invoice_items[${itemIndex}][amount]"
+                       class="pdf-form-input item-amount"
+                       required
+                       onkeyup="calculateTotals()"
+                       placeholder="0.00"
+                       style="text-align: right; width: 100%;">
+            </td>
+            <td style="padding: 8px; border-bottom: 1px solid #eee; vertical-align: middle; text-align: center; width: 50px;">
+                <button type="button"
+                        class="btn btn-sm btn-danger"
+                        onclick="removeLineItem(this)"
+                        data-bs-toggle="tooltip"
+                        data-bs-title="Remove item"
+                        data-bs-placement="top"
+                        style="padding: 6px 10px; font-size: 14px; background: #dc3545; border: 1px solid #dc3545; color: #fff; border-radius: 4px; cursor: pointer; transition: all 0.3s; min-width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center;"
+                        onmouseover="this.style.background='#c82333'; this.style.borderColor='#c82333';"
+                        onmouseout="this.style.background='#dc3545'; this.style.borderColor='#dc3545';">
+                    <span class="iconify" data-icon="material-symbols:check-indeterminate-small-rounded" data-inline="false" style="font-size: 18px;"></span>
+                </button>
             </td>
         </tr>
     `;
     
     tableBody.insertAdjacentHTML('beforeend', row);
+    
+    // Initialize Bootstrap tooltip for the newly added remove button
+    const newRow = tableBody.lastElementChild;
+    const newRemoveButton = newRow.querySelector('[data-bs-toggle="tooltip"]');
+    if (newRemoveButton && typeof bootstrap !== 'undefined') {
+        new bootstrap.Tooltip(newRemoveButton);
+    }
+    
     itemIndex++;
 }
 

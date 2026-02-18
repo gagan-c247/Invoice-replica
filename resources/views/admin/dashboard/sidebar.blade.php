@@ -40,7 +40,7 @@
 
 
             <li class="sidebar-item">
-                <a class="sidebar-link {{ Route::is('invoices.index') ? 'active' : '' }}"
+                <a class="sidebar-link {{ Route::is('invoices.*') ? 'active' : '' }}"
                     href="{{ route('invoices.index') }}"><span class="menu-icon iconify"
                         data-icon="material-symbols:request-quote-sharp"></span>
                     <span class="hide-menu">Invoices</span>

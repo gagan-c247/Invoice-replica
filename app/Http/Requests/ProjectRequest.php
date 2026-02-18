@@ -28,7 +28,9 @@ class ProjectRequest extends FormRequest
             'client_id'             => ['required', 'exists:clients,id'],
             'short_code'            => [
                 'required',
-                'digits:3',
+                'string',
+                'size:3',
+                'alpha_num',
                 Rule::unique('projects', 'short_code')->ignore($project),
             ],
             // 'project_code'          => [
@@ -53,7 +55,8 @@ class ProjectRequest extends FormRequest
             'client_id.required'       => 'Please select a client.',
             'client_id.exists'         => 'Selected client does not exist.',
             'short_code.required'      => 'Short code is required.',
-            'short_code.digits'        => 'Short code must be exactly 3 digits.',
+            'short_code.size'          => 'Short code must be exactly 3 characters.',
+            'short_code.alpha_num'     => 'Short code may only contain letters and numbers.',
             'short_code.unique'        => 'This short code is already in use by another project.',
             'project_code.unique'      => 'This project code is already in use by another project.',
             'project_code.max'         => 'Project code may not be longer than 50 characters.',
@@ -73,7 +76,7 @@ class ProjectRequest extends FormRequest
             'is_billable'           => $this->boolean('is_billable', true),
             'is_locked'             => $this->boolean('is_locked', false),
             // You can add more normalization if needed
-            'short_code'            => trim($this->short_code ?? ''),
+            'short_code'            => strtoupper(trim($this->short_code ?? '')),
         ]);
     }
 }
