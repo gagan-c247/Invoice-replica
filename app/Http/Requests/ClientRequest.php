@@ -23,7 +23,7 @@ class ClientRequest extends FormRequest
     {
         return [
             'name' => 'nullable|string|max:100',
-            'business_number' => 'required|string|max:50',
+            'organization_name' => 'required|string|max:50',
             'email' => 'nullable|email|max:150',
             'phone' => 'nullable|string|max:20',
             'address' => 'required|string|max:1000',
@@ -37,8 +37,8 @@ class ClientRequest extends FormRequest
         return [
             'name.max' => __('client.create_client.name.maxlength'),
 
-            'business_number.required' => __('client.create_client.business_number.required'),
-            'business_number.max' => __('client.create_client.business_number.maxlength'),
+            'organization_name.required' => __('client.create_client.organization_name.required'),
+            'organization_name.max' => __('client.create_client.organization_name.maxlength'),
 
             'email.email' => __('client.create_client.email.email'),
             'email.max' => __('client.create_client.email.maxlength'),

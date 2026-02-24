@@ -25,26 +25,6 @@
             </div>
         </div>
 
-        {{-- Bank Account --}}
-        {{-- <div class="col-md-6">
-            <div class="field">
-                <x-forms.label for="bank_account_id" text="Bank Account" :required="true" />
-                <select id="bank_account_id"
-                        name="bank_account_id"
-                        class="form-control">
-                    @foreach ($allBank as $bank)
-                        <option value="{{ $bank->id }}"
-                            {{ (isset($invoice) && $invoice->bank_account_id == $bank->id) || old('bank_account_id') == $bank->id ? 'selected' : '' }}>
-                            {{ $bank->bank_name }} - {{ $bank->account_number }}
-                        </option>
-                    @endforeach
-                </select>
-                @error('bank_account_id')
-                    <span class="error-message text-danger">{{ $message }}</span>
-                @enderror
-            </div>
-        </div> --}}
-
         {{-- Invoice Title --}}
         <div class="col-md-6">
             <div class="field">

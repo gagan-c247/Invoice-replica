@@ -39,24 +39,6 @@
             </div>
         </div>
 
-        <!-- Short Code -->
-        <div class="col-md-12">
-            <div class="field">
-                <x-forms.label for="short_code" text="Short Code" :required="true" />
-                <input type="text"
-                    id="short_code"
-                    name="short_code"
-                    class="form-control"
-                    value="{{ isset($project) ? $project->short_code : old('short_code') }}"
-                    maxlength="3"
-                    autocomplete="off"
-                    required />
-                @error('short_code')
-                    <span class="error error-message text-danger">{{ $message }}</span>
-                @enderror
-            </div>
-        </div>
-
         <!-- Project Name -->
         <div class="col-md-12">
             <div class="field">
@@ -68,6 +50,26 @@
                     value="{{ isset($project) ? $project->project_name : old('project_name') }}"
                     required />
                 @error('project_name')
+                    <span class="error error-message text-danger">{{ $message }}</span>
+                @enderror
+            </div>
+        </div>
+
+
+        <!-- Short Code -->
+        <div class="col-md-12">
+            <div class="field">
+                <x-forms.label for="short_code" text="Short Code" :required="true" />
+                <input type="text"
+                    id="short_code"
+                    name="short_code"
+                    class="form-control"
+                    value="{{ isset($project) ? $project->short_code : old('short_code') }}"
+                    maxlength="8"
+                    autocomplete="off"
+                    required
+                    style="text-transform: uppercase;" />
+                @error('short_code')
                     <span class="error error-message text-danger">{{ $message }}</span>
                 @enderror
             </div>

@@ -17,6 +17,17 @@ function populateTable(response) {
         response.data.forEach(function (data) {
         html += `
             <tr>
+                <td>
+                    <div class="d-flex gap-3">
+                        <div class="info">
+                            <p data-bs-toggle="tooltip"
+                            title="${data.organization_name ?? 'N/A'}"
+                            class="text-capitalize">
+                                ${data.organization_name ? trimString(data.organization_name, 30) : 'N/A'}
+                            </p>
+                        </div>
+                    </div>
+                </td>
                 <!-- Name -->
                 <td>
                     <div class="d-flex gap-3">
@@ -153,9 +164,9 @@ function updateCatValidation() {
             name: {
                 maxlength: 100,
             },
-            business_number: {
+            organization_name: {
                 required: true,
-                maxlength: 50,
+                maxlength: 100
             },
             email: {
                 email: true,
@@ -180,9 +191,9 @@ function updateCatValidation() {
             name: {
                 maxlength: clientValidation.create_client.name.maxlength,
             },
-            business_number: {
-                required: clientValidation.create_client.business_number.required,
-                maxlength: clientValidation.create_client.business_number.maxlength,
+            organization_name: {
+                required: clientValidation.create_client.organization_name.required,
+                maxlength: clientValidation.create_client.organization_name.maxlength,
             },
             email: {
                 email: clientValidation.create_client.email.email,

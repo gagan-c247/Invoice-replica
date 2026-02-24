@@ -45,12 +45,13 @@
             text-align: left;
             border-bottom: 1px solid #ccc;
             padding: 8px;
-            background: #f5f5f5;
+            background: #9284b3;
+            color: #fff;
         }
 
         td {
             padding: 8px;
-            border-bottom: 1px solid #eee;
+            border-bottom: 1px solid #494949;
             vertical-align: top;
         }
 
@@ -92,6 +93,22 @@
             background: #f5f5f5cc
         }
 
+        tbody {
+            border-color: #fff;
+        }
+
+        .td-class {
+            border: 1px solid #fff;
+        }
+
+        .center {
+            text-align: center;
+        }
+
+        .font-15 {
+            font-size: 17px !important;
+        }
+
     </style>
 </head>
 
@@ -99,61 +116,37 @@
 
 <div class="container">
 
-    <!-- Logo -->
-    <div class="logo" style="height: 100px; width:150px;">
-        @if(!empty($company['logo']))
-            <img src="{{ $company['logo'] }}">
-        @else
-            <h2>Your Logo</h2>
-        @endif
-    </div>
 
-    <!-- Company & Client -->
-    <table>
-        <tr>
-            <td width="50%">
-                <div class="box">
-                    <b>FROM :</b><br>
-
-                    <div class="address-block">
-                        <b>{{ $company['name'] }}</b><br>
-                        {{ $company['address'] }}<br>
-                        {{ $company['city_state_country'] }}<br>
-                        {{ $company['email'] }}<br>
-
-                        {{ $company['phone'] ?? '' }}<br>
-                        {{ $company['gst'] ?? '' }}
-                    </div>
-                </div>
+    <table width="100%" cellpadding="0" cellspacing="0">
+        <tr class="td-class">
+            <td width="60%">
             </td>
-
-            <td width="50%" style="text-transform: capitalize;">
-                <div class="box">
-                    <b>TO :</b><br>
-
-
-                    <div class="address-block">
-                        <b>{{ $client['name'] }}</b><br>
-                        {{ $client['address'] }}<br>
-                        {{ $client['email'] }}<br>
-
-                        {{ $client['phone'] ?? '' }}<br>
-                        {{ $client['gst'] ?? '' }}
-                    </div>
-                </div>
+            <td width="40%" align="right">
+                <img src="{{ $company['logo'] }}" style="width: 120px;"><br><br>
+                <span style="color: #9284b3;">{{ $company['name'] ?? 'Chapter247 Infotech' }}</span><br>
+                {{ $company['email'] ?? '' }}
             </td>
         </tr>
     </table>
 
-    <!-- Invoice Info -->
-    <table class="mt-20">
-        <tr>
-            <td>
-                <b>Invoice No :</b> {{ $invoice->invoice_number }}<br>
-                <b>Invoice Date :</b> {{ $invoice->invoice_date->format('d-m-Y') }}
+    <h2 style="text-align:center;"> {{ $invoice->invoice_title }}</h2>
+
+    <table width="100%" cellpadding="5" cellspacing="0">
+        <tr class="td-class">
+            <td width="60%">
+                <strong>Invoice Date :</strong> {{ $invoice->invoice_date->format('d.m.Y') }}<br><br>
+                <strong>Invoice To : <br>Acme Corporation</strong><br>
+                {!! isset($invoice->client_snapshot['address']) && !empty($invoice->client_snapshot['address']) ?  '<b>Address :</b> '. $invoice->client_snapshot['address'].'<br>' : '' !!}
+                {!! isset($invoice->client_snapshot['email']) && !empty($invoice->client_snapshot['email']) ?  '<b>Email :</b> '. $invoice->client_snapshot['email'].'<br>' : '' !!}
+                {!! isset($invoice->client_snapshot['phone']) && !empty($invoice->client_snapshot['phone']) ?  '<b>Phone :</b> '. $invoice->client_snapshot['phone'].'<br>' : '' !!}
+                @if($invoice->billable_date)
+                    <br>
+                    <strong>Billable Date :</strong> {{ $invoice->billable_date->format('d.m.Y') }}
+                @endif
             </td>
-            <td class="right">
-                <b>SAC Code :</b> {{ $invoice->sac_code }}
+            <td width="40%" align="right">
+                <strong>SAC Code :</strong> {{ $invoice->sac_code ?? 'N/A' }}<br><br>
+                <strong>Invoice # :</strong> {{ $invoice->invoice_number }}
             </td>
         </tr>
     </table>
@@ -171,7 +164,7 @@
         @foreach($invoice->invoice_items as $item)
             <tr>
                 <td class="item-desc">
-                    <b>{{ $item['description'] }}</b>
+                    {{ $item['description'] }}
                 </td>
 
                 <td class="right">
@@ -184,64 +177,78 @@
 
     <!-- Summary -->
     <table class="mt-20 summary">
-        <tr>
-            <td width="70%"></td>
-            <td width="15%">Subtotal</td>
-            <td width="15%" class="right">
+        <tr class="font-15">
+            <td width="20%"></td>
+            <td width="50%" class="center font-15">Subtotal</td>
+            <td width="30%" class="right font-15">
                 USD {{ number_format($invoice->subtotal, 2) }}
             </td>
         </tr>
 
         <?php if($invoice->discount > 0) { ?>
-             <tr>
-                <td></td>
-                <td>Discount (-)</td>
-                <td class="right">
+             <tr class="font-15">
+                <td width="20%"></td>
+                <td width="50%" class="center font-15">Discount (-)</td>
+                <td class="right font-15">
                     USD {{ number_format($invoice->discount, 2) }}
                 </td>
             </tr>
         <?php } ?>
-    </table>
-
-    <table class="mt-20 amount-in-words">
-         <tr>
-            <td></td>
-            <td class="bold">Total</td>
-            <td class="right bold">
+        <tr class="font-15">
+            <td width="65%"></td>
+            <td width="5%" class="bold center font-15">Total</td>
+            <td width="30%" class="right bold font-15">
                 USD {{ number_format($invoice->total_amount) }}
             </td>
         </tr>
-          <tr>
+    </table>
+
+    <table class="mt-20">
+          <tr class="amount-in-words">
             <td></td>
             <td class="bold">Total (In Words)</td>
-            <td class="right bold">
-                {{ $invoice->amount_in_words }}{!! str_contains($invoice->amount_in_words ?? '', 'excluding transaction charges') ? '' : ' (excluding transaction charges)' !!}
+            <td class="right ">
+                {!! wordwrap($invoice->amount_in_words,70,'<br>',true) !!}
+                    <br>
+                {!! str_contains($invoice->amount_in_words ?? '', 'excluding transaction charges') ? '' : ' (excluding transaction charges)' !!}
             </td>
         </tr>
     </table>
 
     <!-- Bank Account Details -->
     <table class="mt-20">
-        <tr>
-            <td width="60%">
+        <tr class="td-class">
+            <td width="80%">
                 <b>Bank Account Details</b><br><br>
-                Account Holder Name: {{ $bankInformation['account_holder'] ?? $bankInformation['account_holder_name'] ?? 'N/A' }}<br>
-                Bank: {{ $bankInformation['bank_name'] ?? 'N/A' }}<br>
-                Account Number: {{ $bankInformation['account_number'] ?? 'N/A' }}<br>
-                IFSC Code: {{ $bankInformation['ifsc_code'] ?? 'N/A' }}<br>
+                <b>Account Holder Name : </b> {{ $bankInformation['account_holder'] ?? $bankInformation['account_holder_name'] ?? 'N/A' }}<br>
+                <b>Bank : </b> {{ $bankInformation['bank_name'] ?? 'N/A' }}<br>
+                <b>Account Number : </b> {{ $bankInformation['account_number'] ?? 'N/A' }}<br>
+                <b>IFSC Code : </b> {{ $bankInformation['ifsc_code'] ?? 'N/A' }}<br>
                 @if(!empty($bankInformation['swift_code']))
-                Swift Code: {{ $bankInformation['swift_code'] }}<br>
+                <b>Swift Code : </b>{{ $bankInformation['swift_code'] }}<br>
                 @endif
                 @if(!empty($bankInformation['account_holder_address']))
-                Account Holder Address: {{ $bankInformation['account_holder_address'] }}<br>
+                <b>Account Holder Address : </b>{{ $bankInformation['account_holder_address'] }}<br>
                 @endif
                 @if(!empty($bankInformation['bank_address']))
-                Bank Address: {{ $bankInformation['bank_address'] }}<br>
+                <b>Bank Address : </b>{{ $bankInformation['bank_address'] }}<br>
                 @endif
             </td>
-            <td width="40%"></td>
+            <td width="20%"></td>
         </tr>
     </table>
+
+    <htmlpagefooter name="invoiceFooter">
+        <div style="text-align:center; font-size:11px;">
+            <hr style="border-top:1px dotted #000;">
+            <b><u>This is Computer Generated Invoice</u></b><br><br>
+            <a href="https://www.chapter247.com">www.chapter247.com</a><br>
+            Office #611-612-613, 6th Floor, Apollo Gold Plaza, Apollo DB City,
+            Nipania, Indore, Madhya Pradesh 452010, India
+        </div>
+    </htmlpagefooter>
+
+    <sethtmlpagefooter name="invoiceFooter" value="on" />
 
 </div>
 

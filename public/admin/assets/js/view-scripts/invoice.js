@@ -133,7 +133,6 @@ function populateTable(response) {
                  html += `<!-- Edit -->
                         <a data-bs-toggle="tooltip"
                         title="Edit ${trimString(data.invoice_number ?? 'N/A', 15)}"
-                        class="cat-from-button"
                         href="/invoices/${data.id}/edit">
 
                             <span class="edit">
@@ -414,26 +413,26 @@ function generateInvoiceTitle() {
     const projectSelect = document.getElementById('project_id');
     const invoiceDateInput = document.getElementById('invoice_date');
     const invoiceTitleInput = document.getElementById('invoice_title');
-    
+
     if (!projectSelect || !invoiceDateInput || !invoiceTitleInput) {
         return;
     }
-    
+
     const selectedOption = projectSelect.options[projectSelect.selectedIndex];
     const shortCode = selectedOption ? selectedOption.getAttribute('data-short-code') : null;
     const invoiceDate = invoiceDateInput.value;
-    
+
     if (!shortCode || !invoiceDate) {
         return;
     }
-    
+
     // Parse date and format month name and year
     const date = new Date(invoiceDate + 'T00:00:00'); // Add time to avoid timezone issues
     const monthNames = ['January', 'February', 'March', 'April', 'May', 'June',
         'July', 'August', 'September', 'October', 'November', 'December'];
     const monthName = monthNames[date.getMonth()];
     const year = date.getFullYear();
-    
+
     // Format: short_code + " Invoice " + month name + year
     invoiceTitleInput.value = shortCode + ' Invoice ' + monthName + ' ' + year;
 }

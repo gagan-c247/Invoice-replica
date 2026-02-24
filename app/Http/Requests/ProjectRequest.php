@@ -29,7 +29,8 @@ class ProjectRequest extends FormRequest
             'short_code'            => [
                 'required',
                 'string',
-                'size:3',
+                'min:3',
+                'max:8',
                 'alpha_num',
                 Rule::unique('projects', 'short_code')->ignore($project),
             ],
@@ -55,7 +56,6 @@ class ProjectRequest extends FormRequest
             'client_id.required'       => 'Please select a client.',
             'client_id.exists'         => 'Selected client does not exist.',
             'short_code.required'      => 'Short code is required.',
-            'short_code.size'          => 'Short code must be exactly 3 characters.',
             'short_code.alpha_num'     => 'Short code may only contain letters and numbers.',
             'short_code.unique'        => 'This short code is already in use by another project.',
             'project_code.unique'      => 'This project code is already in use by another project.',

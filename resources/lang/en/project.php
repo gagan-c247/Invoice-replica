@@ -13,8 +13,9 @@ return [
         ],
         'short_code' => [
             'required' => 'Short code is required',
-            'digits'   => 'Short code must be exactly 3 digits (e.g. 001, 123)',
             'unique'   => 'This short code is already in use',
+            'min'   => 'Short code must be at least :min characters',
+            'max'   => 'Short code may not be greater than :max characters',
         ],
         'project_name' => [
             'required' => 'Project name is required',

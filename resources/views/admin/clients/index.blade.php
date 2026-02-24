@@ -33,9 +33,15 @@
             </div>
             <x-admin.table>
                 <x-slot:head>
+
                     <th>
                         <div class="heading">
-                            <h6>Name</h6>
+                            <h6>Organization</h6>
+                        </div>
+                    </th>
+                    <th>
+                        <div class="heading">
+                            <h6>Client</h6>
                         </div>
                     </th>
                     <th>

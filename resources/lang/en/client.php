@@ -6,9 +6,9 @@ return [
             'maxlength' => 'Maximum 100 characters allowed',
             'minlength' => 'Minimum 3 characters required',
         ],
-        'business_number' => [
-            'required' => 'Business number is required',
-            'maxlength' => 'Maximum 50 characters allowed',
+        'organization_name' => [
+            'required' => 'Organization name is required',
+            'maxlength' => 'Maximum 100 characters allowed',
         ],
         'email' => [
             'required' => 'Email is required',

@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('projects', function (Blueprint $table) {
-            $table->string('short_code', 3)
+            $table->string('short_code', 8)
                 ->nullable()
                 ->unique()
                 ->after('project_code');

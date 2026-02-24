@@ -157,6 +157,12 @@ function initializeCatForm() {
         });
 }
 
+
+$(document).on("input", "#short_code", function(){
+    // Remove everything except letters
+    this.value = this.value.replace(/[^a-zA-Z]/g, '');
+});
+
 /**
  * Updates the validation rules for the category form.
  * This function is responsible for:
@@ -172,9 +178,8 @@ function updateCatValidation() {
         },
         short_code: {
             required: true,
-            digits: true,
             minlength: 3,
-            maxlength: 3,
+            maxlength: 8,
             // You can add remote: true later if you want AJAX uniqueness check
         },
         project_name: {
@@ -219,9 +224,8 @@ function updateCatValidation() {
         },
         short_code: {
             required:   projectValidation.create_project.short_code.required,
-            digits:     projectValidation.create_project.short_code.digits,
-            minlength:  projectValidation.create_project.short_code.digits,
-            maxlength:  projectValidation.create_project.short_code.digits,
+            minlength:  projectValidation.create_project.short_code.min,
+            maxlength:  projectValidation.create_project.short_code.max,
             // unique message can be added if you implement remote validation
         },
         project_name: {

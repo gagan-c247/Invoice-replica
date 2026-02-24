@@ -31,11 +31,11 @@
                             @if ($bank)
                                 @method('PUT')
                             @endif
-                            
+
                             {{-- Bank Information Section --}}
-                            <div class="mb-4">
-                                <h5 class="mb-3">Bank Information</h5>
-                                <div class="row gy-3">
+                            {{-- <div class="mb-4"> --}}
+                                {{-- <h5 class="mb-3">Bank Information</h5> --}}
+                                <div class="row">
                                     <div class="col-md-12">
                                         <div class="field">
                                             <x-forms.label for="bank_name" text="Bank Name" :required="true" />
@@ -56,13 +56,13 @@
                                         </div>
                                     </div>
                                 </div>
-                            </div>
+                            {{-- </div> --}}
 
                             {{-- Account Holder Information Section --}}
-                            <div class="mb-4">
-                                <hr>
-                                <h5 class="mb-3">Account Holder Information</h5>
-                                <div class="row gy-3">
+                            {{-- <div class="mb-4"> --}}
+                                {{-- <hr> --}}
+                                {{-- <h5 class="mb-3">Account Holder Information</h5> --}}
+                                <div class="row">
                                     <div class="col-md-12">
                                         <div class="field">
                                             <x-forms.label for="account_holder_name" text="Account Holder Name" :required="true" />
@@ -83,12 +83,12 @@
                                         </div>
                                     </div>
                                 </div>
-                            </div>
+                            {{-- </div> --}}
 
                             {{-- Account Details Section --}}
                             <div class="mb-4">
-                                <hr>
-                                <h5 class="mb-3">Account Details</h5>
+                                {{-- <hr> --}}
+                                {{-- <h5 class="mb-3">Account Details</h5> --}}
                                 <div class="row gy-3">
                                     <div class="col-md-6">
                                         <div class="field">
@@ -110,16 +110,7 @@
                                             @enderror
                                         </div>
                                     </div>
-                                    <div class="col-md-6">
-                                        <div class="field">
-                                            <x-forms.label for="sac_code" text="SAC Code" :required="true" />
-                                            <input type="text" id="sac_code" name="sac_code" class="form-control" required
-                                                value="{{ old('sac_code', $bank?->sac_code ?? '') }}" />
-                                            @error('sac_code')
-                                                <span class="error-message text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-                                    </div>
+
                                     <div class="col-md-6">
                                         <div class="field">
                                             <x-forms.label for="swift_code" text="Swift Code" :required="true" />
@@ -130,15 +121,25 @@
                                             @enderror
                                         </div>
                                     </div>
+                                    <div class="col-md-6">
+                                        <div class="field">
+                                            <x-forms.label for="sac_code" text="SAC Code" :required="true" />
+                                            <input type="text" id="sac_code" name="sac_code" class="form-control" required
+                                                value="{{ old('sac_code', $bank?->sac_code ?? '') }}" />
+                                            @error('sac_code')
+                                                <span class="error-message text-danger">{{ $message }}</span>
+                                            @enderror
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
 
                             {{-- Submit Button --}}
                             <div>
-                                <hr>
+                                {{-- <hr> --}}
                                 <div class="d-flex justify-content-end">
                                     <button type="submit" class="btn btn-secondary">
-                                        Save Settings
+                                        Submit
                                     </button>
                                 </div>
                             </div>

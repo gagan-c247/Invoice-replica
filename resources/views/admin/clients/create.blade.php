@@ -3,24 +3,21 @@
     method="{{ isset($client) ? 'PUT' : 'POST' }}">
 
     <div class="row">
-
-    {{-- Business Number (required) --}}
-
-            <div class="col-md-12">
-                <div class="field">
-                    <x-forms.label for="business_number" text="Organization Name" :required="true" />
-                    <input type="text"
-                        id="business_number"
-                        name="business_number"
-                        class="form-control"
-                        value="{{ isset($client) ? $client->business_number : old('business_number') }}" />
-                    @error('business_number')
-                        <span class="error-message text-danger">{{ $message }}</span>
-                    @enderror
-                </div>
+        {{-- Business Number (required) --}}
+        <div class="col-md-12">
+            <div class="field">
+                <x-forms.label for="business_number" text="Organization Name" :required="true" />
+                <input type="text"
+                    id="business_number"
+                    name="organization_name"
+                    class="form-control"
+                    value="{{ isset($client) ? $client->organization_name : old('organization_name') }}" />
+                @error('organization_name')
+                    <span class="error-message text-danger">{{ $message }}</span>
+                @enderror
             </div>
-
-    </div> 
+        </div>
+    </div>
 
     <div class="row">
         {{-- Client Name (optional) --}}
@@ -37,8 +34,8 @@
                     @enderror
             </div>
         </div>
-    
-        
+
+
         {{-- Status --}}
         <div class="col-md-6">
             <div class="field">
@@ -75,9 +72,9 @@
                 @enderror
             </div>
         </div>
-    
 
-    
+
+
         {{-- Phone --}}
         <div class="col-md-6">
             <div class="field">

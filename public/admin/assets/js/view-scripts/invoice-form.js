@@ -3,7 +3,17 @@ let itemIndex = 1;
 
 $(document).ready(function() {
     console.log("Invoice Form JS loaded");
-    
+
+    var tooltipTriggerList = [].slice.call(
+        document.querySelectorAll('[data-bs-toggle="tooltip"]')
+    );
+
+    tooltipTriggerList.map(function (
+        tooltipTriggerEl
+        ) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
+        });
+
     // Initialize form validation
     updateInvoiceFormValidation();
 
@@ -14,7 +24,7 @@ $(document).ready(function() {
         if ($project.length && !$project.hasClass("select2-hidden-accessible")) {
             // Get placeholder from data attribute or use default
             const placeholder = $project.data('placeholder') || "Select Project";
-            
+
             $project.select2({
                 closeOnSelect: true,
                 placeholder: placeholder,
@@ -34,18 +44,18 @@ $(document).ready(function() {
             });
         }
     }
-    
+
     // Handle project selection to load client data
     $('#project_id').on('change', function() {
         loadClientData();
         generateInvoiceTitle();
     });
-    
+
     // Handle invoice date change
     $('#invoice_date').on('change', function() {
         generateInvoiceTitle();
     });
-    
+
     // Handle invoice type change
     $('#invoice_type').on('change', function() {
         if ($(this).val() === 'recurring') {
@@ -56,10 +66,10 @@ $(document).ready(function() {
             $('#interval').prop('required', false);
         }
     });
-    
+
     // Initialize calculations
     calculateTotals();
-    
+
     // Generate invoice title on page load if project and date are set
     setTimeout(function() {
         generateInvoiceTitle();
@@ -73,24 +83,29 @@ function loadClientData() {
     const projectId = $('#project_id').val();
     const selectedOption = $('#project_id option:selected');
     const clientId = selectedOption.data('client-id');
-    
+    const emailContentTemplate  = editorInstance.getData();
+
+
     if (!clientId || !clientsData || !clientsData[clientId]) {
         $('#clientDetails').hide();
         $('#clientPlaceholder').show();
         return;
     }
-    
+
     const client = clientsData[clientId];
-    
+
+    const updatedEmailContentTemplate = emailContentTemplate.replace('[Client Name]', client.name || '');
+    editorInstance.setData(updatedEmailContentTemplate);
+
     // Populate client details
     $('#clientName').text(client.name || '');
-    $('#clientAddress').text(client.address || '');
-    $('#clientEmail').text(client.email || '');
-    $('#clientPhone').text(client.phone || '');
-    
+    $('#clientAddress').html( '<b>Address : </b>'+ client.address || '');
+    $('#clientEmail').html('<b>Email : </b>'+ client.email || '');
+    $('#clientPhone').html('<b>Phone : </b>'+ client.phone || '');
+
     $('#clientPlaceholder').hide();
     $('#clientDetails').show();
-    
+
     // Also populate SAC code if project has default_sac_code
     // This would require project data to be passed, but for now we'll leave it manual
 }
@@ -104,24 +119,24 @@ function generateInvoiceTitle() {
     const invoiceTitleInput = document.getElementById('invoice_title');
     const invoiceTitleDisplay = document.getElementById('invoiceTitleDisplay');
     const invoiceTitleHeading = document.getElementById('invoiceTitleHeading');
-    
+
     if (!projectSelect || !invoiceDateInput || !invoiceTitleInput) {
         return;
     }
-    
+
     const monthNames = ['January', 'February', 'March', 'April', 'May', 'June',
         'July', 'August', 'September', 'October', 'November', 'December'];
-    
+
     const invoiceDate = invoiceDateInput.value;
     const date = invoiceDate
         ? new Date(invoiceDate + 'T00:00:00')
         : new Date();
     const monthName = monthNames[date.getMonth()];
     const year = date.getFullYear();
-    
+
     const selectedOption = projectSelect.options[projectSelect.selectedIndex];
     const shortCode = selectedOption ? selectedOption.getAttribute('data-short-code') : null;
-    
+
     let titleText = '';
     if (shortCode && invoiceDate) {
         titleText = shortCode + ' Invoice ' + monthName + ' ' + year;
@@ -130,13 +145,13 @@ function generateInvoiceTitle() {
         titleText = 'Invoice ' + monthName + ' ' + year;
         invoiceTitleInput.value = titleText;
     }
-    
+
     // Update the centered display heading (always visible, same as input field)
     if (invoiceTitleDisplay && invoiceTitleHeading) {
         invoiceTitleHeading.textContent = titleText;
         invoiceTitleDisplay.style.display = 'block';
     }
-    
+
     // Sync email subject to match invoice title (editable by user)
     const emailSubjectInput = document.getElementById('email_subject');
     if (emailSubjectInput) {
@@ -149,7 +164,7 @@ function generateInvoiceTitle() {
  */
 function addLineItem() {
     const tableBody = document.getElementById('lineItemsBody');
-    
+
     const row = `
         <tr>
             <td style="padding: 8px; border-bottom: 1px solid #eee; vertical-align: top;">
@@ -175,8 +190,7 @@ function addLineItem() {
                         class="btn btn-sm btn-danger"
                         onclick="removeLineItem(this)"
                         data-bs-toggle="tooltip"
-                        data-bs-title="Remove item"
-                        data-bs-placement="top"
+                        title="Remove Item"
                         style="padding: 6px 10px; font-size: 14px; background: #dc3545; border: 1px solid #dc3545; color: #fff; border-radius: 4px; cursor: pointer; transition: all 0.3s; min-width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center;"
                         onmouseover="this.style.background='#c82333'; this.style.borderColor='#c82333';"
                         onmouseout="this.style.background='#dc3545'; this.style.borderColor='#dc3545';">
@@ -185,16 +199,16 @@ function addLineItem() {
             </td>
         </tr>
     `;
-    
+
     tableBody.insertAdjacentHTML('beforeend', row);
-    
+
     // Initialize Bootstrap tooltip for the newly added remove button
     const newRow = tableBody.lastElementChild;
     const newRemoveButton = newRow.querySelector('[data-bs-toggle="tooltip"]');
     if (newRemoveButton && typeof bootstrap !== 'undefined') {
         new bootstrap.Tooltip(newRemoveButton);
     }
-    
+
     itemIndex++;
 }
 
@@ -202,13 +216,21 @@ function addLineItem() {
  * Remove a line item row
  */
 function removeLineItem(btn) {
-    const row = btn.closest('tr');
+    const row = $(btn).closest('tr');
     const tbody = document.getElementById('lineItemsBody');
-    
+
     // Don't allow removing the last row
     if (tbody.children.length > 1) {
+        row.find('[data-bs-toggle="tooltip"]').tooltip('dispose');
         row.remove();
         calculateTotals();
+    } else {
+        toastr.error(
+            'At least one line item is required.',
+            "Error",
+            { iconClass: "error", timeOut: 3000 }
+        );
+
     }
 }
 
@@ -217,20 +239,20 @@ function removeLineItem(btn) {
  */
 function calculateTotals() {
     let subtotal = 0;
-    
+
     // Calculate subtotal from all line items
     document.querySelectorAll('.item-amount').forEach(input => {
         const amount = parseFloat(input.value) || 0;
         subtotal += amount;
     });
-    
+
     // Get discount
     const discountField = document.getElementById('discount');
     const discount = parseFloat(discountField.value) || 0;
-    
+
     // Calculate total
     const total = Math.max(0, subtotal - discount);
-    
+
     // Update display fields
     const subtotalDisplay = document.getElementById('subtotalDisplay');
     const subtotalInput = document.getElementById('subtotal');
@@ -240,32 +262,32 @@ function calculateTotals() {
     const totalInput = document.getElementById('total_amount');
     const amountInWordsDisplay = document.getElementById('amountInWordsDisplay');
     const amountInWordsInput = document.getElementById('amount_in_words');
-    
+
     if (subtotalDisplay) subtotalDisplay.textContent = subtotal.toFixed(2);
     if (subtotalInput) subtotalInput.value = subtotal.toFixed(2);
-    
+
     if (discount > 0) {
         if (discountDisplay) discountDisplay.textContent = discount.toFixed(2);
         if (discountRow) discountRow.style.display = '';
     } else {
         if (discountRow) discountRow.style.display = 'none';
     }
-    
+
     if (totalDisplay) totalDisplay.textContent = Math.round(total).toLocaleString();
     if (totalInput) totalInput.value = total.toFixed(2);
-    
+
     const amountInWordsSuffix = ' (excluding transaction charges)';
     // Convert to words
     if (typeof numberToWords !== 'undefined' && amountInWordsDisplay && amountInWordsInput) {
         const totalRounded = Math.round(total);
         const words = numberToWords.toWords(totalRounded)
             .replace(/-/g, ' ')  // remove hyphen
-            .toUpperCase() + ' USD ONLY' + amountInWordsSuffix;
-        
+            .toUpperCase() + ' DOLLARS ONLY' + amountInWordsSuffix;
+
         amountInWordsDisplay.textContent = words;
         amountInWordsInput.value = words;
     } else {
-        const zeroWords = 'ZERO USD ONLY' + amountInWordsSuffix;
+        const zeroWords = 'ZERO DOLLARS ONLY' + amountInWordsSuffix;
         if (amountInWordsDisplay) amountInWordsDisplay.textContent = zeroWords;
         if (amountInWordsInput) amountInWordsInput.value = zeroWords;
     }
@@ -328,14 +350,6 @@ function updateInvoiceFormValidation() {
             interval: {
                 required: 'Interval is required for recurring invoices.',
             }
-        },
-        errorPlacement: function(error, element) {
-            error.addClass('text-danger');
-            error.insertAfter(element);
-        },
-        submitHandler: function(form) {
-            // Form will submit normally
-            return true;
         }
     });
 }

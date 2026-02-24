@@ -38,7 +38,7 @@ class InvoiceController extends Controller
     {
         $allClient = Client::get();
         $allProject = Project::get();
-        $allBank = Bank::orderBy('id')->get();
+        $allBank = Bank::orderByDesc('id')->get();
         return view('admin.invoice.create',compact('allClient','allProject','allBank'))->render();
     }
 
@@ -57,19 +57,19 @@ class InvoiceController extends Controller
     {
 
         $data = $request->validated();
-        $data['bank_snapshot'] = $bank = Bank::orderBy('id')->first();
+        $data['bank_snapshot'] = $bank = Bank::orderByDesc('id')->first();
         $data['bank_account_id'] = $bank->id;
         $data['project_snapshot'] = $project =Project::find($data['project_id']);
         $data['client_snapshot'] = Client::find($project->client_id);
         $data['client_id'] = $project->client_id;
         $data['invoice_number'] = Invoice::generateInvoiceNumber();
-        
+
         // Generate invoice title: short_code + " Invoice " + month name + year
         $invoiceDate = isset($data['invoice_date']) ? Carbon::parse($data['invoice_date']) : now();
         $monthName = $invoiceDate->format('F'); // Full month name like "February"
         $year = $invoiceDate->format('Y'); // Full year like "2026"
         $data['invoice_title'] = $project->short_code . ' Invoice ' . $monthName . ' ' . $year;
-        
+
         $invoice =Invoice::create($data);
 
       if ($invoice) {
@@ -88,27 +88,67 @@ class InvoiceController extends Controller
 
     public function edit(Invoice $invoice)
     {
-        $allClient = Client::get();
-        $allProject = Project::get();
-        $allBank = Bank::orderBy('id')->get();
-        return view('admin.invoice.create', compact('invoice', 'allClient', 'allProject', 'allBank'));
+        $allProject = Project::with('client')->get();
+        $allClients = Client::all()->keyBy('id');
+        $bank = Bank::orderByDesc('id')->first();
+
+        // Company info (same as PDF)
+        $logoPath = public_path('admin/images/logo/Chapter247LOGO.png');
+        $logoSrc = File::exists($logoPath) ? asset('admin/images/logo/Chapter247LOGO.png') : null;
+
+        $company = [
+            'name' => 'Chapter247 Infotech',
+            'address' => 'Apollo Gold Plaza',
+            'city_state_country' => 'Indore, India',
+            'email' => 'info@chapter247.com',
+            'logo' => $logoSrc,
+        ];
+
+        // Bank information (SAC code from bank; default 998314 if not set)
+        $defaultSacCode = '998314';
+        $bankInformation = $bank ? [
+            'bank_name'               => $bank->bank_name ?? '',
+            'bank_address'            => $bank->bank_address ?? '',
+            'account_holder'          => $bank->account_holder_name ?? '',
+            'account_holder_address'  => $bank->account_holder_address ?? '',
+            'account_number'          => $bank->account_number ?? '',
+            'ifsc_code'               => $bank->ifsc_code ?? '',
+            'swift_code'              => $bank->swift_code ?? '',
+            'sac_code'                => $bank->sac_code ?? $defaultSacCode,
+        ] : ['sac_code' => $defaultSacCode];
+
+        // Generate preview invoice number
+        $previewInvoiceNumber = $invoice->invoice_number;
+        // Default email content template (placeholders: [Client Name], [Company Name])
+        $defaultEmailContent = "Dear [Client Name],<br> I hope, you are doing well. <br>Please find the attached invoice for the services provided by [Company Name]. All invoice details are included in the attached document.<br>Kindly review and process the payment as per the invoice. Please feel free to reach out if any clarification is required.<br><br>Thank you for your continued partnership.<br>Best regards,<br> <b>[Company Name]</b>";
+        $defaultEmailContent = str_replace('[Company Name]', $company['name'], $defaultEmailContent);
+
+        return view('admin.invoice.create-form', compact(
+            'allProject',
+            'allClients',
+            'company',
+            'bankInformation',
+            'previewInvoiceNumber',
+            'defaultEmailContent',
+            'invoice'
+        ));
     }
 
     public function update(InvoiceRequest $request, $id)
     {
         $data = $request->validated();
-        $data['bank_snapshot'] = $bank = Bank::orderBy('id')->first();
+        $data['bank_snapshot'] = $bank = Bank::orderByDesc('id')->first();
         $data['bank_account_id'] = $bank->id;
         $data['project_snapshot'] = $project =Project::find($data['project_id']);
         $data['client_snapshot'] = Client::find($project->client_id);
         $data['client_id'] = $project->client_id;
-        
+
         // Generate invoice title: short_code + " Invoice " + month name + year
         $invoiceDate = isset($data['invoice_date']) ? Carbon::parse($data['invoice_date']) : now();
         $monthName = $invoiceDate->format('F'); // Full month name like "February"
         $year = $invoiceDate->format('Y'); // Full year like "2026"
         $data['invoice_title'] = $project->short_code . ' Invoice ' . $monthName . ' ' . $year;
-        
+
         $invoice = Invoice::findOrFail($id);
 
         if ($data['status'] == 'approved') {
@@ -118,18 +158,20 @@ class InvoiceController extends Controller
 
         $invoice->update($data);
 
-        if ($invoice) {
-            return response()->json([
-                'success' => true,
-                'message' => __('invoice.update_success', ['attribute' => 'Invoice']),
-                'data' => $invoice
-            ]);
-        } else {
-            return response()->json([
-                'success' => false,
-                'message' => __('invoice.update_failed', ['attribute' => 'Invoice'])
-            ], 422);
-        }
+        return redirect()->back()
+            ->with('success', __('invoice.update_success', ['attribute' => 'Invoice']));
+        // if ($invoice) {
+        //     return response()->json([
+        //         'success' => true,
+        //         'message' => __('invoice.update_success', ['attribute' => 'Invoice']),
+        //         'data' => $invoice
+        //     ]);
+        // } else {
+        //     return response()->json([
+        //         'success' => false,
+        //         'message' => __('invoice.update_failed', ['attribute' => 'Invoice'])
+        //     ], 422);
+        // }
     }
 
     public function destroy(Invoice $invoice)
@@ -187,7 +229,7 @@ class InvoiceController extends Controller
             'client',
             'bankInformation'
         ))->render();
-
+        // return $html;
         // Ensure mPDF temp directory exists
         $tempDir = storage_path('mpdf');
         if (! File::isDirectory($tempDir)) {
@@ -244,12 +286,12 @@ class InvoiceController extends Controller
     {
         $allProject = Project::with('client')->get();
         $allClients = Client::all()->keyBy('id');
-        $bank = Bank::orderBy('id')->first();
-        
+        $bank = Bank::orderByDesc('id')->first();
+
         // Company info (same as PDF)
         $logoPath = public_path('admin/images/logo/Chapter247LOGO.png');
         $logoSrc = File::exists($logoPath) ? asset('admin/images/logo/Chapter247LOGO.png') : null;
-        
+
         $company = [
             'name' => 'Chapter247 Infotech',
             'address' => 'Apollo Gold Plaza',
@@ -257,7 +299,7 @@ class InvoiceController extends Controller
             'email' => 'info@chapter247.com',
             'logo' => $logoSrc,
         ];
-        
+
         // Bank information (SAC code from bank; default 998314 if not set)
         $defaultSacCode = '998314';
         $bankInformation = $bank ? [
@@ -270,14 +312,14 @@ class InvoiceController extends Controller
             'swift_code'              => $bank->swift_code ?? '',
             'sac_code'                => $bank->sac_code ?? $defaultSacCode,
         ] : ['sac_code' => $defaultSacCode];
-        
+
         // Generate preview invoice number
         $previewInvoiceNumber = Invoice::generateInvoiceNumber();
-        
+
         // Default email content template (placeholders: [Client Name], [Company Name])
-        $defaultEmailContent = "Dear [Client Name],\n\nI hope you are doing well.\n\nPlease find the attached invoice for the services provided by [Company Name]. All invoice details are included in the attached document.\n\nKindly review and process the payment as per the invoice. Please feel free to reach out if any clarification is required.\n\nThank you for your continued partnership.\n\nBest regards,\n[Company Name]";
+        $defaultEmailContent = "Dear [Client Name],<br> I hope, you are doing well. <br>Please find the attached invoice for the services provided by [Company Name]. All invoice details are included in the attached document.<br>Kindly review and process the payment as per the invoice. Please feel free to reach out if any clarification is required.<br><br>Thank you for your continued partnership.<br>Best regards,<br> <b>[Company Name]</b>";
         $defaultEmailContent = str_replace('[Company Name]', $company['name'], $defaultEmailContent);
-        
+
         return view('admin.invoice.create-form', compact(
             'allProject',
             'allClients',
@@ -294,25 +336,25 @@ class InvoiceController extends Controller
     public function storeForm(InvoiceRequest $request)
     {
         $data = $request->validated();
-        $data['bank_snapshot'] = $bank = Bank::orderBy('id')->first();
+        $data['bank_snapshot'] = $bank = Bank::orderByDesc('id')->first();
         $data['bank_account_id'] = $bank->id;
         $data['project_snapshot'] = $project = Project::find($data['project_id']);
         $data['client_snapshot'] = Client::find($project->client_id);
         $data['client_id'] = $project->client_id;
         $data['invoice_number'] = Invoice::generateInvoiceNumber();
-        
+
         // SAC code from bank (settings); default 998314 if not set
         $data['sac_code'] = $bank->sac_code ?? ($data['sac_code'] ?? '998314');
-        
+
         // Generate invoice title: short_code + " Invoice " + month name + year
         $invoiceDate = isset($data['invoice_date']) ? Carbon::parse($data['invoice_date']) : now();
         $monthName = $invoiceDate->format('F'); // Full month name like "February"
         $year = $invoiceDate->format('Y'); // Full year like "2026"
         $data['invoice_title'] = $project->short_code . ' Invoice ' . $monthName . ' ' . $year;
-        
+
         // Email subject: use invoice title if not provided
         $data['email_subject'] = !empty($data['email_subject']) ? $data['email_subject'] : $data['invoice_title'];
-        
+
         $invoice = Invoice::create($data);
 
         if ($invoice) {
