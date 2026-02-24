@@ -170,16 +170,16 @@ function addLineItem() {
             <td style="padding: 8px; border-bottom: 1px solid #eee; vertical-align: top;">
                 <input type="text"
                        name="invoice_items[${itemIndex}][description]"
-                       class="pdf-form-input"
+                       class="form-control"
                        required
                        placeholder="Item description"
-                       style="font-weight: bold;">
+                       />
             </td>
             <td style="padding: 8px; border-bottom: 1px solid #eee; vertical-align: top; text-align: right;">
                 <input type="number"
                        step="0.01"
                        name="invoice_items[${itemIndex}][amount]"
-                       class="pdf-form-input item-amount"
+                       class="form-control item-amount"
                        required
                        onkeyup="calculateTotals()"
                        placeholder="0.00"

@@ -430,10 +430,10 @@
                                         <input type="text"
                                             name="invoice_items[{{ $index }}][description]"
                                             value="{{ $item['description'] ?? '' }}"
-                                            class="pdf-form-input"
+                                            class="form-control"
                                             required
                                             placeholder="Item description"
-                                            style="font-weight: bold;">
+                                            />
 
                                         @error("invoice_items.$index.description")
                                             <span class="text-danger small">{{ $message }}</span>
@@ -445,7 +445,7 @@
                                             step="0.01"
                                             name="invoice_items[{{ $index }}][amount]"
                                             value="{{ $item['amount'] ?? '' }}"
-                                            class="pdf-form-input item-amount"
+                                            class="form-control item-amount"
                                             required
                                             onkeyup="calculateTotals()"
                                             placeholder="0.00"
@@ -479,17 +479,17 @@
                                 <td style="padding: 8px; border-bottom: 1px solid #eee;">
                                     <input type="text"
                                         name="invoice_items[0][description]"
-                                        class="pdf-form-input"
+                                        class="form-control"
                                         required
                                         placeholder="Item description"
-                                        style="font-weight: bold;">
+                                        />
                                 </td>
 
                                 <td style="padding: 8px; border-bottom: 1px solid #eee; text-align: right;">
                                     <input type="number"
                                         step="0.01"
                                         name="invoice_items[0][amount]"
-                                        class="pdf-form-input item-amount"
+                                        class="form-control item-amount"
                                         required
                                         onkeyup="calculateTotals()"
                                         placeholder="0.00"
