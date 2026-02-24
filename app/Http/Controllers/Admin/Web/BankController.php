@@ -16,7 +16,7 @@ class BankController extends Controller
      */
     public function index(Request $request)
     {
-        $bank = Bank::first();
+        $bank = Bank::orderByDesc('id')->first();
         return view('admin.bank.index', compact('bank'));
     }
 
