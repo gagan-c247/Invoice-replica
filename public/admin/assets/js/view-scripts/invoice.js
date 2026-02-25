@@ -119,7 +119,7 @@ function populateTable(response) {
                 <!-- PDF Download -->
                 <a data-bs-toggle="tooltip" target="_blank"
                     title="Download ${trimString(data.invoice_number ?? 'N/A', 15)}"
-                    href="/invoice/pdf/${data.id}">
+                    href="/invoice/pdf/${data.invoice_number}">
 
                         <span class="edit">
                             <span class="iconify"
@@ -133,7 +133,7 @@ function populateTable(response) {
                  html += `<!-- Edit -->
                         <a data-bs-toggle="tooltip"
                         title="Edit ${trimString(data.invoice_number ?? 'N/A', 15)}"
-                        href="/invoices/${data.id}/edit">
+                        href="/invoices/${data.invoice_number}/edit">
 
                             <span class="edit">
                                 <span class="iconify"

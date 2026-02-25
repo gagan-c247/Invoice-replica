@@ -53,41 +53,9 @@ class InvoiceController extends Controller
         return redirect()->route('invoices.pdf', $invoice->id);
     }
 
-    public function store(InvoiceRequest $request)
+    public function edit($id)
     {
-
-        $data = $request->validated();
-        $data['bank_snapshot'] = $bank = Bank::orderByDesc('id')->first();
-        $data['bank_account_id'] = $bank->id;
-        $data['project_snapshot'] = $project =Project::find($data['project_id']);
-        $data['client_snapshot'] = Client::find($project->client_id);
-        $data['client_id'] = $project->client_id;
-        $data['invoice_number'] = Invoice::generateInvoiceNumber();
-
-        // Generate invoice title: short_code + " Invoice " + month name + year
-        $invoiceDate = isset($data['invoice_date']) ? Carbon::parse($data['invoice_date']) : now();
-        $monthName = $invoiceDate->format('F'); // Full month name like "February"
-        $year = $invoiceDate->format('Y'); // Full year like "2026"
-        $data['invoice_title'] = $project->short_code . ' Invoice ' . $monthName . ' ' . $year;
-
-        $invoice =Invoice::create($data);
-
-      if ($invoice) {
-            return response()->json([
-                'success' => true,
-                'message' => __('invoice.create_success', ['attribute' => 'Invoice']),
-                'data' => $invoice
-            ]);
-        } else {
-            return response()->json([
-                'success' => false,
-                'message' => __('invoice.create_failed', ['attribute' => 'Invoice'])
-            ], 422);
-        }
-    }
-
-    public function edit(Invoice $invoice)
-    {
+        $invoice = Invoice::where('invoice_number',$id)->firstOrFail();
         $allProject = Project::with('client')->get();
         $allClients = Client::all()->keyBy('id');
         $bank = Bank::orderByDesc('id')->first();
@@ -160,20 +128,12 @@ class InvoiceController extends Controller
 
         $invoice->update($data);
 
+        if (isset($request['save_and_preview']) && $request['save_and_preview'] == 'save_and_preview') {
+            return redirect()->route('invoices.pdf', $invoice->invoice_number)
+                ->with('success', __('invoice.update_success', ['attribute' => 'Invoice']));
+        }
         return redirect()->back()
             ->with('success', __('invoice.update_success', ['attribute' => 'Invoice']));
-        // if ($invoice) {
-        //     return response()->json([
-        //         'success' => true,
-        //         'message' => __('invoice.update_success', ['attribute' => 'Invoice']),
-        //         'data' => $invoice
-        //     ]);
-        // } else {
-        //     return response()->json([
-        //         'success' => false,
-        //         'message' => __('invoice.update_failed', ['attribute' => 'Invoice'])
-        //     ], 422);
-        // }
     }
 
     public function destroy(Invoice $invoice)
@@ -187,7 +147,7 @@ class InvoiceController extends Controller
 
     public function downloadInvoice($id)
     {
-        $invoice = Invoice::findOrFail($id);
+        $invoice = Invoice::where('invoice_number',$id)->first();
 
         // Company info + logo (local file path for mPDF)
         $logoPath = public_path('admin/images/logo/Chapter247LOGO.png');
@@ -322,6 +282,7 @@ class InvoiceController extends Controller
         // Generate preview invoice number
         $previewInvoiceNumber = Invoice::generateInvoiceNumber();
 
+
         // Default email content template (placeholders: [Client Name], [Company Name])
         $defaultEmailContent = "Dear [Client Name],<br> I hope, you are doing well. <br>Please find the attached invoice for the services provided by [Company Name]. All invoice details are included in the attached document.<br>Kindly review and process the payment as per the invoice. Please feel free to reach out if any clarification is required.<br><br>Thank you for your continued partnership.<br>Best regards,<br> <b>[Company Name]</b>";
         $defaultEmailContent = str_replace('[Company Name]', $company['name'], $defaultEmailContent);
@@ -364,6 +325,11 @@ class InvoiceController extends Controller
         $invoice = Invoice::create($data);
 
         if ($invoice) {
+            if (isset($request['save_and_preview']) && $request['save_and_preview'] == 'save_and_preview') {
+                return redirect()->route('invoices.pdf', $invoice->invoice_number)
+                    ->with('success', __('invoice.update_success', ['attribute' => 'Invoice']));
+            }
+
             return redirect()->route('invoices.index')
                 ->with('success', __('invoice.create_success', ['attribute' => 'Invoice']));
         } else {

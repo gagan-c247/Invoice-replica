@@ -27,27 +27,27 @@
                 </a>
             </li>
 
-            <li class="sidebar-item">
-    <a class="sidebar-link {{ Route::is('banks.index') ? 'active' : '' }}"
-        href="{{ route('banks.index') }}">
-        
-        <span class="menu-icon iconify"
-            data-icon="material-symbols:settings-outline"></span>
-
-        <span class="hide-menu">Settings</span>
-    </a>
-</li>
-
 
             <li class="sidebar-item">
                 <a class="sidebar-link {{ Route::is('invoices.*') ? 'active' : '' }}"
-                    href="{{ route('invoices.index') }}"><span class="menu-icon iconify"
-                        data-icon="material-symbols:request-quote-sharp"></span>
-                    <span class="hide-menu">Invoices</span>
-                </a>
-            </li>
+                href="{{ route('invoices.index') }}"><span class="menu-icon iconify"
+                data-icon="material-symbols:request-quote-sharp"></span>
+                <span class="hide-menu">Invoices</span>
+            </a>
+        </li>
 
-            {{-- <li class="sidebar-item">
+        <li class="sidebar-item">
+            <a class="sidebar-link {{ Route::is('banks.index') ? 'active' : '' }}"
+                href="{{ route('banks.index') }}">
+
+                <span class="menu-icon iconify"
+                    data-icon="material-symbols:settings-outline"></span>
+
+                <span class="hide-menu">Settings</span>
+            </a>
+        </li>
+
+        {{-- <li class="sidebar-item">
                 <a class="sidebar-link {{ Route::is('admin.get-settings') ? 'active' : '' }}"
                     href="{{ route('admin.get-settings') }}"><span class="menu-icon iconify"
                         data-icon="material-symbols:list-alt"></span>

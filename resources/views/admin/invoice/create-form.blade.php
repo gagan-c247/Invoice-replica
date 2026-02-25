@@ -315,7 +315,8 @@
                                         <option value="{{ $project->id }}"
                                             data-short-code="{{ $project->short_code }}"
                                             data-client-id="{{ $project->client_id }}"
-                                            {{ (isset($invoice) && $invoice->project_id == $project->id) || old('project_id') == $project->id ? 'selected' : '' }}>
+                                            {{ (isset($invoice) && $invoice->project_id == $project->id) || old('project_id') == $project->id ? 'selected' : '' }}
+                                            {{ (isset($invoice) && $invoice->project_id != $project->id) ? 'disabled' : '' }}>
                                             {{ $project->project_name }}
                                         </option>
                                     @endforeach
@@ -653,12 +654,11 @@
                     </tr>
                 </table>
 
-                <table style="width: 100%; border-collapse: collapse; margin-top: 20px; background: #f5f5f5cc;">
+                <table style="width: 100%; border-collapse: collapse; margin-top: 20px;">
                     <tr>
-                        <td width="3%"></td>
-                        <td  width="25%" style="font-weight: bold;">Total (In Words)</td>
-                        <td  width="70%" style="text-align: right; font-weight: bold;">
-                            <span id="amountInWordsDisplay">
+                        <td>
+                            The total amount in words:
+                            <span id="amountInWordsDisplay" style="font-weight: bold;">
                                 {!! wordwrap($amountWords,50,'<br>') !!}
                             </span>
                             <input type="hidden"
@@ -667,7 +667,6 @@
                                 value="{{ $amountWords }}"
                                 required>
                         </td>
-                        <td width="2%"></td>
                     </tr>
                 </table>
                 <!-- Bank Account Details -->
@@ -876,7 +875,12 @@
                     </a> --}}
                     <button type="submit" form="invoiceForm" class="btn btn-secondary">
                         <span class="spinner" style="display: none;"></span>
-                        Create Invoice
+                        {{ isset($invoice) ? 'Update Invoice' : 'Create Invoice'}}
+                    </button>
+
+                     <button type="submit" name="save_and_preview" value="save_and_preview" form="invoiceForm" class="btn btn-secondary">
+                        <span class="spinner" style="display: none;"></span>
+                        {{ isset($invoice) ? 'Update and Preview Invoice' : 'Create and Preview Invoice'}}
                     </button>
                 </div>
             </div>
