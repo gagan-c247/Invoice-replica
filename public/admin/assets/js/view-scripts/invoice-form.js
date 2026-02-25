@@ -362,6 +362,5 @@ $(document).on('keydown', '.item-description,.item-amount', function (e) {
 
 
 $(document).on('click', '.date-field', function () {
-    console.log("Date field clicked, showing date picker",this.showPicker);
     this.showPicker();
 });

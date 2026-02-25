@@ -135,7 +135,7 @@
         <tr class="td-class">
             <td width="60%">
                 <strong>Invoice Date :</strong> {{ $invoice->invoice_date->format('d.m.Y') }}<br><br>
-                <strong>Invoice To : <br>Acme Corporation</strong><br>
+                <strong>Invoice To : <br>{{ $invoice->client_snapshot['organization_name'] ?? 'N/A' }}</strong><br>
                 {!! isset($invoice->client_snapshot['address']) && !empty($invoice->client_snapshot['address']) ?  '<b>Address :</b> '. $invoice->client_snapshot['address'].'<br>' : '' !!}
                 {!! isset($invoice->client_snapshot['email']) && !empty($invoice->client_snapshot['email']) ?  '<b>Email :</b> '. $invoice->client_snapshot['email'].'<br>' : '' !!}
                 {!! isset($invoice->client_snapshot['phone']) && !empty($invoice->client_snapshot['phone']) ?  '<b>Phone :</b> '. $invoice->client_snapshot['phone'].'<br>' : '' !!}
