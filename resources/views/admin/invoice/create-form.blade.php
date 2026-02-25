@@ -878,10 +878,10 @@
                         {{ isset($invoice) ? 'Update Invoice' : 'Create Invoice'}}
                     </button>
 
-                     <button type="submit" name="save_and_preview" value="save_and_preview" form="invoiceForm" class="btn btn-secondary">
+                     {{-- <button type="submit" name="save_and_preview" value="save_and_preview" form="invoiceForm" class="btn btn-secondary">
                         <span class="spinner" style="display: none;"></span>
                         {{ isset($invoice) ? 'Update and Preview Invoice' : 'Create and Preview Invoice'}}
-                    </button>
+                    </button> --}}
                 </div>
             </div>
         </form>
