@@ -260,6 +260,21 @@
     .date-field {
         cursor: pointer;
     }
+
+    .material-symbols--info-rounded {
+        display: inline-block;
+        width: 16px;
+        height: 16px;
+        --svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23000' d='M12.713 16.713Q13 16.425 13 16v-4q0-.425-.288-.712T12 11t-.712.288T11 12v4q0 .425.288.713T12 17t.713-.288m0-8Q13 8.425 13 8t-.288-.712T12 7t-.712.288T11 8t.288.713T12 9t.713-.288M12 22q-2.075 0-3.9-.788t-3.175-2.137T2.788 15.9T2 12t.788-3.9t2.137-3.175T8.1 2.788T12 2t3.9.788t3.175 2.137T21.213 8.1T22 12t-.788 3.9t-2.137 3.175t-3.175 2.138T12 22'/%3E%3C/svg%3E");
+        background-color: currentColor;
+        -webkit-mask-image: var(--svg);
+        mask-image: var(--svg);
+        -webkit-mask-repeat: no-repeat;
+        mask-repeat: no-repeat;
+        -webkit-mask-size: 100% 100%;
+        mask-size: 100% 100%;
+        cursor: pointer;
+    }
 </style>
 
 <main class="body-wrapper">
@@ -290,7 +305,9 @@
                 <table style="width: 100%; border-collapse: collapse; margin-bottom: 15px;">
                     <tr>
                         <td style="vertical-align: top; padding-right: 10px;">
-                            <b><span style="display: inline-block; width: 70px;">Project <span style="color: #dc3545;">*</span> :</span></b>
+                            <b><span style="display: inline-block; width: 100px;">Project <span style="color: #dc3545;">*</span> :
+                                <span class="material-symbols--info-rounded" data-bs-toggle="tooltip" title="Project not found? Create the client, link it to the project, and then proceed with invoice creation."></span>
+                            </span></b>
                             <div class="project-select2-wrap">
                                 <select id="project_id" name="project_id" class="js-select2" required data-placeholder="Select Project">
                                     <option value="" selected disabled>Select Project</option>

@@ -171,7 +171,7 @@
                 </td>
 
                 <td class="right">
-                    USD {{ number_format($item['amount'], 2) }}
+                    ${{ number_format($item['amount'], 2) }}
                 </td>
             </tr>
         @endforeach
@@ -182,26 +182,26 @@
     <table class="mt-20 summary">
         <tr class="font-15">
             <td width="20%"></td>
-            <td width="50%" class="center font-15">Subtotal</td>
+            <td width="50%" class="center font-15">Subtotal (USD)</td>
             <td width="30%" class="right font-15">
-                USD {{ number_format($invoice->subtotal, 2) }}
+                ${{ number_format($invoice->subtotal, 2) }}
             </td>
         </tr>
 
         <?php if($invoice->discount > 0) { ?>
              <tr class="font-15">
                 <td width="20%"></td>
-                <td width="50%" class="center font-15">Discount (-)</td>
+                <td width="50%" class="center font-15">Discount (USD)</td>
                 <td class="right font-15">
-                    USD {{ number_format($invoice->discount, 2) }}
+                     {{ number_format($invoice->discount, 2) }}
                 </td>
             </tr>
         <?php } ?>
         <tr class="font-15">
             <td width="65%"></td>
-            <td width="5%" class="bold center font-15">Total</td>
+            <td width="5%" class="bold center font-15">Total (USD)</td>
             <td width="30%" class="right bold font-15">
-                USD {{ number_format($invoice->total_amount) }}
+                ${{ number_format($invoice->total_amount) }}
             </td>
         </tr>
     </table>
