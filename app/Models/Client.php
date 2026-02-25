@@ -11,7 +11,7 @@ class Client extends Model
 
     protected $fillable = [
         'name',
-        'business_number',
+        'organization_name',
         'email',
         'phone',
         'address',

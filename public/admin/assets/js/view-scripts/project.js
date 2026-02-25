@@ -52,7 +52,7 @@ function populateTable(response) {
                 </td>
 
                 <td>
-                    ${data?.client?.name}
+                    ${data?.client?.organization_name}
                 </td>
 
                 <td>

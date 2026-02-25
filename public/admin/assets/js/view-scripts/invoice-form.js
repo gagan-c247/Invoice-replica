@@ -94,14 +94,14 @@ function loadClientData() {
 
     const client = clientsData[clientId];
 
-    const updatedEmailContentTemplate = emailContentTemplate.replace('[Client Name]', client.name || '');
+    const updatedEmailContentTemplate = emailContentTemplate.replace('[Client Name]', client.organization_name || '');
     editorInstance.setData(updatedEmailContentTemplate);
 
     // Populate client details
-    $('#clientName').text(client.name || '');
-    $('#clientAddress').html( '<b>Address : </b>'+ client.address || '');
-    $('#clientEmail').html('<b>Email : </b>'+ client.email || '');
-    $('#clientPhone').html('<b>Phone : </b>'+ client.phone || '');
+    $('#clientName').text(client.organization_name || '');
+    $('#clientAddress').html( client.address ? '<b>Address : </b>'+ client.address : '');
+    $('#clientEmail').html(client.email ? '<b>Email : </b>'+ client.email : '');
+    $('#clientPhone').html(client.phone ? '<b>Phone : </b>'+ client.phone : '');
 
     $('#clientPlaceholder').hide();
     $('#clientDetails').show();
@@ -166,13 +166,12 @@ function addLineItem() {
     const tableBody = document.getElementById('lineItemsBody');
 
     const row = `
-        <tr>
+        <tr class="line-item-row">
             <td style="padding: 8px; border-bottom: 1px solid #eee; vertical-align: top;">
                 <input type="text"
                        name="invoice_items[${itemIndex}][description]"
-                       class="form-control"
+                       class="form-control item-description"
                        required
-                       placeholder="Item description"
                        />
             </td>
             <td style="padding: 8px; border-bottom: 1px solid #eee; vertical-align: top; text-align: right;">
@@ -182,7 +181,6 @@ function addLineItem() {
                        class="form-control item-amount"
                        required
                        onkeyup="calculateTotals()"
-                       placeholder="0.00"
                        style="text-align: right; width: 100%;">
             </td>
             <td style="padding: 8px; border-bottom: 1px solid #eee; vertical-align: middle; text-align: center; width: 50px;">
@@ -190,7 +188,7 @@ function addLineItem() {
                         class="btn btn-sm btn-danger"
                         onclick="removeLineItem(this)"
                         data-bs-toggle="tooltip"
-                        title="Remove Item"
+                        title="Remove Description Raw"
                         style="padding: 6px 10px; font-size: 14px; background: #dc3545; border: 1px solid #dc3545; color: #fff; border-radius: 4px; cursor: pointer; transition: all 0.3s; min-width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center;"
                         onmouseover="this.style.background='#c82333'; this.style.borderColor='#c82333';"
                         onmouseout="this.style.background='#dc3545'; this.style.borderColor='#dc3545';">
@@ -353,3 +351,17 @@ function updateInvoiceFormValidation() {
         }
     });
 }
+
+$(document).on('keydown', '.item-description,.item-amount', function (e) {
+    if ( e.key === 'Enter') {
+        e.preventDefault(); // Prevent default select all
+        addLineItem();
+        $('.line-item-row:last .item-description').focus();
+    }
+});
+
+
+$(document).on('click', '.date-field', function () {
+    console.log("Date field clicked, showing date picker",this.showPicker);
+    this.showPicker();
+});

@@ -257,7 +257,9 @@
     table td { vertical-align: top; }
     .error-space { min-height: 16px; }
 
-
+    .date-field {
+        cursor: pointer;
+    }
 </style>
 
 <main class="body-wrapper">
@@ -281,7 +283,7 @@
                     @else
                         <h2>Your Logo</h2>
                     @endif
-                    <span style="display: block;"><a href="https://www.chapter247.com/">{{ $company['name'] }}</a> <br> {{ $company['email'] }}</span>
+                    <span style="display: block;"><a href="{{ $company['url'] ?? '#' }}" target="_blank">{{ $company['url'] }}</a> <br> {{ $company['email'] }}</span>
                 </div>
 
                 <!-- Project, FROM & TO (FROM vertically aligned with Project, TO side by side) -->
@@ -347,7 +349,7 @@
                             <input type="date"
                                    id="invoice_date"
                                    name="invoice_date"
-                                   class="form-control"
+                                   class="form-control date-field"
                                    required
                                    placeholder="Select invoice date"
                                    value="{{ isset($invoice->invoice_date) ? $invoice->invoice_date->format('Y-m-d') : old('invoice_date', date('Y-m-d')) }}">
@@ -359,14 +361,15 @@
                                    readonly
                                    placeholder="Invoice title will be auto-generated"
                                    style="display: inline-block; width: auto; min-width: 300px; margin-left: 5px; cursor: default;"
-                                   value="{{ isset($invoice->invoice_title) ? $invoice->invoice_title : old('invoice_title', 'Invoice ' . now()->format('F Y')) }}">
+                                   value="{{ isset($invoice->invoice_title) ? $invoice->invoice_title : old('invoice_title', 'Invoice ' . now()->format('F Y')) }}"
+                                   />
                         </td>
                         <td width="70%" style="vertical-align: top; padding-right: 10px;"></td>
                     </tr>
                 </table>
                 <table style="width: 100%; border-collapse: collapse; margin-top: 20px;">
                     <tr>
-                        <td width="50%" style="vertical-align: top; padding-right: 10px;">
+                        <td width="65%" style="vertical-align: top; padding-right: 10px;">
                             {{-- Client Information Added  --}}
                             <div style="line-height: normal">
                                 <b>Invoice To :</b>
@@ -378,7 +381,8 @@
                                 <span id="clientPhone">{!! isset($invoice) ? '<b>Phone : </b>'.$invoice->client_snapshot['phone'] : old('client_phone', '') !!} </span>
                             </div>
                         </td>
-                        <td  width="50%" style="vertical-align: top; padding-right: 10px;text-align: right;">
+                        <td  width="35%" style="vertical-align: top; padding-right: 10px;">
+                            <b>Business # :</b> <span>{{ $company['gst_number'] ?? '' }}</span> <br>
                             <b>SAC Code :</b>
                             <span style="display: inline-block; margin-left: 5px;">{{ old('sac_code', $bankInformation['sac_code'] ?? 'N/A') }}</span>
                             <input type="hidden"
@@ -391,7 +395,7 @@
                     </tr>
                 </table>
 
-                <table style="width: 100%; border-collapse: collapse; margin-top: 20px;">
+                {{-- <table style="width: 100%; border-collapse: collapse; margin-top: 20px;">
                      <tr>
                         <td width="69%"></td>
                         <td width="25%"></td>
@@ -407,12 +411,12 @@
                         </td>
                         <td width="1%"></td>
                     </tr>
-                </table>
+                </table> --}}
                 <!-- Items -->
                 <table style="width: 100%; margin-top: 20px;">
                     <thead>
                         <tr>
-                            <th width="60%" style="text-align: left; border-bottom: 1px solid #ccc; padding: 8px; background: #9284b3; color: white;">Item&nbsp;<span style="color: #dc3545;">*</span></th>
+                            <th width="60%" style="text-align: left; border-bottom: 1px solid #ccc; padding: 8px; background: #9284b3; color: white;">Description&nbsp;<span style="color: #dc3545;">*</span></th>
                             <th width="35%" style="text-align: right; border-bottom: 1px solid #ccc; padding: 8px; background: #9284b3; color: white;">Amount (USD) &nbsp;<span style="color: #dc3545;">*</span></th>
                             <th width="5%" style="text-align: center; border-bottom: 1px solid #ccc; padding: 8px; background: #9284b3; min-width: 50px; color: white;">Action</th>
                         </tr>
@@ -425,14 +429,14 @@
                         @if(!empty($items) && count($items) > 0)
 
                             @foreach($items as $index => $item)
-                                <tr>
+                                <tr class="line-item-row">
                                     <td style="padding: 8px; border-bottom: 1px solid #eee; vertical-align: top;">
                                         <input type="text"
                                             name="invoice_items[{{ $index }}][description]"
                                             value="{{ $item['description'] ?? '' }}"
-                                            class="form-control"
+                                            class="form-control item-description"
                                             required
-                                            placeholder="Item description"
+                                            {{-- placeholder="Item description" --}}
                                             />
 
                                         @error("invoice_items.$index.description")
@@ -448,7 +452,7 @@
                                             class="form-control item-amount"
                                             required
                                             onkeyup="calculateTotals()"
-                                            placeholder="0.00"
+                                            {{-- placeholder="0.00" --}}
                                             style="text-align: right; width: 100%;">
 
                                         @error("invoice_items.$index.amount")
@@ -475,13 +479,13 @@
                         @else
 
                             {{-- Default Blank Row --}}
-                            <tr>
+                            <tr class="line-item-row">
                                 <td style="padding: 8px; border-bottom: 1px solid #eee;">
                                     <input type="text"
                                         name="invoice_items[0][description]"
-                                        class="form-control"
+                                        class="form-control item-description"
                                         required
-                                        placeholder="Item description"
+                                        {{-- placeholder="Item description" --}}
                                         />
                                 </td>
 
@@ -492,7 +496,7 @@
                                         class="form-control item-amount"
                                         required
                                         onkeyup="calculateTotals()"
-                                        placeholder="0.00"
+                                        {{-- placeholder="0.00" --}}
                                         style="text-align: right; width: 100%;">
                                 </td>
 
@@ -501,7 +505,7 @@
                                             class="btn btn-sm btn-danger"
                                             onclick="removeLineItem(this)"
                                             data-bs-toggle="tooltip"
-                                            data-bs-title="Remove Item Raw"
+                                            data-bs-title="Remove Description Raw"
                                             data-bs-placement="top"
                                             style="padding: 6px 10px; font-size: 14px; background: #dc3545; border: 1px solid #dc3545; color: #fff; border-radius: 4px; cursor: pointer; transition: all 0.3s; min-width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center;"
                                             onmouseover="this.style.background='#c82333'; this.style.borderColor='#c82333';"
@@ -523,6 +527,23 @@
                 @if($errors->has('invoice_items'))
                     <div class="text-danger small mt-2">{{ $errors->first('invoice_items') }}</div>
                 @endif
+
+                <table style="width: 100%; border-collapse: collapse; margin-top: 20px;">
+                     <tr>
+                        <td width="60%"></td>
+                        <td width="40%" style="text-align: right;">
+                            <button type="button"
+                                    class="btn btn-sm btn-secondary"
+                                    onclick="addLineItem()"
+                                    data-bs-toggle="tooltip"
+                                    title=" Click to add next description or use enter key"
+                                    style="font-size: 1rem; display: block; width: 100%;">
+                                <span class="iconify me-1" data-icon="material-symbols:add-2" data-inline="false"></span>
+                            </button>
+                        </td>
+                        <td width="1%"></td>
+                    </tr>
+                </table>
 
                 <!-- Summary -->
                 <table style="width: 100%; border-collapse: collapse; margin-top: 20px;">
@@ -665,18 +686,18 @@
                             : ''
                     );
                     $invoiceTypeValue = old('invoice_type', $invoice->invoice_type ?? '');
-                    $intervalValue = old('interval', $invoice->interval ?? 'daily');
+                    $intervalValue = old('interval', $invoice->interval ?? '');
                 @endphp
                 <table style="width: 100%; border-collapse: collapse; margin-top: 20px;">
                     <tr style="vertical-align: top;">
-                        <td width="33%" style="vertical-align: top;">
+                        <td width="33%" style="vertical-align: top; padding-right: 8px;">
                             <b>Status <span style="color: #dc3545;">*</span> :</b>
 
                             <div style="margin-top: 4px;">
                                 <select id="status" name="status" class="js-select2" required
                                     style="display: inline-block; width: auto; min-width: 130px;">
-                                    <option value="" disabled {{ $statusValue == '' ? 'selected' : '' }}>Select Status</option>
-                                    <option value="draft" {{ $statusValue == 'draft' ? 'selected' : '' }}>Draft</option>
+                                    {{-- <option value="" disabled {{ $statusValue == '' ? 'selected' : '' }}>Select Status</option> --}}
+                                    <option value="draft" {{ $statusValue == 'draft' ? 'selected' : 'selected' }}>Draft</option>
                                     <option value="sent" {{ $statusValue == 'sent' ? 'selected' : '' }}>Sent To Owner</option>
                                     <option value="approved" {{ $statusValue == 'approved' ? 'selected' : '' }}>Approved</option>
                                     <option value="paid" {{ $statusValue == 'paid' ? 'selected' : '' }}>Paid</option>
@@ -690,15 +711,16 @@
                             </div>
                         </td>
 
-                        <td width="33%" style="vertical-align: top;">
+                        <td width="33%" style="vertical-align: top; padding-right: 8px;">
                             <b>Billable Date :</b>
 
                             <div style="margin-top: 4px;">
                                 <input type="date"
                                     id="billable_date"
                                     name="billable_date"
-                                    class="form-control"
-                                    value="{{ $billableDateValue }}">
+                                    class="form-control date-field"
+                                    value="{{ $billableDateValue }}"
+                                    />
 
                                 <div style="min-height:16px;">
                                     @error('billable_date')
@@ -708,14 +730,14 @@
                             </div>
                         </td>
 
-                        <td width="34%" style="vertical-align: top;">
+                        <td width="34%" style="vertical-align: top; padding-right: 8px;">
                             <b>Invoice Type <span style="color: #dc3545;">*</span> :</b>
 
                             <div style="margin-top: 4px;">
                                 <select id="invoice_type" name="invoice_type" class="js-select2" required
                                     style="display: inline-block; width: auto; min-width: 120px;">
                                     <option value="" disabled {{ $invoiceTypeValue == '' ? 'selected' : '' }}>Select Type</option>
-                                    <option value="one-time" {{ $invoiceTypeValue == 'one-time' ? 'selected' : '' }}>One-Time</option>
+                                    <option value="one-time" {{ $invoiceTypeValue == 'one-time' ? 'selected' : 'selected' }}>One-Time</option>
                                     <option value="recurring" {{ $invoiceTypeValue == 'recurring' ? 'selected' : '' }}>Recurring</option>
                                 </select>
 
@@ -739,7 +761,7 @@
                                     style="display: inline-block; width: auto; min-width: 120px;">
                                     <option value="daily" {{ $intervalValue == 'daily' ? 'selected' : '' }}>Daily</option>
                                     <option value="weekly" {{ $intervalValue == 'weekly' ? 'selected' : '' }}>Weekly</option>
-                                    <option value="monthly" {{ $intervalValue == 'monthly' ? 'selected' : '' }}>Monthly</option>
+                                    <option value="monthly" {{ $intervalValue == 'monthly' ? 'selected' : '' }}  {{ $intervalValue == '' ? 'selected' : '' }}>Monthly</option>
                                     <option value="yearly" {{ $intervalValue == 'yearly' ? 'selected' : '' }}>Yearly</option>
                                 </select>
 

@@ -44,7 +44,7 @@ function populateTable(response) {
                 <td>
                     <div class="info">
                         <p class="mb-0" style="text-transform: capitalize;">
-                            ${ (data.client_snapshot?.name) || 'N/A'}
+                            ${ (data.client_snapshot?.organization_name) || 'N/A'}
                         </p>
                     </div>
                 </td>

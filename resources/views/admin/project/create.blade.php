@@ -13,7 +13,7 @@
                         class="d-inline-flex align-items-center"
                         data-bs-toggle="tooltip"
                         data-bs-placement="right"
-                        title="Can’t find a client in the list? Create one from the Clients section."
+                        title="Can’t find a client in the list? Create from the Clients section."
                         style="cursor:pointer; color:#6c757d;">
 
                         <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24">
@@ -28,7 +28,7 @@
                     @foreach($clients as $client)
                         <option value="{{ $client->id }}"
                             {{ (isset($project) && $project->client_id == $client->id) || old('client_id') == $client->id ? 'selected' : '' }}>
-                            {{ $client->name }}
+                            {{ $client->organization_name }}
                         </option>
                     @endforeach
                 </select>

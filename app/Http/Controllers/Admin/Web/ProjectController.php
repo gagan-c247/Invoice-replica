@@ -23,7 +23,7 @@ class ProjectController extends Controller
                           ->orWhere('short_code', 'LIKE', "%{$search}%");
                 });
             }
-            $allProjects = $allProjects->with('client:id,name')->orderByDesc('created_at')->paginate(50);
+            $allProjects = $allProjects->with('client:id,organization_name,name')->orderByDesc('created_at')->paginate(50);
             return response()->json(['data' => $allProjects], 200);
         }
         return view('admin.project.index');

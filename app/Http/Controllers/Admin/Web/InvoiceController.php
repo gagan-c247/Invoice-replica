@@ -102,6 +102,8 @@ class InvoiceController extends Controller
             'city_state_country' => 'Indore, India',
             'email' => 'info@chapter247.com',
             'logo' => $logoSrc,
+            'url' => 'www.chapter247.com',
+            'gst_number' => 'U72900MP2015PTC034777'
         ];
 
         // Bank information (SAC code from bank; default 998314 if not set)
@@ -199,6 +201,8 @@ class InvoiceController extends Controller
             "city_state_country" => 'Indore, India',
             'email' => 'info@chapter247.com',
             'logo' => $logoSrc,
+            'url' => 'www.chapter247.com',
+            'gst_number' => 'U72900MP2015PTC034777'
         ];
 
         // Client snapshot: we now use a single `address` column on clients.
@@ -298,6 +302,8 @@ class InvoiceController extends Controller
             'city_state_country' => 'Indore, India',
             'email' => 'info@chapter247.com',
             'logo' => $logoSrc,
+            'url' => 'www.chapter247.com',
+            'gst_number' => 'U72900MP2015PTC034777'
         ];
 
         // Bank information (SAC code from bank; default 998314 if not set)

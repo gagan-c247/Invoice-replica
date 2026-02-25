@@ -123,7 +123,7 @@
             </td>
             <td width="40%" align="right">
                 <img src="{{ $company['logo'] }}" style="width: 120px;"><br><br>
-                <span style="color: #9284b3;">{{ $company['name'] ?? 'Chapter247 Infotech' }}</span><br>
+                <a href="{{ 'https://'.$company['url'] ?? '#' }}" style="color: #9284b3; text-decoration: none;">{{ $company['url'] ?? '' }}</a><br>
                 {{ $company['email'] ?? '' }}
             </td>
         </tr>
@@ -139,12 +139,13 @@
                 {!! isset($invoice->client_snapshot['address']) && !empty($invoice->client_snapshot['address']) ?  '<b>Address :</b> '. $invoice->client_snapshot['address'].'<br>' : '' !!}
                 {!! isset($invoice->client_snapshot['email']) && !empty($invoice->client_snapshot['email']) ?  '<b>Email :</b> '. $invoice->client_snapshot['email'].'<br>' : '' !!}
                 {!! isset($invoice->client_snapshot['phone']) && !empty($invoice->client_snapshot['phone']) ?  '<b>Phone :</b> '. $invoice->client_snapshot['phone'].'<br>' : '' !!}
-                @if($invoice->billable_date)
+                {{-- @if($invoice->billable_date)
                     <br>
                     <strong>Billable Date :</strong> {{ $invoice->billable_date->format('d.m.Y') }}
-                @endif
+                @endif --}}
             </td>
-            <td width="40%" align="right">
+            <td width="40%">
+                <strong>Business # :</strong> {{ $company['gst_number'] ?? 'N/A' }}<br>
                 <strong>SAC Code :</strong> {{ $invoice->sac_code ?? 'N/A' }}<br><br>
                 <strong>Invoice # :</strong> {{ $invoice->invoice_number }}
             </td>
@@ -155,7 +156,8 @@
     <table class="mt-20">
         <thead>
             <tr>
-                <th width="75%">Item</th>
+                <th width="10%" class="center">S.No</th>
+                <th width="65%">Description</th>
                 <th width="25%" class="right">Amount (USD)</th>
             </tr>
         </thead>
@@ -163,6 +165,7 @@
         <tbody>
         @foreach($invoice->invoice_items as $item)
             <tr>
+                <td class="center">{{ $loop->iteration }}</td>
                 <td class="item-desc">
                     {{ $item['description'] }}
                 </td>
@@ -204,12 +207,12 @@
     </table>
 
     <table class="mt-20">
-          <tr class="amount-in-words">
-            <td></td>
-            <td class="bold">Total (In Words)</td>
-            <td class="right ">
+          <tr {{--class="amount-in-words"--}}>
+            {{-- <td></td> --}}
+            {{-- <td class="bold">Total (In Words)</td> --}}
+            <td>
+                The total amount in words:
                 {!! wordwrap($invoice->amount_in_words,70,'<br>',true) !!}
-                    <br>
                 {!! str_contains($invoice->amount_in_words ?? '', 'excluding transaction charges') ? '' : ' (excluding transaction charges)' !!}
             </td>
         </tr>
@@ -242,7 +245,7 @@
         <div style="text-align:center; font-size:11px;">
             <hr style="border-top:1px dotted #000;">
             <b><u>This is Computer Generated Invoice</u></b><br><br>
-            <a href="https://www.chapter247.com">www.chapter247.com</a><br>
+            <a href="https://www.chapter247.com" style="text-decoration: none;">www.chapter247.com</a><br>
             Office #611-612-613, 6th Floor, Apollo Gold Plaza, Apollo DB City,
             Nipania, Indore, Madhya Pradesh 452010, India
         </div>
