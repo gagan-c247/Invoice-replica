@@ -45,7 +45,7 @@
                                             </div>
                                             --}}
                                         </div>
-                                        <a href="{{ route('admin.forgot-password') }}">Forgot Password?</a>
+                                        {{-- <a href="{{ route('admin.forgot-password') }}">Forgot Password?</a> --}}
                                     </div>
                                     <button class="btn btn-secondary btn-block w-100 mt-4 mb-4" type="submit"
                                         id="login">
