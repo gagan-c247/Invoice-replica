@@ -1,5 +1,5 @@
 <x:admin.form-modal title="{{ isset($bank) ? 'Edit Bank' : 'Create Bank' }}"
-    form-action="{{ isset($bank) ? route('banks.update', $bank->id) : route('banks.store') }}"
+    form-action="{{ isset($bank) ? route('setting.update', $bank->id) : route('setting.store') }}"
     method="{{ isset($bank) ? 'PUT' : 'POST' }}">
 
     <div class="row">

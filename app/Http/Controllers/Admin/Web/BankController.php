@@ -22,12 +22,12 @@ class BankController extends Controller
 
     public function create()
     {
-        return redirect()->route('banks.index');
+        return redirect()->route('setting.index');
     }
 
     public function edit(Bank $bank)
     {
-        return redirect()->route('banks.index');
+        return redirect()->route('setting.index');
     }
 
     public function destroy(Bank $bank): JsonResponse
