@@ -585,7 +585,7 @@
 
                 <!-- Discount Input (PDF Style) -->
                 @php
-                    $discountValue = old('discount', round($invoice->discount,2) ?? null);
+                    $discountValue = isset($invoice->discount) ? old('discount', round($invoice->discount,2)) : null;
                     $discountNoteValue = old('discount_note', $invoice->discount_note ?? '');
                     $currency = $invoice->currency ?? 'USD';
                     $totalValue = old('total_amount', $invoice->total_amount ?? 0);
@@ -598,7 +598,7 @@
                     <tr>
                         <td width="50%"></td>
                         <td width="25%">
-                            <b>Discount ({{ $invoice->currency ?? 'USD' }}) :</b>
+                            <b>Discount (Amount in {{ $invoice->currency ?? 'USD' }}) :</b>
                         </td>
                         <td width="25%" style="text-align: right;">
                             <input type="number"
@@ -878,10 +878,10 @@
                         {{ isset($invoice) ? 'Update Invoice' : 'Create Invoice'}}
                     </button>
 
-                     {{-- <button type="submit" name="save_and_preview" value="save_and_preview" form="invoiceForm" class="btn btn-secondary">
+                     <button type="submit" name="save_and_preview" value="save_and_preview" form="invoiceForm" class="btn btn-secondary">
                         <span class="spinner" style="display: none;"></span>
                         {{ isset($invoice) ? 'Update and Preview Invoice' : 'Create and Preview Invoice'}}
-                    </button> --}}
+                    </button>
                 </div>
             </div>
         </form>

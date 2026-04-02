@@ -275,10 +275,10 @@ function calculateTotals() {
     }
 
     if (discount >= total) {
-        // alert('Discou    nt cannot be greater than or equal to the total amount.');
+        // alert('Discount cannot be greater than or equal to the total amount.');
         swal(
             'Error!',
-            'You clicked the <b style="color:red;">error</b> button!',
+            'Discount cannot be greater than or equal to the total amount!',
             'error'
         );
         // Reset discount
