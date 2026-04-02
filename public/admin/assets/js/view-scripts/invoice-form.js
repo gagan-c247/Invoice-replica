@@ -274,7 +274,6 @@ function calculateTotals() {
         if (discountRow) discountRow.style.display = 'none';
     }
 
-    console.log(discount, total);
 
     if (total == 0 ) {
         // alert('Discount cannot be greater than or equal to the total amount.');
@@ -357,7 +356,6 @@ document.addEventListener('DOMContentLoaded', function () {
     const discountNoteInput = document.getElementById('discount_note');
     const discount = Math.round(discountField) || 0;
     const total = Math.max(0, subtotal - discount);;
-    alert("Subtotal: " + subtotal + "\nDiscount: " + discount + "\nTotal: " + total);
     //  Rule 1: Prevent discount if total is 0
     if (total <= 0) {
         discountField.value = '';
