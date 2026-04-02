@@ -107,6 +107,7 @@ class InvoiceController extends Controller
     public function update(InvoiceRequest $request, $id)
     {
         $data = $request->validated();
+
         $data['bank_snapshot'] = $bank = Bank::orderByDesc('id')->first();
         $data['bank_account_id'] = $bank->id;
         $data['project_snapshot'] = $project =Project::find($data['project_id']);
@@ -125,7 +126,6 @@ class InvoiceController extends Controller
             $data['approved_at'] = now();
             $data['approved_by'] = auth()->id();
         }
-
         $invoice->update($data);
 
         if (isset($request['save_and_preview']) && $request['save_and_preview'] == 'save_and_preview') {

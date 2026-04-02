@@ -68,7 +68,9 @@ $(document).ready(function() {
     });
 
     // Initialize calculations
-    calculateTotals();
+    if(editable == '1') {
+        calculateTotals();
+    }
 
     // Generate invoice title on page load if project and date are set
     setTimeout(function() {
@@ -246,6 +248,7 @@ function calculateTotals() {
 
     // Get discount
     const discountField = document.getElementById('discount');
+    const discountNoteInput = document.getElementById('discount_note');
     const discount = parseFloat(discountField.value) || 0;
 
     // Calculate total
@@ -271,8 +274,28 @@ function calculateTotals() {
         if (discountRow) discountRow.style.display = 'none';
     }
 
+    if (discount >= total) {
+        // alert('Discou    nt cannot be greater than or equal to the total amount.');
+        swal(
+            'Error!',
+            'You clicked the <b style="color:red;">error</b> button!',
+            'error'
+        );
+        // Reset discount
+        discountField.value = '';
+        discountNoteInput.value = '';
+        discountNoteInput.setAttribute('disabled', true);
+
+        calculateTotals(); // Recalculate totals after resetting discount
+        return; // stop further calculation
+    }
+
+
     if (totalDisplay) totalDisplay.textContent = Math.round(total).toLocaleString();
     if (totalInput) totalInput.value = total.toFixed(2);
+
+
+
 
     const amountInWordsSuffix = ' (excluding transaction charges)';
     // Convert to words
@@ -289,7 +312,69 @@ function calculateTotals() {
         if (amountInWordsDisplay) amountInWordsDisplay.textContent = zeroWords;
         if (amountInWordsInput) amountInWordsInput.value = zeroWords;
     }
+
+      //  Rule 1: Prevent discount if total is 0
+    if (total <= 0) {
+        discountField.value = '';
+        discountField.setAttribute('disabled', true);
+        discountNoteInput.value = '';
+        discountNoteInput.setAttribute('disabled', true);
+        return;
+    } else {
+        discountField.removeAttribute('disabled');
+    }
+
+    // Rule 2: If discount is empty or 0 → disable note
+    if (!discount || discount <= 0) {
+        discountNoteInput.value = '';
+        discountNoteInput.setAttribute('disabled', true);
+    } else {
+        discountNoteInput.removeAttribute('disabled');
+    }
+
+
+
+
 }
+
+document.addEventListener('DOMContentLoaded', function () {
+    // alert("Document loaded, calculating totals...");
+    // calculateTotals();
+
+    let subtotal = 0;
+
+    // Calculate subtotal from all line items
+    document.querySelectorAll('.item-amount').forEach(input => {
+        const amount = parseFloat(input.value) || 0;
+        subtotal += amount;
+    });
+
+
+    // Get discount
+    let discountField = document.getElementById('discount') || 0;
+    const discountNoteInput = document.getElementById('discount_note');
+    const discount = Math.round(discountField) || 0;
+    const total = Math.max(0, subtotal - discount);;
+
+    //  Rule 1: Prevent discount if total is 0
+    if (total <= 0) {
+        discountField.value = '';
+        discountField.setAttribute('disabled', true);
+        discountNoteInput.value = '';
+        discountNoteInput.setAttribute('disabled', true);
+        return;
+    } else {
+        discountField.removeAttribute('disabled');
+    }
+
+    // Rule 2: If discount is empty or 0 → disable note
+    if (!discount || discount <= 0) {
+        discountNoteInput.value = '';
+        discountNoteInput.setAttribute('disabled', true);
+    } else {
+        discountNoteInput.removeAttribute('disabled');
+    }
+});
 
 /**
  * Initialize form validation

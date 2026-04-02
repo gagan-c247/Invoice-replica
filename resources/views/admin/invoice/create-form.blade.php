@@ -585,7 +585,7 @@
 
                 <!-- Discount Input (PDF Style) -->
                 @php
-                    $discountValue = old('discount', $invoice->discount ?? null);
+                    $discountValue = old('discount', round($invoice->discount,2) ?? null);
                     $discountNoteValue = old('discount_note', $invoice->discount_note ?? '');
                     $currency = $invoice->currency ?? 'USD';
                     $totalValue = old('total_amount', $invoice->total_amount ?? 0);
@@ -905,7 +905,9 @@
 
 @section('scripts')
 
-
+<script>
+    const editable = '{{ isset($invoice) ? true : false }}';
+</script>
 <script src="{{ asset('admin/assets/js/view-scripts/invoice-form.js') }}"></script>
 <script src="{{ asset('admin/assets/js/view-scripts/common.js') }}"></script>
 <script src="https://cdn.jsdelivr.net/npm/number-to-words"></script>
@@ -917,7 +919,10 @@
  --}}
 
  <script src="https://cdn.ckeditor.com/ckeditor5/40.2.0/classic/ckeditor.js"></script>
-
+ <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/limonte-sweetalert2/7.2.0/sweetalert2.min.css">
+  <!-- SweetAlert2 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/limonte-sweetalert2/7.2.0/sweetalert2.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/limonte-sweetalert2/7.2.0/sweetalert2.all.min.js"></script>
 
 <script>
     const invoiceValidation = @json(__('invoice'));
@@ -933,7 +938,7 @@
         })
         .then(editor => {
             editorInstance = editor;
-            console.log('Editor initialized', editor);
+            // console.log('Editor initialized', editor);
         })
         .catch(error => {
             console.error(error);

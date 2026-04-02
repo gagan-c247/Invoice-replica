@@ -24,7 +24,6 @@ class Invoice extends Model
         'sac_code',
         'currency',
         'subtotal',
-        'discount',
         'total_amount',
         'amount_in_words',
         'note',
