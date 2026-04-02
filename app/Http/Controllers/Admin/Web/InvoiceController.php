@@ -28,7 +28,7 @@ class InvoiceController extends Controller
                           ->orWhereRaw("JSON_EXTRACT(client_snapshot, '$.name') LIKE ?", ["%{$search}%"]);
                 });
             }
-            $allInvoices = $allInvoices->orderBy('invoice_number','desc')->paginate(50);
+            $allInvoices = $allInvoices->orderBy('created_at','desc')->paginate(50);
             return response()->json(['data' => $allInvoices], status: 200);
         }
         return view('admin.invoice.index');

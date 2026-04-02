@@ -25,7 +25,7 @@
                 <div class="card bank-settings-card">
                     <div class="card-body">
                         <form class="dataForm bank-inline-form" method="post"
-                            action="{{ $bank ? route('banks.update', $bank) : route('banks.store') }}"
+                            action="{{ $bank ? route('setting.update', $bank) : route('setting.store') }}"
                             enctype="multipart/form-data">
                             @csrf
                             @if ($bank)

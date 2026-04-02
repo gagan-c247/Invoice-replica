@@ -40,7 +40,7 @@ Route::middleware(AdminAuthMiddleware::class, 'auth', MultiFactorVerification::c
     Route::post('project/{id}/change-status', [ProjectController::class, 'updateStatus']);
     Route::resource('projects', ProjectController::class);
 
-    Route::resource('banks', BankController::class);
+    Route::resource('settings', BankController::class);
 
     // Invoice routes - specific routes must come BEFORE resource route
     Route::get('invoices/create-form', [InvoiceController::class, 'createForm'])->name('invoices.create-form');
