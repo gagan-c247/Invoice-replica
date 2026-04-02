@@ -37,8 +37,8 @@
         </li>
 
         <li class="sidebar-item">
-            <a class="sidebar-link {{ Route::is('setting.index') ? 'active' : '' }}"
-                href="{{ route('setting.index') }}">
+            <a class="sidebar-link {{ Route::is('banks.index') ? 'active' : '' }}"
+                href="{{ route('banks.index') }}">
 
                 <span class="menu-icon iconify"
                     data-icon="material-symbols:settings-outline"></span>
