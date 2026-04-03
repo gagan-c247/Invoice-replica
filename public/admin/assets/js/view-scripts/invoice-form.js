@@ -234,6 +234,20 @@ function removeLineItem(btn) {
     }
 }
 
+$(document).on('input', '.item-amount,#discount', function () {
+    let value = $(this).val();
+
+    // Remove invalid characters
+    value = value.replace(/[^0-9.]/g, '');
+
+    // Allow only one decimal point
+    if ((value.match(/\./g) || []).length > 1) {
+        value = value.replace(/\.+$/, "");
+    }
+
+    $(this).val(value);
+});
+
 /**
  * Calculate totals (subtotal, discount, total, amount in words)
  */
@@ -241,10 +255,28 @@ function calculateTotals() {
     let subtotal = 0;
 
     // Calculate subtotal from all line items
+    // document.querySelectorAll('.item-amount').forEach(input => {
+    //     const amount = parseFloat(input.value) || 0;
+    //     subtotal += amount;
+    // });
     document.querySelectorAll('.item-amount').forEach(input => {
-        const amount = parseFloat(input.value) || 0;
+        let value = input.value;
+
+        //sanitize decimal input
+        value = value.replace(/[^0-9.]/g, '');
+
+        const parts = value.split('.');
+        if (parts.length > 2) {
+            value = parts[0] + '.' + parts[1];
+        }
+
+        input.value = value; // update cleaned value
+
+        const amount = parseFloat(value) || 0;
         subtotal += amount;
     });
+
+
 
     // Get discount
     const discountField = document.getElementById('discount');
