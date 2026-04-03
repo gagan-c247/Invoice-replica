@@ -160,7 +160,7 @@ class InvoiceController extends Controller
             'address' => 'Apollo Gold Plaza',
             "city_state_country" => 'Indore, India',
             'email' => 'info@chapter247.com',
-            'logo' => $logoSrc,
+            'logo' => $request->input('preview') === '1' ? asset('admin/images/logo/Chapter247LOGO.png') : $logoSrc,
             'url' => 'www.chapter247.com',
             'gst_number' => 'U72900MP2015PTC034777'
         ];
