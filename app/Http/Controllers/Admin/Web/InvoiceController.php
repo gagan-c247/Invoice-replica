@@ -258,7 +258,7 @@ class InvoiceController extends Controller
      */
     public function createForm()
     {
-        $allProject = Project::with('client')->get();
+        $allProject = Project::where('status', 'active')->with('client')->get();
         $allClients = Client::all()->keyBy('id');
         $bank = Bank::orderByDesc('id')->first();
 

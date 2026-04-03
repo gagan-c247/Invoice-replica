@@ -324,7 +324,6 @@
                                             data-client-id="{{ $project->client_id }}"
                                             {{ (isset($invoice) && $invoice->project_id == $project->id) || old('project_id') == $project->id ? 'selected' : '' }}
                                             {{ (isset($invoice) && $invoice->project_id != $project->id) ? 'disabled' : '' }}
-                                            {{ $project->status == 'inactive' ? 'disabled' : '' }}
                                             >
                                             {{ $project->project_name }}
                                         </option>
