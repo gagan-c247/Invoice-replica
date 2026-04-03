@@ -34,13 +34,13 @@ class InvoiceController extends Controller
         return view('admin.invoice.index');
     }
 
-    public function create()
-    {
-        $allClient = Client::get();
-        $allProject = Project::get();
-        $allBank = Bank::orderByDesc('id')->get();
-        return view('admin.invoice.create',compact('allClient','allProject','allBank'))->render();
-    }
+    // public function create()
+    // {
+    //     $allClient = Client::get();
+    //     $allProject = Project::where('status', 'inactive')->get();
+    //     $allBank = Bank::orderByDesc('id')->get();
+    //     return view('admin.invoice.create',compact('allClient','allProject','allBank'))->render();
+    // }
 
     /**
      * Show a single invoice.
@@ -129,7 +129,7 @@ class InvoiceController extends Controller
         $invoice->update($data);
 
         if (isset($request['save_and_preview']) && $request['save_and_preview'] == 'save_and_preview') {
-            return redirect()->route('invoices.pdf', $invoice->invoice_number)
+            return redirect()->route('invoices.pdf', ['id' => $invoice->invoice_number, 'preview' => true])
                 ->with('success', __('invoice.update_success', ['attribute' => 'Invoice']));
         }
         return redirect()->back()
@@ -145,7 +145,7 @@ class InvoiceController extends Controller
                 ]);
     }
 
-    public function downloadInvoice($id)
+    public function downloadInvoice(Request $request,$id)
     {
         $invoice = Invoice::where('invoice_number',$id)->first();
 
@@ -186,6 +186,16 @@ class InvoiceController extends Controller
             'ifsc_code'               => $bankSnapshot['ifsc_code']               ?? '',
             'swift_code'              => $bankSnapshot['swift_code']              ?? '',
         ];
+
+        if ($request->has('preview') && $request->input('preview') === '1') {
+            // For preview, we can return the rendered HTML directly
+            return view('admin.invoice.pdf.template-preview', compact(
+                'invoice',
+                'company',
+                'client',
+                'bankInformation'
+            ));
+        }
 
         $html = view('admin.invoice.pdf.template', compact(
             'invoice',
@@ -326,7 +336,7 @@ class InvoiceController extends Controller
 
         if ($invoice) {
             if (isset($request['save_and_preview']) && $request['save_and_preview'] == 'save_and_preview') {
-                return redirect()->route('invoices.pdf', $invoice->invoice_number)
+            return redirect()->route('invoices.pdf', ['id' => $invoice->invoice_number, 'preview' => true])
                     ->with('success', __('invoice.update_success', ['attribute' => 'Invoice']));
             }
 

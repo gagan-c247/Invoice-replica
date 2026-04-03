@@ -276,6 +276,8 @@ function calculateTotals() {
 
 
     if (total == 0 ) {
+        console.log("Calculating totals on page load... else part");
+
         // alert('Discount cannot be greater than or equal to the total amount.');
         swal(
             'Error!',
@@ -342,6 +344,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // alert("Document loaded, calculating totals...");
     // calculateTotals();
 
+    console.log("Calculating totals on page load...");
     let subtotal = 0;
 
     // Calculate subtotal from all line items

@@ -278,10 +278,17 @@
 </style>
 
 <main class="body-wrapper">
-    <x-admin.breadcrumb :items="[
-        ['label' => 'Invoices', 'url' => route('invoices.index'), 'active' => false],
-        ['label' => 'Generate Invoice', 'url' => '#', 'active' => true],
-    ]" />
+    @if(isset($invoice))
+        <x-admin.breadcrumb :items="[
+            ['label' => 'Invoices', 'url' => route('invoices.index'), 'active' => false],
+            ['label' => 'Update Invoice', 'url' => '#', 'active' => true],
+        ]" />
+    @else
+        <x-admin.breadcrumb :items="[
+            ['label' => 'Invoices', 'url' => route('invoices.index'), 'active' => false],
+            ['label' => 'Generate Invoice', 'url' => '#', 'active' => true],
+        ]" />
+    @endif
     <div class="page-wrapper">
         <form id="invoiceForm" class="dataForm" action="{{ isset($invoice) ? route('invoices.update', $invoice->id) : route('invoices.store-form') }}" method="POST">
             @csrf
@@ -316,7 +323,9 @@
                                             data-short-code="{{ $project->short_code }}"
                                             data-client-id="{{ $project->client_id }}"
                                             {{ (isset($invoice) && $invoice->project_id == $project->id) || old('project_id') == $project->id ? 'selected' : '' }}
-                                            {{ (isset($invoice) && $invoice->project_id != $project->id) ? 'disabled' : '' }}>
+                                            {{ (isset($invoice) && $invoice->project_id != $project->id) ? 'disabled' : '' }}
+                                            {{ $project->status == 'inactive' ? 'disabled' : '' }}
+                                            >
                                             {{ $project->project_name }}
                                         </option>
                                     @endforeach
@@ -514,6 +523,7 @@
                                         class="form-control item-amount"
                                         required
                                         onkeyup="calculateTotals()"
+
                                         {{-- placeholder="0.00" --}}
                                         style="text-align: right; width: 100%;">
                                 </td>
@@ -904,7 +914,18 @@
 @endsection
 
 @section('scripts')
+<script>
+    window.addEventListener("pageshow", function (event) {
+        const isBackForward = performance.getEntriesByType("navigation")[0]?.type === "back_forward";
 
+        if (isBackForward && !sessionStorage.getItem("reloaded")) {
+            sessionStorage.setItem("reloaded", "true");
+            window.location.reload();
+        } else {
+            sessionStorage.removeItem("reloaded");
+        }
+    });
+</script>
 <script>
     const editable = '{{ isset($invoice) ? true : false }}';
 </script>
