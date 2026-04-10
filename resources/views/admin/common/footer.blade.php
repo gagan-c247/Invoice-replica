@@ -45,9 +45,7 @@
 </div>
 <div class="modal fade" id="globalModal" tabindex="-1" aria-labelledby="cropperModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg {{-- Request::segment(1) === 'invoices' ? 'modal-lg' : 'modal-md' --}} modal-dialog-centered">
-        <div class="modal-content">
-
-        </div>
+        <div class="modal-content"></div>
     </div>
 </div>
 <div class="modal fade" id="changePasswordModal" tabindex="-1" aria-labelledby="cropperModalLabel" aria-hidden="true">

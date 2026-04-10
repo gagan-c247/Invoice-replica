@@ -256,7 +256,7 @@ class InvoiceController extends Controller
     /**
      * Display the invoice creation form that looks like the PDF
      */
-    public function createForm()
+    public function createForm(Request $request)
     {
         $allProject = Project::where('status', 'active')->with('client')->get();
         $allClients = Client::all()->keyBy('id');
@@ -297,14 +297,25 @@ class InvoiceController extends Controller
         $defaultEmailContent = "Dear [Client Name],<br> I hope, you are doing well. <br>Please find the attached invoice for the services provided by [Company Name]. All invoice details are included in the attached document.<br>Kindly review and process the payment as per the invoice. Please feel free to reach out if any clarification is required.<br><br>Thank you for your continued partnership.<br>Best regards,<br> <b>[Company Name]</b>";
         $defaultEmailContent = str_replace('[Company Name]', $company['name'], $defaultEmailContent);
 
+        if ($request->has("old")) {
+            return view('admin.invoice.create-form-old', compact(
+                'allProject',
+                'allClients',
+                'company',
+                'bankInformation',
+                'previewInvoiceNumber',
+                'defaultEmailContent'
+            ));
+        }
+
         return view('admin.invoice.create-form', compact(
-            'allProject',
-            'allClients',
-            'company',
-            'bankInformation',
-            'previewInvoiceNumber',
-            'defaultEmailContent'
-        ));
+                'allProject',
+                'allClients',
+                'company',
+                'bankInformation',
+                'previewInvoiceNumber',
+                'defaultEmailContent'
+            ));
     }
 
     /**

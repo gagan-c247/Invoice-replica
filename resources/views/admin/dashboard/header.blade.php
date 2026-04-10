@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css" />
     <link href="https://unpkg.com/gijgo@1.9.14/css/gijgo.min.css" rel="stylesheet" type="text/css" />
     @vite(['resources/admin/scss/style.scss', 'resources/admin/css/sweetalert.css'])
+    @yield('css')
 </head>
 
 <body>

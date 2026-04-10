@@ -1,0 +1,336 @@
+    .pdf-form-input {
+        border: none;
+        border-bottom: 1px dashed #ccc;
+        background: transparent;
+        padding: 2px 4px;
+        font-family: sans-serif;
+        font-size: 12px;
+        color: #333;
+        outline: none;
+        width: 100%;
+    }
+
+    .pdf-form-input:focus {
+        border-bottom: 1px solid #007bff;
+        background: rgba(0, 123, 255, 0.05);
+    }
+
+    .pdf-form-input:hover {
+        border-bottom: 1px solid #999;
+    }
+
+    .pdf-form-select {
+        border: none;
+        border-bottom: 1px dashed #ccc;
+        background: transparent;
+        padding: 2px 4px;
+        font-family: sans-serif;
+        font-size: 12px;
+        color: #333;
+        outline: none;
+        width: 100%;
+        appearance: none;
+        -webkit-appearance: none;
+        -moz-appearance: none;
+    }
+
+    .pdf-form-select:focus {
+        border-bottom: 1px solid #007bff;
+        background: rgba(0, 123, 255, 0.05);
+    }
+
+    .pdf-form-select:hover {
+        border-bottom: 1px solid #999;
+    }
+
+    .pdf-form-date {
+        border: none;
+        border-bottom: 1px dashed #ccc;
+        background: transparent;
+        padding: 2px 4px;
+        font-family: sans-serif;
+        font-size: 12px;
+        color: #333;
+        outline: none;
+        width: auto;
+        min-width: 120px;
+    }
+
+    .pdf-form-date:focus {
+        border-bottom: 1px solid #007bff;
+        background: rgba(0, 123, 255, 0.05);
+    }
+
+    .pdf-form-date:hover {
+        border-bottom: 1px solid #999;
+    }
+
+    .pdf-form-textarea {
+        border: none;
+        border-bottom: 1px dashed #ccc;
+        background: transparent;
+        padding: 2px 4px;
+        font-family: sans-serif;
+        font-size: 12px;
+        color: #333;
+        outline: none;
+        width: 100%;
+        resize: vertical;
+    }
+
+    .pdf-form-textarea:focus {
+        border-bottom: 1px solid #007bff;
+        background: rgba(0, 123, 255, 0.05);
+    }
+
+    .pdf-form-textarea:hover {
+        border-bottom: 1px solid #999;
+    }
+
+    .invoice-container {
+        max-width: 1024px;
+        /* max-width: 900px; */
+        margin: 0 auto;
+        padding: 40px;
+        font-family: sans-serif;
+        font-size: 12px;
+        color: #333;
+        background: white;
+        box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    .from-to-box {
+        padding: 12px;
+        min-height: 100px;
+    }
+
+    .invoice-container .address-block {
+        white-space: normal;
+        word-wrap: break-word;
+        line-height: 1.5;
+    }
+
+    .form-actions-bar {
+        top: 19px;
+        position: relative;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        /* background: rgba(255, 255, 255, 0.95); */
+        /* border-top: 1px solid #ddd; */
+        padding: 12px 20px;
+        text-align: right;
+        /* box-shadow: 0 -2px 10px rgba(0,0,0,0.1); */
+        z-index: 1000;
+        opacity: 0.7;
+        transition: opacity 0.3s;
+    }
+
+
+
+    .form-actions-bar:hover {
+        opacity: 1;
+    }
+
+    .form-actions-bar .btn {
+        min-width: 140px;
+        padding: 8px 20px;
+        font-size: 14px;
+        font-weight: 500;
+        border-radius: 4px;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .form-actions-bar .btn {
+        min-width: 100px;
+        padding: calc(0.5rem + 0.1rem) 1rem;
+        border-radius: 4px;
+        font-weight: 500;
+        font-size: 14px;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .form-actions-bar .btn-outline {
+        background-color: transparent;
+        border-color: #4F378B;
+        color: #4F378B;
+    }
+
+    .form-actions-bar .btn-outline:hover {
+        background-color: #D0BCFF;
+        color: #4F378B;
+        border-color: #4F378B;
+        transform: translateY(-1px);
+        box-shadow: 0 2px 4px rgba(79, 55, 139, 0.3);
+    }
+
+    .form-actions-bar .btn-secondary {
+        border-color: #4F378B;
+        background-color: rgba(79, 55, 139, 0.1);
+        color: #4F378B;
+    }
+
+    .form-actions-bar .btn-secondary:hover {
+        background-color: #4F378B;
+        color: #fff;
+        transform: translateY(-1px);
+        box-shadow: 0 2px 4px rgba(79, 55, 139, 0.3);
+    }
+
+    .form-actions-bar .btn:active {
+        transform: translateY(0);
+    }
+
+    body {
+        padding-bottom: 60px;
+    }
+
+    /* Validation messages in red */
+    #invoiceForm .text-danger,
+    #invoiceForm label.error,
+    .invoice-container .text-danger,
+    .invoice-container label.error {
+        color: #dc3545 !important;
+        font-size: 12px;
+    }
+    .invoice-form-errors ul,
+    .invoice-form-errors li {
+        color: #dc3545 !important;
+    }
+
+    /* Select2 (Project dropdown) - keep it inline and sized nicely on this PDF-style form */
+    .project-select2-wrap {
+        display: inline-block;
+        width: 280px;
+        min-width: 280px;
+        margin-left: 8px;
+        vertical-align: middle;
+    }
+
+    /* Ensure breadcrumb is visible */
+    .body-wrapper .breadcrumb-area {
+        margin-bottom: 20px;
+    }
+    b, strong {
+        font-weight: 800;
+    }
+
+    .form-control {
+        display: block;
+        width: 100%;
+        height: 44px;
+        padding: .5rem;
+        font-family: Outfit,serif;
+        font-size: .875rem;
+        font-weight: 400;
+        line-height: 1.25rem;
+        color: #807c8b;
+        appearance: none;
+        background-color: #fff;
+        background-clip: padding-box;
+        border: 1px solid;
+        border-color: #dadce0;
+        border-radius: 8px;
+        transition: border-color .15s ease-in-out,box-shadow .15s ease-in-out;
+    }
+
+    .form-control:focus {
+        color: #807c8b;
+        background-color: #fff;
+        border-color: #ded0ff;
+        outline: 0;
+        box-shadow: 0 0 0 .25rem #f3eeff;
+    }
+    td{
+        font-size: 13px;
+    }
+
+    table td { vertical-align: top; }
+    .error-space { min-height: 16px; }
+
+    .date-field {
+        cursor: pointer;
+    }
+
+    .material-symbols--info-rounded {
+        display: inline-block;
+        width: 16px;
+        height: 16px;
+        --svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23000' d='M12.713 16.713Q13 16.425 13 16v-4q0-.425-.288-.712T12 11t-.712.288T11 12v4q0 .425.288.713T12 17t.713-.288m0-8Q13 8.425 13 8t-.288-.712T12 7t-.712.288T11 8t.288.713T12 9t.713-.288M12 22q-2.075 0-3.9-.788t-3.175-2.137T2.788 15.9T2 12t.788-3.9t2.137-3.175T8.1 2.788T12 2t3.9.788t3.175 2.137T21.213 8.1T22 12t-.788 3.9t-2.137 3.175t-3.175 2.138T12 22'/%3E%3C/svg%3E");
+        background-color: currentColor;
+        -webkit-mask-image: var(--svg);
+        mask-image: var(--svg);
+        -webkit-mask-repeat: no-repeat;
+        mask-repeat: no-repeat;
+        -webkit-mask-size: 100% 100%;
+        mask-size: 100% 100%;
+        cursor: pointer;
+    }
+
+
+    /* Custom Accordion Styles */
+
+    .custom-accordion {
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+    .accordion-item {
+        border: 1px solid #e5e7eb;
+        border-radius: 10px;
+        margin-bottom: 10px;
+        background: #fff;
+    }
+
+    .accordion-header {
+        width: 100%;
+        padding: 14px 18px;
+        background: #f9fafb;
+        border: none;
+        outline: none;
+        font-size: 15px;
+        font-weight: 600;
+        color: #374151;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        cursor: pointer;
+        border-radius: 10px;
+        transition: all 0.3s ease;
+    }
+
+    .accordion-header:hover {
+        background: #f3f4f6;
+    }
+
+    .accordion-item.active .accordion-header {
+        background: #ede9fe; /* light purple */
+        color: #5b21b6;      /* primary theme purple */
+    }
+
+    .accordion-body {
+        padding: 15px 18px;
+        display: none;
+        font-size: 14px;
+        color: #6b7280;
+        border-top: 1px solid #e5e7eb;
+    }
+
+    .accordion-item.active .accordion-body {
+        display: block;
+    }
+
+    .icon {
+        font-size: 18px;
+        transition: transform 0.3s ease;
+    }
+
+    .accordion-item.active .icon {
+        transform: rotate(45deg); /* turns + into x */
+    }
