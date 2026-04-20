@@ -78,6 +78,202 @@ $(document).ready(function() {
     }, 100);
 });
 
+$(document).ready(function () {
+
+    // ===============================
+    // Decimal validation for amount fields
+    $(document).on('input', '.item-amount-1, #discount', function (e) {
+        let value = $(this).val();
+
+        // Remove invalid chars
+        value = value.replace(/[^0-9.]/g, '');
+
+        // Keep only first decimal point
+        let firstDot = value.indexOf('.');
+
+        console.log(firstDot);
+
+        if (firstDot !== -1) {
+            let beforeDot = value.substring(0, firstDot + 1);
+            let afterDot = value.substring(firstDot + 1).replace(/\./g, '');
+            // Allow only 2 digits after decimal
+            afterDot = afterDot.substring(0, 2);
+            value = beforeDot + afterDot;
+            $(this).val(value);
+        } else if (firstDot >= 1) {
+            return false;
+        }
+
+
+        calculateTotals1();
+    });
+
+    $(document).on('keydown', '.item-amount-1, #discount', function (e) {
+         // Allow: backspace, delete, tab, escape, enter, arrows
+        let allowedKeys = [8, 9, 13, 27, 46, 37, 38, 39, 40];
+
+        if (allowedKeys.includes(e.which)) {
+            return;
+        }
+
+        // Allow numbers (0-9 top row)
+        if (e.which >= 48 && e.which <= 57) {
+            return;
+        }
+
+        // Allow numbers (numpad)
+        if (e.which >= 96 && e.which <= 105) {
+            return;
+        }
+
+        // Allow decimal point (.) only once
+        if ((e.which === 190 || e.which === 110) && $(this).val().indexOf('.') === -1) {
+            return;
+        }
+
+        // Block everything else (+ - e letters etc.)
+        e.preventDefault();
+    });
+    // ===============================
+    // Main Total Calculation
+    // ===============================
+    calculateTotals1 = function () {
+
+        let subtotal = 0;
+
+        $('.line-item-row').each(function () {
+            // let desc = $(this).find('.item-description').val().trim();
+            let amount = parseFloat($(this).find('.item-amount-1').val()) || 0;
+            if (/*desc !== '' &&*/ amount > 0) {
+                subtotal += amount;
+            }
+        });
+
+        subtotal = parseFloat(subtotal).toFixed(2);
+
+        $('#subtotal').val(subtotal);
+        $('#subtotalDisplay').text(subtotal);
+
+        let discount = parseFloat($('#discount').val()) || 0;
+
+        // If subtotal zero then no discount
+        if (parseFloat(subtotal) <= 0) {
+            discount = 0;
+            $('#discount').val('');
+            $('#discount').prop('disabled', true);
+            $('#discount').attr('placeholder', 'Add amount first');
+        } else {
+            $('#discount').prop('disabled', false);
+            $('#discount').attr('placeholder', '');
+        }
+
+        // Discount not >= subtotal
+        if (discount > 0 && discount >= parseFloat(subtotal)) {
+
+            $('#discount').addClass('is-invalid');
+
+            $('#discount').val('');
+            discount = 0;
+            // show only once after user actually touched discount
+            if ($('#discount').data('changed') === true) {
+                alert('Discount cannot be greater than or equal to subtotal.');
+            }
+        } else {
+            $('#discount').removeClass('is-invalid');
+        }
+        console.log(discount);
+
+        let total = (subtotal - discount).toFixed(2);
+
+        $('#total_amount').val(total);
+        $('#totalDisplay').text(total);
+
+        // Discount Note handling
+        if (discount > 0) {
+            $('#discount_note').prop('disabled', false);
+            $('#discount_note').attr('placeholder', 'Enter discount note');
+        } else {
+            $('#discount_note').val('');
+            $('#discount_note').prop('disabled', true);
+            $('#discount_note').attr('placeholder', 'Add discount first');
+        }
+    };
+
+    // ===============================
+    // Add New Row Validation
+    // ===============================
+    window.addLineItem = function () {
+
+        let lastRow = $('.line-item-row').last();
+
+        let desc = lastRow.find('.item-description').val().trim();
+        let amount = lastRow.find('.item-amount-1').val();
+
+        if (desc === '' || amount === '') {
+            alert('Please fill current row first.');
+            return;
+        }
+
+        let rowCount = $('.line-item-row').length;
+
+        let newRow = `
+            <tr class="line-item-row">
+                <td style="padding:8px; border-bottom:1px solid #eee;">
+                    <input type="text"
+                        name="invoice_items[${rowCount}][description]"
+                        class="form-control item-description"
+                        required>
+                </td>
+
+                <td style="padding:8px; border-bottom:1px solid #eee;">
+                    <input type="number"
+                        name="invoice_items[${rowCount}][amount]"
+                        class="form-control item-amount-1"
+                        style="text-align:right;"
+                        required>
+                </td>
+
+               <td style="padding: 8px; border-bottom: 1px solid #eee; vertical-align: middle; text-align: center; width: 50px;">
+                <button type="button"
+                        class="btn btn-sm btn-danger"
+                        onclick="removeLineItem(this)"
+                        data-bs-toggle="tooltip"
+                        title="Remove Description Raw">
+                    <span class="iconify" data-icon="mdi:trash-can-outline" data-inline="false" style="font-size: 18px;"></span>
+                </button>
+            </td>
+            </tr>
+        `;
+
+        $('.line-item-row').last().after(newRow);
+
+         $('[data-bs-toggle="tooltip"]').tooltip();
+
+        calculateTotals1();
+    };
+
+
+    // ===============================
+    // Remove Row
+    // ===============================
+    window.removeLineItem = function (btn) {
+
+        if ($('.line-item-row').length > 1) {
+            $('.tooltip').remove();
+            $(btn).closest('tr').remove();
+            calculateTotals();
+            $('[data-bs-toggle="tooltip"]').tooltip();
+        } else {
+            alert('At least one row required.');
+        }
+    };
+
+    // Initial Load
+    calculateTotals();
+
+});
+
+
 /**
  * Load client data when project is selected
  */
@@ -165,6 +361,7 @@ function generateInvoiceTitle() {
  * Add a new line item row
  */
 function addLineItem() {
+    return;
     const tableBody = document.getElementById('lineItemsBody');
 
     const row = `
@@ -234,24 +431,17 @@ function removeLineItem(btn) {
     }
 }
 
-$(document).on('input', '.item-amount,#discount', function () {
-    let value = $(this).val();
-
-    // Remove invalid characters
-    value = value.replace(/[^0-9.]/g, '');
-
-    // Allow only one decimal point
-    if ((value.match(/\./g) || []).length > 1) {
-        value = value.replace(/\.+$/, "");
-    }
-
-    $(this).val(value);
-});
-
 /**
  * Calculate totals (subtotal, discount, total, amount in words)
  */
-function calculateTotals() {
+function calculateTotals(functionRepeat = 0) {
+
+    return;
+    if(functionRepeat > 1) {
+        console.log("returning false");
+
+        return 0;
+    }
     let subtotal = 0;
 
     // Calculate subtotal from all line items
@@ -263,12 +453,12 @@ function calculateTotals() {
         let value = input.value;
 
         //sanitize decimal input
-        value = value.replace(/[^0-9.]/g, '');
+        // value = value.replace(/[^0-9]/g, '');
 
-        const parts = value.split('.');
-        if (parts.length > 2) {
-            value = parts[0] + '.' + parts[1];
-        }
+        // const parts = value.split('.');
+        // if (parts.length > 2) {
+        //     value = parts[0] + '.' + parts[1];
+        // }
 
         input.value = value; // update cleaned value
 
@@ -281,7 +471,13 @@ function calculateTotals() {
     // Get discount
     const discountField = document.getElementById('discount');
     const discountNoteInput = document.getElementById('discount_note');
-    const discount = parseFloat(discountField.value) || 0;
+    let discount;
+    console.log("Calculating totals... Subtotal:", subtotal, "Discount Field Value:", discountField ? discountField.value : 'N/A');
+    if(discountField) {
+        discount = parseFloat(discountField.value) || 0;
+    }else{
+        discount = null;
+    }
 
     // Calculate total
     const total = Math.round(Math.max(0, subtotal - discount));
@@ -307,7 +503,7 @@ function calculateTotals() {
     }
 
 
-    if (total == 0 ) {
+    if (total == 0 && discount == 0) {
         console.log("Calculating totals on page load... else part");
 
         // alert('Discount cannot be greater than or equal to the total amount.');
@@ -320,8 +516,8 @@ function calculateTotals() {
         discountField.value = '';
         discountNoteInput.value = '';
         discountNoteInput.setAttribute('disabled', true);
-
-        calculateTotals(); // Recalculate totals after resetting discount
+        functionRepeat++;
+        calculateTotals(functionRepeat); // Recalculate totals after resetting discount
         return; // stop further calculation
     }
 
@@ -338,12 +534,15 @@ function calculateTotals() {
         const totalRounded = Math.round(total);
         const words = numberToWords.toWords(totalRounded)
             .replace(/-/g, ' ')  // remove hyphen
-            .toUpperCase() + ' DOLLARS ONLY' + amountInWordsSuffix;
+            .replace(/,/g, ' ')  // remove comma
+            .replace(/\b\w/g, char => char.toUpperCase())  + ' Dollars Only' + amountInWordsSuffix;
 
         amountInWordsDisplay.textContent = words;
         amountInWordsInput.value = words;
+
+        console.log("Amount in words updated:", words);
     } else {
-        const zeroWords = 'ZERO DOLLARS ONLY' + amountInWordsSuffix;
+        const zeroWords = 'Zero Dollars Only' + amountInWordsSuffix;
         if (amountInWordsDisplay) amountInWordsDisplay.textContent = zeroWords;
         if (amountInWordsInput) amountInWordsInput.value = zeroWords;
     }
