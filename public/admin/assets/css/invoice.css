@@ -1,3 +1,421 @@
+    /* ══════════════════════════════════════════════════════════════════════════
+       INVOICE FORM — CREATE / EDIT
+    ══════════════════════════════════════════════════════════════════════════ */
+
+    /* Container card */
+    .invoice-container {
+        max-width: 1024px;
+        margin: 0 auto;
+        padding: 36px 40px;
+        font-family: Outfit, sans-serif;
+        font-size: 13px;
+        color: #333;
+        background: #fff;
+        border-radius: 14px;
+        box-shadow: 0 4px 24px rgba(79,55,139,.08);
+        border: 1px solid #ede9fe;
+    }
+
+    /* Invoice To box */
+    .invoice-to-box {
+        min-height: 100px;
+    }
+
+    /* Invoice meta box (right side) */
+    .invoice-meta-box .form-control {
+        height: 38px;
+        font-size: 13px;
+        border-color: #dadce0;
+        border-radius: 8px;
+    }
+
+    .invoice-meta-box .form-control:focus {
+        border-color: #D0BCFF;
+        box-shadow: 0 0 0 .2rem rgba(208,188,255,.3);
+        outline: 0;
+    }
+
+    /* Accordion theming */
+    .custom-accordion .accordion-item {
+        border: 1px solid #e9e3ff;
+        border-radius: 10px;
+        margin-bottom: 12px;
+        background: #fff;
+        overflow: hidden;
+    }
+
+    .custom-accordion .accordion-header {
+        background: #f9f7ff;
+        color: #4F378B;
+        font-weight: 600;
+        font-size: 14px;
+        border-radius: 10px;
+        border: none;
+        padding: 14px 18px;
+    }
+
+    .custom-accordion .accordion-header:hover {
+        background: #f0eaff;
+    }
+
+    .custom-accordion .accordion-item.active .accordion-header {
+        background: #ede9fe;
+        color: #4F378B;
+        border-radius: 10px 10px 0 0;
+    }
+
+    .custom-accordion .accordion-body {
+        border-top: 1px solid #e9e3ff;
+        padding: 18px;
+    }
+
+    /* Form actions bar */
+    .form-actions-bar {
+        padding: 16px 0 4px;
+        border-top: 1px solid #f0eeff;
+        margin-top: 20px;
+    }
+
+    .form-actions-bar .btn {
+        min-width: 130px;
+        font-size: 14px;
+        font-weight: 500;
+        border-radius: 8px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+    }
+
+    /* ══════════════════════════════════════════════════════════════════════════
+       LINE ITEMS — header / rows / footer
+    ══════════════════════════════════════════════════════════════════════════ */
+
+    /* Column header */
+    .line-items-header {
+        display: grid;
+        grid-template-columns: 44px 1fr 180px 52px;
+        gap: 12px;
+        align-items: center;
+        padding: 10px 20px;
+        background: #4F378B;
+        color: #fff;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: .5px;
+    }
+
+    /* Each line item row */
+    .line-item-row {
+        display: grid;
+        grid-template-columns: 44px 1fr 180px 52px;
+        gap: 12px;
+        align-items: start;
+        padding: 16px 20px;
+        background: #fff;
+        transition: background .15s;
+    }
+
+    .line-item-row.border-top {
+        border-top: 1px solid #f0eeff;
+    }
+
+    .line-item-row:hover {
+        background: #fdfcff;
+    }
+
+    /* Index badge */
+    .li-col-idx { display: flex; align-items: flex-start; padding-top: 6px; }
+
+    .li-index-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        background: #ede9fe;
+        color: #4F378B;
+        border-radius: 50%;
+        font-size: 12px;
+        font-weight: 700;
+        flex-shrink: 0;
+    }
+
+    /* Description col — CKEditor lives here */
+    .li-col-desc {}
+
+    .li-col-desc .ck-editor__editable {
+        min-height: 100px;
+        max-height: 260px;
+        font-size: 13px;
+        border-radius: 0 0 6px 6px !important;
+        border-color: #dadce0 !important;
+    }
+
+    .li-col-desc .ck.ck-editor__top .ck-toolbar {
+        border-radius: 6px 6px 0 0 !important;
+        border-color: #dadce0 !important;
+        background: #f9f7ff !important;
+    }
+
+    .li-col-desc .ck.ck-editor__editable:focus {
+        border-color: #D0BCFF !important;
+        box-shadow: 0 0 0 .2rem rgba(208,188,255,.3) !important;
+    }
+
+    /* Amount col */
+    .li-col-amount { display: flex; flex-direction: column; }
+
+    .li-amount-wrap {
+        position: relative;
+        display: flex;
+        align-items: center;
+    }
+
+    .li-currency-prefix {
+        position: absolute;
+        left: 11px;
+        color: #4F378B;
+        font-weight: 700;
+        font-size: 14px;
+        pointer-events: none;
+        z-index: 1;
+    }
+
+    .li-amount-input {
+        padding-left: 24px !important;
+        height: 40px;
+        font-size: 14px;
+        font-weight: 600;
+        border-color: #dadce0;
+        border-radius: 8px;
+    }
+
+    .li-amount-input:focus {
+        border-color: #D0BCFF !important;
+        box-shadow: 0 0 0 .2rem rgba(208,188,255,.3) !important;
+    }
+
+    /* Remove button */
+    .li-col-action { display: flex; align-items: flex-start; padding-top: 4px; }
+
+    .li-remove-btn {
+        min-width: 36px !important;
+        width: 36px;
+        height: 36px;
+        padding: 0 !important;
+        border-radius: 8px !important;
+        border: 1px solid #ffd5d5 !important;
+        background: #fff5f5 !important;
+        color: #EA3535 !important;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .li-remove-btn:hover {
+        background: #EA3535 !important;
+        color: #fff !important;
+        border-color: #EA3535 !important;
+    }
+
+    /* "Add line item" footer */
+    .line-items-footer {
+        padding: 12px 20px;
+        border-top: 1px solid #f0eeff;
+        background: #fdfcff;
+    }
+
+    .li-add-btn {
+        min-width: unset !important;
+        padding: 6px 16px !important;
+        border-radius: 8px !important;
+        border: 1px dashed #4F378B !important;
+        background: transparent !important;
+        color: #4F378B !important;
+        font-size: 13px !important;
+        font-weight: 600 !important;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .li-add-btn:hover {
+        background: #ede9fe !important;
+    }
+
+    /* ══════════════════════════════════════════════════════════════════════════
+       SUMMARY + DISCOUNT SECTION
+    ══════════════════════════════════════════════════════════════════════════ */
+
+    .invoice-summary-section {
+        display: flex;
+        gap: 24px;
+        padding: 24px 20px;
+        border-top: 2px solid #f0eeff;
+        background: #fdfcff;
+        flex-wrap: wrap;
+    }
+
+    .summary-left  { flex: 1 1 300px; }
+    .summary-right { flex: 0 0 320px; }
+
+    /* ── Discount toggle card ──────────────────────────────────────────────── */
+    .discount-toggle-card {
+        background: #fff;
+        border: 1px solid #e9e3ff;
+        border-radius: 12px;
+        padding: 18px;
+    }
+
+    .discount-toggle-label {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        cursor: pointer;
+        margin: 0;
+        user-select: none;
+    }
+
+    /* Toggle switch */
+    .toggle-switch {
+        position: relative;
+        display: inline-block;
+        width: 48px;
+        height: 26px;
+        flex-shrink: 0;
+    }
+
+    .toggle-switch input { opacity: 0; width: 0; height: 0; }
+
+    .toggle-slider {
+        position: absolute;
+        inset: 0;
+        background: #dadce0;
+        border-radius: 26px;
+        transition: background .25s;
+        cursor: pointer;
+    }
+
+    .toggle-slider::before {
+        content: '';
+        position: absolute;
+        left: 3px;
+        top: 3px;
+        width: 20px;
+        height: 20px;
+        background: #fff;
+        border-radius: 50%;
+        transition: transform .25s;
+        box-shadow: 0 1px 4px rgba(0,0,0,.2);
+    }
+
+    .toggle-switch input:checked + .toggle-slider { background: #4F378B; }
+    .toggle-switch input:checked + .toggle-slider::before { transform: translateX(22px); }
+
+    .toggle-text {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    .toggle-title {
+        font-weight: 700;
+        font-size: 14px;
+        color: #333;
+    }
+
+    .toggle-hint {
+        font-size: 12px;
+        color: #807c8b;
+    }
+
+    /* Discount fields (revealed below toggle) */
+    .discount-fields {
+        padding-top: 4px;
+    }
+
+    .discount-field-group { display: flex; flex-direction: column; gap: 5px; }
+
+    .discount-field-label {
+        font-size: 12px;
+        font-weight: 600;
+        color: #4A4459;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .discount-input {
+        height: 40px;
+        font-size: 13px;
+        border-color: #dadce0;
+        border-radius: 8px;
+    }
+
+    .discount-input:focus {
+        border-color: #D0BCFF;
+        box-shadow: 0 0 0 .2rem rgba(208,188,255,.3);
+    }
+
+    /* ── Totals card ───────────────────────────────────────────────────────── */
+    .totals-card {
+        background: #fff;
+        border: 1px solid #e9e3ff;
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    .totals-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 18px;
+        font-size: 13px;
+    }
+
+    .totals-row:not(:last-child) { border-bottom: 1px solid #f5f2ff; }
+
+    .totals-label { color: #4A4459; font-weight: 500; }
+    .totals-value { font-weight: 600; color: #222; }
+
+    .totals-divider {
+        height: 2px;
+        background: linear-gradient(90deg, #ede9fe, #4F378B, #ede9fe);
+        margin: 0;
+    }
+
+    .totals-total-row {
+        padding: 14px 18px;
+        background: #4F378B;
+    }
+
+    .totals-label-total {
+        font-size: 15px;
+        font-weight: 700;
+        color: #fff;
+    }
+
+    .totals-value-total {
+        font-size: 18px;
+        font-weight: 800;
+        color: #D0BCFF;
+    }
+
+    .totals-words-row {
+        display: flex;
+        align-items: flex-start;
+        gap: 7px;
+        padding: 10px 18px;
+        font-size: 12px;
+        color: #807c8b;
+        background: #f9f7ff;
+        border-top: 1px dashed #e9e3ff;
+        font-style: italic;
+        line-height: 1.5;
+    }
+
     /* ── Invoice list: filter bar ───────────────────────────────────────────── */
     .invoice-filter-bar {
         display: flex;

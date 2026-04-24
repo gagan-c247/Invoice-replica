@@ -1,237 +1,244 @@
 <div class="accordion-item active">
     <button type="button" class="accordion-header">
-        <span>Description</span>
-        <span class="icon iconify"
-              data-icon="material-symbols:expand-circle-down-outline-rounded"
-              style="font-size:25px;"></span>
+        <span class="d-flex align-items-center gap-2">
+            <span class="iconify" data-icon="mdi:format-list-bulleted" data-inline="false" style="font-size:18px;"></span>
+            Description
+        </span>
+        <span class="icon iconify" data-icon="material-symbols:expand-circle-down-outline-rounded" style="font-size:22px;"></span>
     </button>
 
-    <div class="accordion-body">
+    <div class="accordion-body p-0">
 
-        <div class="card border-0 shadow-sm rounded-4 p-4">
-
-            {{-- Header --}}
-            {{-- <div class="row g-2 fw-semibold text-white mb-3">
-
-                <div class="col-md-8">
-                    <div class="p-3 rounded-3" style="background:#8e7bb5;">
-                        Description <span class="text-danger">*</span>
-                    </div>
-                </div>
-
-                <div class="col-md-3">
-                    <div class="p-3 rounded-3 text-end" style="background:#8e7bb5;">
-                        Amount (USD) <span class="text-danger">*</span>
-                    </div>
-                </div>
-
-                <div class="col-md-1">
-                    <div class="p-3 rounded-3 text-center" style="background:#8e7bb5;">
-                        Action
-                    </div>
-                </div>
-
-            </div> --}}
-
-            {{-- Body --}}
-            <div id="lineItemsBody">
-
-                @php
-                    $oldItems = old('invoice_items');
-                    $items = $oldItems ?? ($invoice->invoice_items ?? []);
-                @endphp
-
-                @if(!empty($items) && count($items) > 0)
-
-                    @foreach($items as $index => $item)
-                    <div class="row g-2 mb-3 line-item-row align-items-start pb-3" style="{{ $loop->first ? '' : 'border-top:1px solid #dddddd' }}">
-                        <div class="col-md-1">
-                            <div class="line-item-index">
-                                <span>{{ $loop->iteration }}</span>
-                            </div>
-                        </div>
-                        {{-- Description --}}
-                        <div class="col-md-8">
-                            <textarea
-                                name="invoice_items[{{ $index }}][description]"
-                                class="form-control item-description item-description-{{ $index }}"
-                                id="item-description-{{ $index }}"
-                                rows="8"
-                                required>{{ $item['description'] ?? '' }}</textarea>
-
-                            @error("invoice_items.$index.description")
-                                <small class="text-danger">{{ $message }}</small>
-                            @enderror
-                        </div>
-
-                        {{-- Amount --}}
-                        <div class="col-md-2 input-wrapper-2">
-                            <div class="input-wrapper">
-                                <span class="prefix">$</span>
-                                <input type="text"
-                                    name="invoice_items[{{ $index }}][amount]"
-                                    value="{{ cleanAmount($item['amount'] ?? 0) }}"
-                                    class="form-control item-amount-1"
-                                    placeholder="Amount (USD)"
-                                    required>
-                            </div>
-
-                            @error("invoice_items.$index.item_amount")
-                                <small class="text-danger">{{ $message }}</small>
-                            @enderror
-                        </div>
-
-                        {{-- Action --}}
-                        <div class="col-md-1 pt-2">
-                            @if($loop->iteration > 1)
-                                <button type="button"
-                                    class="btn btn-sm btn-danger w-100"
-                                    onclick="removeLineItem(this)"
-                                    data-bs-toggle="tooltip"
-                                    title="Remove Description Row">
-                                    <span class="iconify"
-                                        data-icon="mdi:trash-can-outline"
-                                        style="font-size:18px;"></span>
-                                </button>
-                            @endif
-                        </div>
-
-                    </div>
-                    @endforeach
-
-                @else
-
-                {{-- Default Row --}}
-                <div class="row g-2 mb-3 line-item-row align-items-start">
-                    <div class="col-md-1">
-                        <div class="line-item-index">
-                            <span>1</span>
-                        </div>
-                    </div>
-                    <div class="col-md-8">
-                        <textarea
-                        name="invoice_items[0][description]"
-                        class="form-control item-description item-description-0"
-                        id="item-description-0"
-                        rows="8"
-                        required></textarea>
-                    </div>
-                    <div class="col-md-3 input-wrapper-2">
-                       <div class="input-wrapper">
-                           <span class="prefix">$</span>
-                           <input type="text" class="item-amount-1 form-control"
-                           name="invoice_items[0][amount]" placeholder="Amount (USD)">
-                       </div>
-                   </div>
-                    <div class="col-md-1"></div>
-                </div>
-
-                @endif
-
-            </div>
-
-            {{-- Controls --}}
-            <div class="row mt-4 align-items-center">
-
-                <div class="col-md-6">
-                    <label class="d-flex align-items-center gap-2 fw-semibold">
-                        <input type="checkbox"
-                               name="discount_allowed"
-                               id="discount_allowed" {{ old('discount_allowed', $invoice->discount ?? false) ? 'checked' : '' }}>
-
-                        Do you want to allow discount in the invoice?
-                    </label>
-                </div>
-
-                <div class="col-md-6">
-
-                    <button type="button"
-                            class="btn btn-secondary w-100"
-                            onclick="addLineItem()">
-                        Add New Description
-                    </button>
-
-                </div>
-
-            </div>
-
-            {{-- Summary --}}
-            <div class="row mt-4">
-                <div class="col-md-6"></div>
-                <div class="col-md-6">
-                    <div class="d-flex justify-content-between mb-2">
-                        <span>Subtotal</span>
-                        <span id="subtotalDisplay">{{ old('subtotal', $invoice->subtotal ?? '$0.00') }}</span>
-                        <input type="hidden" id="subtotal" name="subtotal" value="{{ old('subtotal', $invoice->subtotal ?? '') }}">
-                    </div>
-                </div>
-
-                <div class="col-md-6">
-                    <div class="discount-row" style="{{ old('discount_allowed', $invoice->discount ?? false) ? 'display:block;' : 'display:none;' }}">
-                        <div class="d-flex justify-content-between align-items-end">
-                            <span>Discount Note</span>
-                            <div class="ms-auto currency-field-discount" style="max-width:260px; width:100%;">
-                                <input
-                                    type="text"
-                                    name="discount_note"
-                                    id="discount_note"
-                                    class="form-control"
-                                    placeholder="Optional note about the discount"
-                                    value="{{ isset($invoice->discount_note) && $invoice->discount_note ? $invoice->discount_note : old('discount_note', '') }}"
-                                    {{  old('discount_allowed', $invoice->discount ?? false) ? '' : 'disabled' }}
-                                />
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-md-6">
-                    <div class="discount-row" style="{{ old('discount_allowed', $invoice->discount ?? false) ? 'display:block;' : 'display:none;' }}">
-                        <div class="d-flex justify-content-between align-items-center mb-2">
-                            <span>Discount (USD)</span>
-                            <div class="ms-auto currency-field-discount" style="max-width:160px; width:100%;">
-                                <div class="input-wrapper">
-                                    <span class="prefix">$</span>
-                                    <input
-                                        type="number"
-                                        id="discount"
-                                        name="discount"
-                                        class="amount-input form-control"
-                                        placeholder="0.00"
-                                        value="{{ isset($invoice->discount) && $invoice->discount ? formatAmount($invoice->discount) : old('discount', '') }}"
-                                        {{  old('discount_allowed', $invoice->discount ?? false) ? '' : 'disabled' }}
-                                    />
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="d-flex justify-content-between fw-bold fs-4 mt-3">
-                        <span>Total</span>
-                        <span id="totalDisplay"> ${{ old('total_amount', $invoice->total_amount ?? '$0.00') }}</span>
-                        <input type="hidden"
-                               id="total_amount"
-                               name="total_amount" value="{{ old('total_amount', formatAmount($invoice->total_amount ?? 0)) }}">
-                    </div>
-
-                </div>
-
-            </div>
-
-            {{-- Amount In Words --}}
-            <div class="mt-4">
-                The total amount in words:
-                <strong id="amountInWordsDisplay">
-                    {{ old('amount_in_words', $invoice->amount_in_words ?? 'Zero Dollars Only') }}
-                </strong>
-
-                <input type="hidden"
-                       id="amount_in_words"
-                       name="amount_in_words"
-                       value="{{ old('amount_in_words', $invoice->amount_in_words ?? '') }}">
-            </div>
-
+        {{-- ── Column header ─────────────────────────────────────────────── --}}
+        <div class="line-items-header">
+            <div class="li-col-idx">#</div>
+            <div class="li-col-desc">Description <span class="text-danger">*</span></div>
+            <div class="li-col-amount">Amount (USD) <span class="text-danger">*</span></div>
+            <div class="li-col-action"></div>
         </div>
 
-    </div>
+        {{-- ── Line item rows ─────────────────────────────────────────────── --}}
+        <div id="lineItemsBody" class="line-items-body">
+
+            @php
+                $oldItems = old('invoice_items');
+                $items    = $oldItems ?? ($invoice->invoice_items ?? []);
+            @endphp
+
+            @php
+                $oldItems = old('invoice_items');
+                $items    = $oldItems ?? ($invoice->invoice_items ?? []);
+                $hasItems = !empty($items) && count($items) > 0;
+                $totalRows = $hasItems ? count($items) : 1;
+            @endphp
+
+            @if($hasItems)
+                @foreach($items as $index => $item)
+                <div class="line-item-row{{ $loop->first ? '' : ' border-top' }}" data-row="{{ $index }}">
+
+                    <div class="li-col-idx">
+                        <span class="li-index-badge">{{ $loop->iteration }}</span>
+                    </div>
+
+                    <div class="li-col-desc">
+                        <textarea
+                            name="invoice_items[{{ $index }}][description]"
+                            class="form-control item-description item-description-{{ $index }}"
+                            id="item-description-{{ $index }}"
+                            rows="5"
+                            required>{{ $item['description'] ?? '' }}</textarea>
+                        @error("invoice_items.$index.description")
+                            <small class="text-danger d-block mt-1">{{ $message }}</small>
+                        @enderror
+                    </div>
+
+                    <div class="li-col-amount input-wrapper-2">
+                        <div class="li-amount-wrap">
+                            <span class="li-currency-prefix">$</span>
+                            <input type="text"
+                                   name="invoice_items[{{ $index }}][amount]"
+                                   value="{{ cleanAmount($item['amount'] ?? 0) }}"
+                                   class="form-control item-amount-1 li-amount-input"
+                                   placeholder="0.00"
+                                   required>
+                        </div>
+                        @error("invoice_items.$index.item_amount")
+                            <small class="text-danger d-block mt-1">{{ $message }}</small>
+                        @enderror
+                    </div>
+
+                    {{-- Delete button — always rendered; JS controls visibility --}}
+                    <div class="li-col-action">
+                        <button type="button"
+                                class="btn li-remove-btn"
+                                onclick="removeLineItem(this)"
+                                data-bs-toggle="tooltip"
+                                title="Remove this row"
+                                style="{{ $totalRows <= 1 ? 'visibility:hidden;' : '' }}">
+                            <span class="iconify" data-icon="mdi:trash-can-outline" data-inline="false" style="font-size:18px;"></span>
+                        </button>
+                    </div>
+
+                </div>
+                @endforeach
+            @else
+                {{-- Default first row --}}
+                <div class="line-item-row" data-row="0">
+                    <div class="li-col-idx">
+                        <span class="li-index-badge">1</span>
+                    </div>
+                    <div class="li-col-desc">
+                        <textarea
+                            name="invoice_items[0][description]"
+                            class="form-control item-description item-description-0"
+                            id="item-description-0"
+                            rows="5"
+                            required></textarea>
+                    </div>
+                    <div class="li-col-amount input-wrapper-2">
+                        <div class="li-amount-wrap">
+                            <span class="li-currency-prefix">$</span>
+                            <input type="text"
+                                   name="invoice_items[0][amount]"
+                                   class="form-control item-amount-1 li-amount-input"
+                                   placeholder="0.00">
+                        </div>
+                    </div>
+                    {{-- Always rendered; hidden when only 1 row --}}
+                    <div class="li-col-action">
+                        <button type="button"
+                                class="btn li-remove-btn"
+                                onclick="removeLineItem(this)"
+                                data-bs-toggle="tooltip"
+                                title="Remove this row"
+                                style="visibility:hidden;">
+                            <span class="iconify" data-icon="mdi:trash-can-outline" data-inline="false" style="font-size:18px;"></span>
+                        </button>
+                    </div>
+                </div>
+            @endif
+
+        </div>{{-- /#lineItemsBody --}}
+
+        {{-- ── Add row button ─────────────────────────────────────────────── --}}
+        <div class="line-items-footer">
+            <button type="button" class="btn li-add-btn" onclick="addLineItem()">
+                <span class="iconify" data-icon="mdi:plus-circle-outline" data-inline="false" style="font-size:18px;"></span>
+                Add Description
+            </button>
+        </div>
+
+        {{-- ══════════════════════════════════════════════════════════════════
+             SUMMARY + DISCOUNT SECTION
+        ══════════════════════════════════════════════════════════════════ --}}
+        <div class="invoice-summary-section">
+
+            {{-- Left: Discount toggle --}}
+            <div class="summary-left">
+                <div class="discount-toggle-card">
+                    <label class="discount-toggle-label" for="discount_allowed">
+                        <span class="toggle-switch">
+                            <input type="checkbox"
+                                   name="discount_allowed"
+                                   id="discount_allowed"
+                                   {{ old('discount_allowed', $invoice->discount ?? false) ? 'checked' : '' }}>
+                            <span class="toggle-slider"></span>
+                        </span>
+                        <span class="toggle-text">
+                            <span class="toggle-title">Apply Discount</span>
+                            <span class="toggle-hint">Enable to add a discount to the invoice</span>
+                        </span>
+                    </label>
+
+                    {{-- Discount fields — shown when toggle is ON --}}
+                    <div class="discount-fields discount-row"
+                         style="{{ old('discount_allowed', $invoice->discount ?? false) ? '' : 'display:none;' }}">
+
+                        <div class="discount-field-group mt-3">
+                            <label class="discount-field-label" for="discount_note">
+                                <span class="iconify" data-icon="mdi:note-text-outline" data-inline="false"></span>
+                                Discount Note
+                            </label>
+                            <input type="text"
+                                   name="discount_note"
+                                   id="discount_note"
+                                   class="form-control discount-input"
+                                   placeholder="e.g. Loyalty discount, Promotional offer…"
+                                   value="{{ isset($invoice->discount_note) && $invoice->discount_note ? $invoice->discount_note : old('discount_note', '') }}"
+                                   {{ old('discount_allowed', $invoice->discount ?? false) ? '' : 'disabled' }}>
+                        </div>
+
+                        <div class="discount-field-group mt-2">
+                            <label class="discount-field-label" for="discount">
+                                <span class="iconify" data-icon="mdi:tag-minus-outline" data-inline="false"></span>
+                                Discount Amount (USD)
+                            </label>
+                            <div class="li-amount-wrap">
+                                <span class="li-currency-prefix">$</span>
+                                <input type="number"
+                                       id="discount"
+                                       name="discount"
+                                       class="form-control li-amount-input amount-input"
+                                       placeholder="0.00"
+                                       step="0.01"
+                                       min="0"
+                                       value="{{ isset($invoice->discount) && $invoice->discount ? formatAmount($invoice->discount) : old('discount', '') }}"
+                                       {{ old('discount_allowed', $invoice->discount ?? false) ? '' : 'disabled' }}>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {{-- Right: Totals card --}}
+            <div class="summary-right">
+                <div class="totals-card">
+
+                    {{-- Subtotal --}}
+                    <div class="totals-row">
+                        <span class="totals-label">Subtotal</span>
+                        <span class="totals-value" id="subtotalDisplay">
+                            {{ old('subtotal', isset($invoice->subtotal) ? '$'.number_format($invoice->subtotal,2) : '$0.00') }}
+                        </span>
+                        <input type="hidden" id="subtotal" name="subtotal"
+                               value="{{ old('subtotal', $invoice->subtotal ?? '') }}">
+                    </div>
+
+                    {{-- Discount line (visible when active) --}}
+                    <div class="totals-row discount-row totals-discount-row"
+                         style="{{ old('discount_allowed', $invoice->discount ?? false) ? '' : 'display:none;' }}">
+                        <span class="totals-label" style="color: #EA3535;">Discount</span>
+                        <span class="totals-value discount-display" id="discountDisplay" style="color: #EA3535;">
+                            {{ isset($invoice->discount) && $invoice->discount ? '-$'.number_format($invoice->discount,2) : '-$0.00' }}
+                        </span>
+                    </div>
+
+                    <div class="totals-divider"></div>
+
+                    {{-- Total --}}
+                    <div class="totals-row totals-total-row">
+                        <span class="totals-label-total">Total</span>
+                        <span class="totals-value-total" id="totalDisplay">
+                            {{ old('total_amount', isset($invoice->total_amount) ? '$'.number_format($invoice->total_amount,2) : '$0.00') }}
+                        </span>
+                        <input type="hidden" id="total_amount" name="total_amount"
+                               value="{{ old('total_amount', formatAmount($invoice->total_amount ?? 0)) }}">
+                    </div>
+
+                    {{-- Amount in words --}}
+                    <div class="totals-words-row">
+                        <span class="iconify" data-icon="mdi:text-box-outline" data-inline="false" style="font-size:14px; flex-shrink:0;"></span>
+                        <span id="amountInWordsDisplay">
+                            {{ old('amount_in_words', $invoice->amount_in_words ?? 'Zero Dollars Only') }}
+                        </span>
+                        <input type="hidden" id="amount_in_words" name="amount_in_words"
+                               value="{{ old('amount_in_words', $invoice->amount_in_words ?? '') }}">
+                    </div>
+
+                </div>
+            </div>
+
+        </div>{{-- /.invoice-summary-section --}}
+
+    </div>{{-- /.accordion-body --}}
 </div>

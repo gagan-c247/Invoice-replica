@@ -214,11 +214,17 @@ $(document).ready(function () {
         // Discount Note handling
         if (discount > 0) {
             $('#discount_note').prop('disabled', false);
-            $('#discount_note').attr('placeholder', 'Enter discount note');
+            $('#discount_note').attr('placeholder', 'e.g. Loyalty discount, Promotional offer…');
         } else {
             $('#discount_note').val('');
             $('#discount_note').prop('disabled', true);
-            $('#discount_note').attr('placeholder', 'Add discount first');
+            $('#discount_note').attr('placeholder', 'Add discount amount first');
+        }
+
+        // Update the discount display value in the totals card
+        if ($('#discountDisplay').length) {
+            const discountNum = parseFloat(discount) || 0;
+            $('#discountDisplay').text(discountNum > 0 ? '-' + formatUSD(discountNum, true) : '-$0.00');
         }
 
         const amountInWordsSuffix = ' (excluding transaction charges)';
@@ -284,84 +290,84 @@ $(document).ready(function () {
     }
 
     // ===============================
+    // Show / hide delete buttons based on total row count.
+    // Visible when 2+ rows exist; hidden (visibility:hidden) when only 1 remains.
+    // ===============================
+    function refreshDeleteButtons() {
+        const rows = $('.line-item-row');
+        const count = rows.length;
+        rows.find('.li-remove-btn').css('visibility', count > 1 ? 'visible' : 'hidden');
+
+        // Re-number the index badges to stay sequential after any removal
+        rows.each(function (i) {
+            $(this).find('.li-index-badge').text(i + 1);
+        });
+    }
+
+    // ===============================
     // Add New Row Validation
     // ===============================
     window.addLineItem = function () {
 
-        let lastRow = $('.line-item-row').last();
+        const rowCount = $('.line-item-row').length;
+        const lastRow  = $('.line-item-row').last();
+        const desc     = editors[rowCount - 1]?.getData() ?? '';
+        const amount   = lastRow.find('.item-amount-1').val();
 
-        let rowCount = $('.line-item-row').length;
-        // let desc = lastRow.find('.item-description').val().trim();
-
-        let desc = editors[rowCount]?.getData();
-
-        let amount = lastRow.find('.item-amount-1').val();
-
-        if (desc === '' || amount === '') {
+        if (desc.trim() === '' || amount === '') {
             toastr.warning(
-                "Please fill in current amount and line item description before adding new row.",
-                "warning",
-                { iconClass: "warning", timeOut: 3000 }
+                'Please fill in the current description and amount before adding a new row.',
+                'Warning',
+                { iconClass: 'warning', timeOut: 3000 }
             );
             return;
         }
 
+        const newRow = `
+        <div class="line-item-row border-top" data-row="${rowCount}">
 
-     let newRow = `
-          <div class="row g-2 mb-3 line-item-row align-items-start" style="${rowCount > 1 ? 'border-top:1px solid #dddddd' : ''}">
-            <div class="col-md-1">
-                <div class="line-item-index">
-                    <span>${ rowCount + 1 }</span>
-                </div>
+            <div class="li-col-idx">
+                <span class="li-index-badge">${rowCount + 1}</span>
             </div>
-            <!-- Description -->
-            <div class="col-md-8">
+
+            <div class="li-col-desc">
                 <textarea
                     name="invoice_items[${rowCount}][description]"
                     class="form-control item-description item-description-${rowCount}"
                     id="item-description-${rowCount}"
-                    rows="8"
+                    rows="5"
                     required></textarea>
             </div>
 
-            <!-- Amount -->
-            <div class="col-md-2 input-wrapper-2">
-                <div class="input-wrapper">
-                    <span class="prefix">$</span>
+            <div class="li-col-amount input-wrapper-2">
+                <div class="li-amount-wrap">
+                    <span class="li-currency-prefix">$</span>
                     <input type="text"
                         id="amount-${rowCount}"
                         name="invoice_items[${rowCount}][amount]"
-                        class="form-control item-amount-1"
-                        placeholder="Amount (USD)"
+                        class="form-control item-amount-1 li-amount-input"
+                        placeholder="0.00"
                         required>
                 </div>
             </div>
 
-            <!-- Remove Button -->
-            <div class="col-md-1 pt-2">
+            <div class="li-col-action">
                 <button type="button"
-                    class="btn btn-sm btn-danger w-100"
+                    class="btn li-remove-btn"
                     onclick="removeLineItem(this)"
                     data-bs-toggle="tooltip"
-                    title="Remove Description Row">
-                    <span class="iconify"
-                        data-icon="mdi:trash-can-outline"
-                        style="font-size:18px;"></span>
+                    title="Remove this row">
+                    <span class="iconify" data-icon="mdi:trash-can-outline" data-inline="false" style="font-size:18px;"></span>
                 </button>
             </div>
 
-        </div>
-
-        `;
-
-        $editorID = `item-description-${rowCount}`;
+        </div>`;
 
         $('.line-item-row').last().after(newRow);
+        initializeCKEditor(`item-description-${rowCount}`);
+        $('[data-bs-toggle="tooltip"]').tooltip();
 
-        initializeCKEditor($editorID);
-
-         $('[data-bs-toggle="tooltip"]').tooltip();
-
+        refreshDeleteButtons();
         calculateTotals1();
     };
 
@@ -369,19 +375,19 @@ $(document).ready(function () {
     // Remove Row
     // ===============================
     window.removeLineItem = function (btn) {
-        console.log("Attempting to remove line item row...");
         if ($('.line-item-row').length > 1) {
             $('.tooltip').remove();
             $(btn).closest('.line-item-row').remove();
+            refreshDeleteButtons();
             calculateTotals1();
             $('[data-bs-toggle="tooltip"]').tooltip();
-        } else {
-            alert('At least one row required.');
         }
+        // When only 1 row remains the button is already invisible — nothing to do
     };
 
     // Initial Load
     calculateTotals1();
+    refreshDeleteButtons();   // show/hide delete buttons based on initial row count
 
     // Init on load
     toggleInvoiceType();
@@ -463,52 +469,41 @@ function loadClientData() {
 }
 
 /**
- * Generate invoice title: default "Invoice Month Year" or "{short_code} Invoice Month Year" when project selected
+ * Generate invoice title from selected project + invoice date.
+ * Updates: hidden input (#invoice_title), visible display input (#invoice_title_display),
+ * and the centred heading (#invoiceTitleHeading).
  */
 function generateInvoiceTitle() {
-    const projectSelect = document.getElementById('project_id');
+    const projectSelect    = document.getElementById('project_id');
     const invoiceDateInput = document.getElementById('invoice_date');
-    const invoiceTitleInput = document.getElementById('invoice_title');
-    const invoiceTitleDisplay = document.getElementById('invoiceTitleDisplay');
-    const invoiceTitleHeading = document.getElementById('invoiceTitleHeading');
+    const hiddenTitleInput = document.getElementById('invoice_title');         // submitted value
+    const displayTitleInput = document.getElementById('invoice_title_display'); // editable field
+    const titleHeading     = document.getElementById('invoiceTitleHeading');   // centred <h3>
 
-    if (!projectSelect || !invoiceDateInput || !invoiceTitleInput) {
-        return;
-    }
+    if (!projectSelect || !invoiceDateInput || !hiddenTitleInput) return;
 
-    const monthNames = ['January', 'February', 'March', 'April', 'May', 'June',
-        'July', 'August', 'September', 'October', 'November', 'December'];
+    const MONTH_NAMES = ['January','February','March','April','May','June',
+                         'July','August','September','October','November','December'];
 
     const invoiceDate = invoiceDateInput.value;
-    const date = invoiceDate
-        ? new Date(invoiceDate + 'T00:00:00')
-        : new Date();
-    const monthName = monthNames[date.getMonth()];
-    const year = date.getFullYear();
+    const date        = invoiceDate ? new Date(invoiceDate + 'T00:00:00') : new Date();
+    const monthName   = MONTH_NAMES[date.getMonth()];
+    const year        = date.getFullYear();
 
-    const selectedOption = projectSelect.options[projectSelect.selectedIndex];
-    const shortCode = selectedOption ? selectedOption.getAttribute('data-short-code') : null;
+    const titleText = 'Invoice - ' + monthName + ' ' + year;
 
-    let titleText = '';
-    if (shortCode && invoiceDate) {
-        titleText = /*shortCode +*/ ' Invoice - ' + monthName + ' ' + year;
-        invoiceTitleInput.value = titleText;
-    } else {
-        titleText = 'Invoice - ' + monthName + ' ' + year;
-        invoiceTitleInput.value = titleText;
-    }
+    // 1. Hidden input (submitted to server)
+    hiddenTitleInput.value = titleText;
 
-    // Update the centered display heading (always visible, same as input field)
-    if (invoiceTitleDisplay && invoiceTitleHeading) {
-        invoiceTitleHeading.textContent = titleText;
-        invoiceTitleDisplay.style.display = 'block';
-    }
+    // 2. Visible editable input on the right panel
+    if (displayTitleInput) displayTitleInput.value = titleText;
 
-    // Sync email subject to match invoice title (editable by user)
+    // 3. Centred heading above the meta section
+    if (titleHeading) titleHeading.textContent = titleText;
+
+    // 4. Sync email subject
     const emailSubjectInput = document.getElementById('email_subject');
-    if (emailSubjectInput) {
-        emailSubjectInput.value = invoiceTitleInput.value;
-    }
+    if (emailSubjectInput) emailSubjectInput.value = titleText;
 }
 
 /**
@@ -609,12 +604,13 @@ $(document).on('click', '.date-field', function () {
 
 
 $(document).on('change','#discount_allowed', function () {
-    // console.log('Discount allowed checkbox changed. Checked:', $(this).is(':checked'));
     if ($(this).is(':checked')) {
         $('.discount-row').show();
+        $('#discount').prop('disabled', false);
+        $('#discount_note').prop('disabled', false);
     } else {
-        $('#discount').val('');
-        $('#discount_note').val('');
+        $('#discount').val('').prop('disabled', true);
+        $('#discount_note').val('').prop('disabled', true);
         calculateTotals1();
         $('.discount-row').hide();
     }
