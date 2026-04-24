@@ -39,7 +39,7 @@
             </div>
 
             <!-- Month / Year filter row -->
-            <div class="col-12">
+            {{-- <div class="col-12">
                 <div class="invoice-filter-bar">
                     <div class="invoice-filter-label">
                         <span class="iconify" data-icon="mdi:filter-variant" data-inline="false"></span>
@@ -81,7 +81,7 @@
                         </button>
                     </div>
                 </div>
-            </div>
+            </div> --}}
 
             <x-admin.table>
                 <x-slot:head>
