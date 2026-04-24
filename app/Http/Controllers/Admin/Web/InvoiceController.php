@@ -360,7 +360,7 @@ class InvoiceController extends Controller
         $invoiceDate = isset($data['invoice_date']) ? Carbon::parse($data['invoice_date']) : now();
         $monthName = $invoiceDate->format('F'); // Full month name like "February"
         $year = $invoiceDate->format('Y'); // Full year like "2026"
-        $data['invoice_title'] = $project->short_code . ' Invoice ' . $monthName . ' ' . $year;
+        $data['invoice_title'] = /*$project->short_code . */' Invoice - ' . $monthName . ' ' . $year;
 
         // Email subject: use invoice title if not provided
         $data['email_subject'] = !empty($data['email_subject']) ? $data['email_subject'] : $data['invoice_title'];
