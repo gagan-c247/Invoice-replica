@@ -511,4 +511,5 @@
 
     .ck-editor__editable {
         min-height: 50px;
+        max-height: 100px;
     }
