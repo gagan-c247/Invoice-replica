@@ -36,7 +36,7 @@ class ProjectController extends Controller
 
     public function store(ProjectRequest $request) {
         $data = $request->validated();
-        $data['project_code'] = $this->genrateProjectCode();
+        $data['project_code'] = $this->generateProjectCode();
         $project = Project::create($data);
 
         if ($project) {
@@ -97,7 +97,7 @@ class ProjectController extends Controller
         ]);
     }
 
-    public function genrateProjectCode()
+    public function generateProjectCode()
     {
         $lastProject = Project::orderBy('id', 'desc')->first();
         if ($lastProject) {

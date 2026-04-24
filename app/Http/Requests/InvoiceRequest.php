@@ -34,9 +34,6 @@ class InvoiceRequest extends FormRequest
             'note'              => 'string|max:1000|nullable',
             'email_subject'     => 'nullable|string|max:255',
             'email_content'     => 'nullable|string',
-
-            'status'            => 'required|in:draft,sent,approved,paid',
-
             'is_recurring'      => 'boolean',
             'billing_day'       => 'nullable|integer|min:1|max:31',
 

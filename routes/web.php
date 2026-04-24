@@ -35,6 +35,7 @@ Route::middleware(AdminAuthMiddleware::class, 'auth', MultiFactorVerification::c
 
     // Client Routes
     Route::post('client/{id}/change-status', [ClientController::class, 'updateStatus']);
+    Route::post('/clients/global-store', [ClientController::class, 'globalStore'])->name('clients.global-store');
     Route::resource('clients', ClientController::class);
 
     Route::post('project/{id}/change-status', [ProjectController::class, 'updateStatus']);

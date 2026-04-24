@@ -51,7 +51,7 @@
 
         td {
             padding: 8px;
-            border-bottom: 1px solid #494949;
+            border-bottom: 1px solid #dddddd;
             vertical-align: top;
         }
 
@@ -109,6 +109,10 @@
             font-size: 17px !important;
         }
 
+        .bottom-border {
+            border-bottom: 1px solid #ddd !important;
+        }
+
     </style>
 </head>
 
@@ -135,7 +139,7 @@
         <tr class="td-class">
             <td width="60%">
                 <strong>Invoice Date :</strong> {{ $invoice->invoice_date->format('d.m.Y') }}<br><br>
-                <strong>Invoice To : <br>{{ $invoice->client_snapshot['organization_name'] ?? 'N/A' }}</strong><br>
+                <strong>Invoice To : {{ $invoice->client_snapshot['organization_name'] ?? 'N/A' }}</strong><br>
                 {!! isset($invoice->client_snapshot['address']) && !empty($invoice->client_snapshot['address']) ?  '<b>Address :</b> '. $invoice->client_snapshot['address'].'<br>' : '' !!}
                 {!! isset($invoice->client_snapshot['email']) && !empty($invoice->client_snapshot['email']) ?  '<b>Email :</b> '. $invoice->client_snapshot['email'].'<br>' : '' !!}
                 {!! isset($invoice->client_snapshot['phone']) && !empty($invoice->client_snapshot['phone']) ?  '<b>Phone :</b> '. $invoice->client_snapshot['phone'].'<br>' : '' !!}
@@ -153,7 +157,13 @@
     </table>
 
     <!-- Items -->
-    <table class="mt-20">
+    @php
+        $items = $invoice->invoice_items;
+        $rowCount = count($items);
+        $minRows = 5; // adjust based on your design
+    @endphp
+
+    <table class="mt-20" style="border-collapse: collapse;" cellpadding="8" width="100%">
         <thead>
             <tr>
                 <th width="10%" class="center">S.No</th>
@@ -163,27 +173,38 @@
         </thead>
 
         <tbody>
-        @foreach($invoice->invoice_items as $item)
-            <tr>
-                <td class="center">{{ $loop->iteration }}</td>
-                <td class="item-desc">
-                    {{ $item['description'] }}
-                </td>
-
-                <td class="right">
-                    ${{ number_format($item['amount'], 2) }}
-                </td>
-            </tr>
-        @endforeach
+            @foreach($items as $item)
+                <tr>
+                    <td class="center" style="vertical-align: middle;">
+                        {!! $loop->count == 1 ? '<br><br>' : '' !!}
+                        {{ $loop->iteration }}
+                    </td>
+                    <td class="item-desc" style="vertical-align: middle;">
+                        @if(Str::length($item['description']) > 100)
+                            {!! $item['description'] !!}
+                        @elseif( $loop->count == 1 && Str::length($item['description']) <= 100)
+                        <span class="d-none"><br><br></span>
+                            {!! ($item['description']) !!} <span class="d-none"><br><br></span>
+                        @else
+                            {!! ($item['description']) !!}
+                        @endif
+                        {{-- {!! Str::length($item['description']) !!} --}}
+                    </td>
+                    <td class="right" style="vertical-align: middle;">
+                        {!! $loop->count == 1 ? '<br><br>' : '' !!}
+                        ${{ number_format($item['amount'], 2) }}
+                    </td>
+                </tr>
+            @endforeach
         </tbody>
     </table>
 
     <!-- Summary -->
     <table class="mt-20 summary">
-        <tr class="font-15">
+        <tr class="font-15" style="margin-bottom: 1px solid #000">
             <td width="20%"></td>
-            <td width="50%" class="center font-15">Subtotal (USD)</td>
-            <td width="30%" class="right font-15">
+            <td width="50%" class="center font-15 bottom-border" style="border-bottom: 1px solid #dddddd;">Subtotal (USD)</td>
+            <td width="30%" class="right font-15 bottom-border" style="border-bottom: 1px solid #dddddd;">
                 ${{ number_format($invoice->subtotal, 2) }}
             </td>
         </tr>
@@ -191,9 +212,9 @@
         <?php if($invoice->discount > 0) { ?>
              <tr class="font-15">
                 <td width="20%"></td>
-                <td width="50%" class="center font-15">Discount (USD)</td>
-                <td class="right font-15">
-                     {{ number_format($invoice->discount, 2) }}
+                <td width="50%" class="center font-15 bottom-border" style="border-bottom: 1px solid #dddddd;">Discount (USD)</td>
+                <td class="right font-15 bottom-border" style="border-bottom: 1px solid #dddddd;">
+                     {{ '$'.number_format($invoice->discount, 2) }}
                 </td>
             </tr>
         <?php } ?>

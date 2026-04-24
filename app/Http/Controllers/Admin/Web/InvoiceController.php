@@ -114,18 +114,25 @@ class InvoiceController extends Controller
         $data['client_snapshot'] = Client::find($project->client_id);
         $data['client_id'] = $project->client_id;
 
+
+
         // Generate invoice title: short_code + " Invoice " + month name + year
         $invoiceDate = isset($data['invoice_date']) ? Carbon::parse($data['invoice_date']) : now();
         $monthName = $invoiceDate->format('F'); // Full month name like "February"
         $year = $invoiceDate->format('Y'); // Full year like "2026"
         $data['invoice_title'] = $project->short_code . ' Invoice ' . $monthName . ' ' . $year;
 
+
+        $recurringData = $this->recurringLogic($request);
+        $data['recurrence']  = $recurringData['recurrence'];
+        $data['next_recurring_date'] = $recurringData['billable_date'];
+
         $invoice = Invoice::findOrFail($id);
 
-        if ($data['status'] == 'approved') {
-            $data['approved_at'] = now();
-            $data['approved_by'] = auth()->id();
-        }
+        // if ($data['status'] == 'approved') {
+        //     $data['approved_at'] = now();
+        //     $data['approved_by'] = auth()->id();
+        // }
         $invoice->update($data);
 
         if (isset($request['save_and_preview']) && $request['save_and_preview'] == 'save_and_preview') {
@@ -204,6 +211,13 @@ class InvoiceController extends Controller
             'bankInformation'
         ))->render();
         // return $html;
+
+        // return view('admin.invoice.pdf.template', compact(
+        //     'invoice',
+        //     'company',
+        //     'client',
+        //     'bankInformation'
+        // ));
         // Ensure mPDF temp directory exists
         $tempDir = storage_path('mpdf');
         if (! File::isDirectory($tempDir)) {
@@ -320,9 +334,13 @@ class InvoiceController extends Controller
 
     /**
      * Store the invoice from the PDF-style form
+     *
+     * InvoiceRequest
+     *
      */
     public function storeForm(InvoiceRequest $request)
     {
+        // return $request->all();
         $data = $request->validated();
         $data['bank_snapshot'] = $bank = Bank::orderByDesc('id')->first();
         $data['bank_account_id'] = $bank->id;
@@ -330,6 +348,10 @@ class InvoiceController extends Controller
         $data['client_snapshot'] = Client::find($project->client_id);
         $data['client_id'] = $project->client_id;
         $data['invoice_number'] = Invoice::generateInvoiceNumber();
+
+        $recurringData = $this->recurringLogic($request);
+        $data['recurrence']  = $recurringData['recurrence'];
+        $data['next_recurring_date'] = $recurringData['billable_date'];
 
         // SAC code from bank (settings); default 998314 if not set
         $data['sac_code'] = $bank->sac_code ?? ($data['sac_code'] ?? '998314');
@@ -358,6 +380,66 @@ class InvoiceController extends Controller
                 ->withInput()
                 ->withErrors(['error' => __('invoice.create_failed', ['attribute' => 'Invoice'])]);
         }
+    }
+
+    private function recurringLogic(Request $request) : array {
+        $recurrence = [];
+        $billableDate = null;
+        switch ($request->interval) {
+
+            case 'weekly':
+                $recurrence = [
+                    'type' => 'weekly',
+                    'week_day' => $request->week_day,
+                ];
+
+                // set next occurrence as billable_date
+                $billableDate = now()->next($request->week_day)->format('Y-m-d');
+                break;
+
+            case 'monthly':
+                $recurrence = [
+                    'type' => 'monthly',
+                    'day' => $request->monthly_date,
+                ];
+                $day = (int) min($request->monthly_date, now()->daysInMonth);
+                $billableDate = now()->day($day)->format('Y-m-d');
+
+                if (now()->gte($billableDate)) {
+                    $day = (int) min($request->monthly_date, now()->copy()->addMonth()->daysInMonth);
+                    $billableDate = now()->addMonthNoOverflow()
+                        ->day($day)
+                        ->format('Y-m-d');
+                }
+
+                break;
+
+            case 'yearly':
+                $recurrence = [
+                    'type' => 'yearly',
+                    'month' => (int) $request->yearly_month,
+                    'day' => (int) $request->yearly_date,
+                ];
+
+                $year = now()->year;
+                $day = min($request->yearly_date, \Carbon\Carbon::create($year, $request->yearly_month)->daysInMonth);
+
+                $billableDate = \Carbon\Carbon::create($year, $request->yearly_month, $day);
+
+                if ($billableDate->lte(now())) {
+                    $year++;
+                    $day = min($request->yearly_date, \Carbon\Carbon::create($year, $request->yearly_month)->daysInMonth);
+                    $billableDate = \Carbon\Carbon::create($year, $request->yearly_month, $day);
+                }
+
+                $billableDate = $billableDate->format('Y-m-d');
+                break;
+        }
+        return [
+            'recurrence' => $recurrence,
+            'billable_date' => $billableDate
+        ];
+
     }
 
 }

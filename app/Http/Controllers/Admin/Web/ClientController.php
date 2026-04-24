@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Admin\Web;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ClientRequest;
 use App\Models\Client;
+use App\Models\Project;
 use Illuminate\Http\Request;
+use App\Http\Controllers\Admin\Web\ProjectController;
 
 class ClientController extends Controller
 {
@@ -97,4 +99,43 @@ class ClientController extends Controller
             'new_status' => $client->status
         ]);
     }
+
+    public function globalStore(Request $request)
+    {
+        try {
+            // Validation
+            $validated = $request->validate([
+                'project_name'      => 'required|string|max:255',
+                'organization_name' => 'required|string|max:255',
+                'address'           => 'required|string',
+            ]);
+
+            // Store data
+            $client = Client::create([
+                'organization_name' => $validated['organization_name'],
+                'address'           => $validated['address'],
+            ]);
+
+            Project::create([
+                'project_name'      => $validated['project_name'],
+                'client_id' => $client->id,
+                'project_code' => (new ProjectController)->generateProjectCode(),
+                'short_code' => 'Testing'
+            ]);
+
+            return response()->json([
+                'status'  => true,
+                'message' => 'Project added successfully',
+                'data'    => Project::latest()->first(),
+                'clientData' => Client::get()->keyBy('id')->toArray()
+            ]);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'status'  => false,
+                'message' => $e->getMessage()
+            ], 500);
+        }
+    }
+
 }

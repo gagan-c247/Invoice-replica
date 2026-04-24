@@ -3,6 +3,15 @@ let itemIndex = 1;
 
 $(document).ready(function() {
     console.log("Invoice Form JS loaded");
+    // console.log($('.line-item-row').length);
+
+    $('#lineItemsBody .line-item-row').each(function (index) {
+        let editorID = `item-description-${index}`;
+        // console.log("Initializing CKEditor for:", editorID);
+        // console.log(index);
+
+        initializeCKEditor(editorID);
+    });
 
     var tooltipTriggerList = [].slice.call(
         document.querySelectorAll('[data-bs-toggle="tooltip"]')
@@ -60,17 +69,19 @@ $(document).ready(function() {
     $('#invoice_type').on('change', function() {
         if ($(this).val() === 'recurring') {
             $('#interval_wrapper').show();
+            $('#billable_date_wrapper').show();
             $('#interval').prop('required', true);
         } else {
             $('#interval_wrapper').hide();
+            $('#billable_date_wrapper').hide();
             $('#interval').prop('required', false);
         }
     });
 
     // Initialize calculations
-    if(editable == '1') {
-        calculateTotals();
-    }
+    // if(editable == '1') {
+    //     calculateTotals1();
+    // }
 
     // Generate invoice title on page load if project and date are set
     setTimeout(function() {
@@ -109,12 +120,22 @@ $(document).ready(function () {
     });
 
     $(document).on('keydown', '.item-amount-1, #discount', function (e) {
-         // Allow: backspace, delete, tab, escape, enter, arrows
+
+        // Allow: backspace, delete, tab, escape, enter, arrows
         let allowedKeys = [8, 9, 13, 27, 46, 37, 38, 39, 40];
 
         if (allowedKeys.includes(e.which)) {
             return;
         }
+
+        let value = $(this).val();
+
+        if (value && value.toString().length >= 8) {
+            e.preventDefault();
+        }
+
+
+
 
         // Allow numbers (0-9 top row)
         if (e.which >= 48 && e.which <= 57) {
@@ -152,9 +173,10 @@ $(document).ready(function () {
         subtotal = parseFloat(subtotal).toFixed(2);
 
         $('#subtotal').val(subtotal);
-        $('#subtotalDisplay').text(subtotal);
+        $('#subtotalDisplay').text(formatUSD(subtotal, true));
 
-        let discount = parseFloat($('#discount').val()) || 0;
+        let discount = formatAmount($('#discount').val());
+        discount = discount.replace(/[^0-9.]/g, '');
 
         // If subtotal zero then no discount
         if (parseFloat(subtotal) <= 0) {
@@ -176,17 +198,18 @@ $(document).ready(function () {
             discount = 0;
             // show only once after user actually touched discount
             if ($('#discount').data('changed') === true) {
-                alert('Discount cannot be greater than or equal to subtotal.');
+                toastr.warning('Discount cannot be greater than or equal to subtotal.', 'Warning', { iconClass: "warning", timeOut: 3000 });
             }
         } else {
             $('#discount').removeClass('is-invalid');
         }
         console.log(discount);
+        // alert( subtotal, discount);
 
-        let total = (subtotal - discount).toFixed(2);
+        const total = (subtotal - discount).toFixed(2);
 
         $('#total_amount').val(total);
-        $('#totalDisplay').text(total);
+        $('#totalDisplay').text(formatUSD(total,true));
 
         // Discount Note handling
         if (discount > 0) {
@@ -197,7 +220,68 @@ $(document).ready(function () {
             $('#discount_note').prop('disabled', true);
             $('#discount_note').attr('placeholder', 'Add discount first');
         }
+
+        const amountInWordsSuffix = ' (excluding transaction charges)';
+        const amountInWordsDisplay = document.getElementById('amountInWordsDisplay');
+        const amountInWordsInput = document.getElementById('amount_in_words');
+        // const numberToWords = total;
+
+        // Convert to words
+        if (typeof numberToWords !== 'undefined' && amountInWordsDisplay && amountInWordsInput) {
+            const totalRounded = Math.round(total);
+            const words = numberToWords.toWords(totalRounded)
+                .replace(/-/g, ' ')  // remove hyphen
+                .replace(/,/g, ' ')  // remove comma
+                .replace(/\b\w/g, char => char.toUpperCase())  + ' Dollars Only' + amountInWordsSuffix;
+
+            amountInWordsDisplay.textContent = words;
+            amountInWordsInput.value = words;
+
+        } else {
+            const zeroWords = 'Zero Dollars Only' + amountInWordsSuffix;
+            if (amountInWordsDisplay) amountInWordsDisplay.textContent = zeroWords;
+            if (amountInWordsInput) amountInWordsInput.value = zeroWords;
+        }
     };
+
+
+    function formatUSD(value, withSymbol = true) {
+        if (!value) return '';
+        console.log("Formatting value:", value);
+        // remove anything except numbers & dot
+        let cleaned = value.toString().replace(/[^0-9.]/g, '');
+
+        if (cleaned === '' || isNaN(cleaned)) return '';
+
+        let number = parseFloat(cleaned);
+
+        return number.toLocaleString('en-US', {
+            style: withSymbol ? 'currency' : 'decimal',
+            currency: 'USD',
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+    }
+
+    function formatAmount(value, withSymbol = false) {
+        if (!value) return '';
+
+        // clean value
+        let cleaned = value.toString().replace(/[^0-9.]/g, '');
+
+        if (cleaned === '' || isNaN(cleaned)) return '';
+
+        let number = parseFloat(cleaned);
+
+        let isInteger = Number.isInteger(number);
+
+        let formatted = number.toLocaleString('en-US', {
+            minimumFractionDigits: isInteger ? 0 : 2,
+            maximumFractionDigits: 2
+        });
+
+        return withSymbol ? `$${formatted}` : formatted;
+    }
 
     // ===============================
     // Add New Row Validation
@@ -206,62 +290,96 @@ $(document).ready(function () {
 
         let lastRow = $('.line-item-row').last();
 
-        let desc = lastRow.find('.item-description').val().trim();
+        let rowCount = $('.line-item-row').length;
+        // let desc = lastRow.find('.item-description').val().trim();
+
+        let desc = editors[rowCount]?.getData();
+
         let amount = lastRow.find('.item-amount-1').val();
 
         if (desc === '' || amount === '') {
-            alert('Please fill current row first.');
+            toastr.warning(
+                "Please fill in current amount and line item description before adding new row.",
+                "warning",
+                { iconClass: "warning", timeOut: 3000 }
+            );
             return;
         }
 
-        let rowCount = $('.line-item-row').length;
 
-        let newRow = `
-            <tr class="line-item-row">
-                <td style="padding:8px; border-bottom:1px solid #eee;">
-                    <input type="text"
-                        name="invoice_items[${rowCount}][description]"
-                        class="form-control item-description"
-                        required>
-                </td>
+     let newRow = `
+            <div class="row g-2 mb-3 line-item-row align-items-start" style=" ${rowCount > 1 ? 'border-top:1px solid #dddddd' : '' }">
 
-                <td style="padding:8px; border-bottom:1px solid #eee;">
-                    <input type="number"
-                        name="invoice_items[${rowCount}][amount]"
-                        class="form-control item-amount-1"
-                        style="text-align:right;"
-                        required>
-                </td>
+                <!-- Line Item Index -->
+                <div class="col-md-2">
+                    <div class="line-item-index">
+                        <span>Line Item : ${rowCount + 1}</span>
+                    </div>
+                </div>
 
-               <td style="padding: 8px; border-bottom: 1px solid #eee; vertical-align: middle; text-align: center; width: 50px;">
-                <button type="button"
-                        class="btn btn-sm btn-danger"
+                <!-- Amount Field with Prefix -->
+                <div class="col-md-4">
+                    <div class="input-wrapper">
+                        <span class="prefix">$</span>
+                        <input type="text"
+                            id="amount-${rowCount}"
+                            name="invoice_items[${rowCount}][amount]"
+                            class="form-control item-amount-1"
+                            placeholder="Amount (USD)"
+                            required>
+                    </div>
+                </div>
+
+                <!-- Empty Space -->
+                <div class="col-md-4"></div>
+
+                <!-- Remove Button -->
+                <div class="col-md-2" style="margin-top: 25px;">
+                    <button type="button"
+                        class="btn btn-sm btn-danger w-100"
                         onclick="removeLineItem(this)"
                         data-bs-toggle="tooltip"
-                        title="Remove Description Raw">
-                    <span class="iconify" data-icon="mdi:trash-can-outline" data-inline="false" style="font-size: 18px;"></span>
-                </button>
-            </td>
-            </tr>
+                        title="Remove Description Row">
+                        <span class="iconify"
+                            data-icon="mdi:trash-can-outline"
+                            style="font-size:18px;"></span>
+                    </button>
+                </div>
+
+                <!-- Description -->
+                <div class="col-md-12">
+                    <textarea
+                        name="invoice_items[${rowCount}][description]"
+                        class="form-control item-description item-description-${rowCount}"
+                        id="item-description-${rowCount}"
+                        rows="8"
+                        required></textarea>
+                </div>
+
+            </div>
+
         `;
 
+        $editorID = `item-description-${rowCount}`;
+
         $('.line-item-row').last().after(newRow);
+
+        initializeCKEditor($editorID);
 
          $('[data-bs-toggle="tooltip"]').tooltip();
 
         calculateTotals1();
     };
 
-
     // ===============================
     // Remove Row
     // ===============================
     window.removeLineItem = function (btn) {
-
+        console.log("Attempting to remove line item row...");
         if ($('.line-item-row').length > 1) {
             $('.tooltip').remove();
-            $(btn).closest('tr').remove();
-            calculateTotals();
+            $(btn).closest('.line-item-row').remove();
+            calculateTotals1();
             $('[data-bs-toggle="tooltip"]').tooltip();
         } else {
             alert('At least one row required.');
@@ -269,9 +387,51 @@ $(document).ready(function () {
     };
 
     // Initial Load
-    calculateTotals();
+    calculateTotals1();
 
+    // Init on load
+    toggleInvoiceType();
+    toggleIntervalFields();
 });
+
+    function toggleInvoiceType() {
+        let type = $('#invoice_type').val();
+
+        if (type === 'recurring') {
+            $('#interval_wrapper').show();
+            $('#billing_dynamic_wrapper').show();
+        } else {
+            $('#interval_wrapper').hide();
+            $('#billing_dynamic_wrapper').hide();
+        }
+    }
+
+    function toggleIntervalFields() {
+        let interval = $('#interval').val();
+
+        // Hide all
+        $('#weekly_section, #monthly_section, #yearly_section').addClass('d-none');
+
+        if (interval === 'weekly') {
+            $('#weekly_section').removeClass('d-none');
+        }
+        else if (interval === 'monthly') {
+            $('#monthly_section').removeClass('d-none');
+        }
+        else if (interval === 'yearly') {
+            $('#yearly_section').removeClass('d-none');
+        }
+    }
+
+        // Events
+    $('#invoice_type').on('change', function () {
+        toggleInvoiceType();
+    });
+
+    $('#interval').on('change', function () {
+        toggleIntervalFields();
+    });
+
 
 
 /**
@@ -281,8 +441,8 @@ function loadClientData() {
     const projectId = $('#project_id').val();
     const selectedOption = $('#project_id option:selected');
     const clientId = selectedOption.data('client-id');
-    const emailContentTemplate  = editorInstance.getData();
-
+    console.log("Selected project ID:", projectId, "Client ID:", clientId);
+    const emailContentTemplate  = editors[0]?.getData();
 
     if (!clientId || !clientsData || !clientsData[clientId]) {
         $('#clientDetails').hide();
@@ -293,7 +453,7 @@ function loadClientData() {
     const client = clientsData[clientId];
 
     const updatedEmailContentTemplate = emailContentTemplate.replace('[Client Name]', client.organization_name || '');
-    editorInstance.setData(updatedEmailContentTemplate);
+    editors[0].setData(updatedEmailContentTemplate);
 
     // Populate client details
     $('#clientName').text(client.organization_name || '');
@@ -337,10 +497,10 @@ function generateInvoiceTitle() {
 
     let titleText = '';
     if (shortCode && invoiceDate) {
-        titleText = shortCode + ' Invoice ' + monthName + ' ' + year;
+        titleText = /*shortCode +*/ ' Invoice - ' + monthName + ' ' + year;
         invoiceTitleInput.value = titleText;
     } else {
-        titleText = 'Invoice ' + monthName + ' ' + year;
+        titleText = 'Invoice - ' + monthName + ' ' + year;
         invoiceTitleInput.value = titleText;
     }
 
@@ -356,259 +516,6 @@ function generateInvoiceTitle() {
         emailSubjectInput.value = invoiceTitleInput.value;
     }
 }
-
-/**
- * Add a new line item row
- */
-function addLineItem() {
-    return;
-    const tableBody = document.getElementById('lineItemsBody');
-
-    const row = `
-        <tr class="line-item-row">
-            <td style="padding: 8px; border-bottom: 1px solid #eee; vertical-align: top;">
-                <input type="text"
-                       name="invoice_items[${itemIndex}][description]"
-                       class="form-control item-description"
-                       required
-                       />
-            </td>
-            <td style="padding: 8px; border-bottom: 1px solid #eee; vertical-align: top; text-align: right;">
-                <input type="number"
-                       step="0.01"
-                       name="invoice_items[${itemIndex}][amount]"
-                       class="form-control item-amount"
-                       required
-                       onkeyup="calculateTotals()"
-                       style="text-align: right; width: 100%;">
-            </td>
-            <td style="padding: 8px; border-bottom: 1px solid #eee; vertical-align: middle; text-align: center; width: 50px;">
-                <button type="button"
-                        class="btn btn-sm btn-danger"
-                        onclick="removeLineItem(this)"
-                        data-bs-toggle="tooltip"
-                        title="Remove Description Raw"
-                        style="padding: 6px 10px; font-size: 14px; background: #dc3545; border: 1px solid #dc3545; color: #fff; border-radius: 4px; cursor: pointer; transition: all 0.3s; min-width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center;"
-                        onmouseover="this.style.background='#c82333'; this.style.borderColor='#c82333';"
-                        onmouseout="this.style.background='#dc3545'; this.style.borderColor='#dc3545';">
-                    <span class="iconify" data-icon="material-symbols:check-indeterminate-small-rounded" data-inline="false" style="font-size: 18px;"></span>
-                </button>
-            </td>
-        </tr>
-    `;
-
-    tableBody.insertAdjacentHTML('beforeend', row);
-
-    // Initialize Bootstrap tooltip for the newly added remove button
-    const newRow = tableBody.lastElementChild;
-    const newRemoveButton = newRow.querySelector('[data-bs-toggle="tooltip"]');
-    if (newRemoveButton && typeof bootstrap !== 'undefined') {
-        new bootstrap.Tooltip(newRemoveButton);
-    }
-
-    itemIndex++;
-}
-
-/**
- * Remove a line item row
- */
-function removeLineItem(btn) {
-    const row = $(btn).closest('tr');
-    const tbody = document.getElementById('lineItemsBody');
-
-    // Don't allow removing the last row
-    if (tbody.children.length > 1) {
-        row.find('[data-bs-toggle="tooltip"]').tooltip('dispose');
-        row.remove();
-        calculateTotals();
-    } else {
-        toastr.error(
-            'At least one line item is required.',
-            "Error",
-            { iconClass: "error", timeOut: 3000 }
-        );
-
-    }
-}
-
-/**
- * Calculate totals (subtotal, discount, total, amount in words)
- */
-function calculateTotals(functionRepeat = 0) {
-
-    return;
-    if(functionRepeat > 1) {
-        console.log("returning false");
-
-        return 0;
-    }
-    let subtotal = 0;
-
-    // Calculate subtotal from all line items
-    // document.querySelectorAll('.item-amount').forEach(input => {
-    //     const amount = parseFloat(input.value) || 0;
-    //     subtotal += amount;
-    // });
-    document.querySelectorAll('.item-amount').forEach(input => {
-        let value = input.value;
-
-        //sanitize decimal input
-        // value = value.replace(/[^0-9]/g, '');
-
-        // const parts = value.split('.');
-        // if (parts.length > 2) {
-        //     value = parts[0] + '.' + parts[1];
-        // }
-
-        input.value = value; // update cleaned value
-
-        const amount = parseFloat(value) || 0;
-        subtotal += amount;
-    });
-
-
-
-    // Get discount
-    const discountField = document.getElementById('discount');
-    const discountNoteInput = document.getElementById('discount_note');
-    let discount;
-    console.log("Calculating totals... Subtotal:", subtotal, "Discount Field Value:", discountField ? discountField.value : 'N/A');
-    if(discountField) {
-        discount = parseFloat(discountField.value) || 0;
-    }else{
-        discount = null;
-    }
-
-    // Calculate total
-    const total = Math.round(Math.max(0, subtotal - discount));
-
-    // Update display fields
-    const subtotalDisplay = document.getElementById('subtotalDisplay');
-    const subtotalInput = document.getElementById('subtotal');
-    const discountDisplay = document.getElementById('discountDisplay');
-    const discountRow = document.getElementById('discountRow');
-    const totalDisplay = document.getElementById('totalDisplay');
-    const totalInput = document.getElementById('total_amount');
-    const amountInWordsDisplay = document.getElementById('amountInWordsDisplay');
-    const amountInWordsInput = document.getElementById('amount_in_words');
-
-    if (subtotalDisplay) subtotalDisplay.textContent = subtotal.toFixed(2);
-    if (subtotalInput) subtotalInput.value = subtotal.toFixed(2);
-
-    if (discount > 0) {
-        if (discountDisplay) discountDisplay.textContent = discount.toFixed(2);
-        if (discountRow) discountRow.style.display = '';
-    } else {
-        if (discountRow) discountRow.style.display = 'none';
-    }
-
-
-    if (total == 0 && discount == 0) {
-        console.log("Calculating totals on page load... else part");
-
-        // alert('Discount cannot be greater than or equal to the total amount.');
-        swal(
-            'Error!',
-            'Discount cannot be greater than or equal to the total amount!',
-            'error'
-        );
-        // Reset discount
-        discountField.value = '';
-        discountNoteInput.value = '';
-        discountNoteInput.setAttribute('disabled', true);
-        functionRepeat++;
-        calculateTotals(functionRepeat); // Recalculate totals after resetting discount
-        return; // stop further calculation
-    }
-
-
-    if (totalDisplay) totalDisplay.textContent = Math.round(total).toLocaleString();
-    if (totalInput) totalInput.value = total.toFixed(2);
-
-
-
-
-    const amountInWordsSuffix = ' (excluding transaction charges)';
-    // Convert to words
-    if (typeof numberToWords !== 'undefined' && amountInWordsDisplay && amountInWordsInput) {
-        const totalRounded = Math.round(total);
-        const words = numberToWords.toWords(totalRounded)
-            .replace(/-/g, ' ')  // remove hyphen
-            .replace(/,/g, ' ')  // remove comma
-            .replace(/\b\w/g, char => char.toUpperCase())  + ' Dollars Only' + amountInWordsSuffix;
-
-        amountInWordsDisplay.textContent = words;
-        amountInWordsInput.value = words;
-
-        console.log("Amount in words updated:", words);
-    } else {
-        const zeroWords = 'Zero Dollars Only' + amountInWordsSuffix;
-        if (amountInWordsDisplay) amountInWordsDisplay.textContent = zeroWords;
-        if (amountInWordsInput) amountInWordsInput.value = zeroWords;
-    }
-
-      //  Rule 1: Prevent discount if total is 0
-    if (total <= 0) {
-        discountField.value = '';
-        discountField.setAttribute('disabled', true);
-        discountNoteInput.value = '';
-        discountNoteInput.setAttribute('disabled', true);
-        return;
-    } else {
-        discountField.removeAttribute('disabled');
-    }
-
-    // Rule 2: If discount is empty or 0 → disable note
-    if (!discount || discount <= 0) {
-        discountNoteInput.value = '';
-        discountNoteInput.setAttribute('disabled', true);
-    } else {
-        discountNoteInput.removeAttribute('disabled');
-    }
-
-
-
-
-}
-
-document.addEventListener('DOMContentLoaded', function () {
-    // alert("Document loaded, calculating totals...");
-    // calculateTotals();
-
-    console.log("Calculating totals on page load...");
-    let subtotal = 0;
-
-    // Calculate subtotal from all line items
-    document.querySelectorAll('.item-amount').forEach(input => {
-        const amount = parseFloat(input.value) || 0;
-        subtotal += amount;
-    });
-
-
-    // Get discount
-    let discountField = document.getElementById('discount') || 0;
-    const discountNoteInput = document.getElementById('discount_note');
-    const discount = Math.round(discountField) || 0;
-    const total = Math.max(0, subtotal - discount);;
-    //  Rule 1: Prevent discount if total is 0
-    if (total <= 0) {
-        discountField.value = '';
-        discountField.setAttribute('disabled', true);
-        discountNoteInput.value = '';
-        discountNoteInput.setAttribute('disabled', true);
-        return;
-    } else {
-        discountField.removeAttribute('disabled');
-    }
-
-    // Rule 2: If discount is empty or 0 → disable note
-    if (!discount || discount <= 0) {
-        discountNoteInput.value = '';
-        discountNoteInput.setAttribute('disabled', true);
-    } else {
-        discountNoteInput.removeAttribute('disabled');
-    }
-});
 
 /**
  * Initialize form validation
@@ -667,7 +574,29 @@ function updateInvoiceFormValidation() {
             interval: {
                 required: 'Interval is required for recurring invoices.',
             }
-        }
+        },
+
+        errorPlacement: function (error, element) {
+            // console.log(element);
+            if(element.closest('.input-wrapper-2').length) {
+                element.closest('.input-wrapper-2').append(error);
+            }else if(element.closest('.project-select2-wrap').length) {
+                element.closest('.project-select2-wrap').append(error);
+             }
+            else {
+                // error.insertAfter(element);
+                element.append(error);
+            }
+        },
+
+        // highlight: function (element) {
+        //     $(element).addClass('is-invalid');
+        // },
+
+        // unhighlight: function (element) {
+        //     $(element).removeClass('is-invalid');
+        // }
+
     });
 }
 
@@ -683,3 +612,89 @@ $(document).on('keydown', '.item-description,.item-amount', function (e) {
 $(document).on('click', '.date-field', function () {
     this.showPicker();
 });
+
+
+$(document).on('change','#discount_allowed', function () {
+    // console.log('Discount allowed checkbox changed. Checked:', $(this).is(':checked'));
+    if ($(this).is(':checked')) {
+        $('.discount-row').show();
+    } else {
+        $('.discount-row').hide();
+    }
+});
+
+
+// Year list filter
+
+    function getDaysInMonth(month) {
+        month = parseInt(month);
+
+        if ([4, 6, 9, 11].includes(month)) return 30;
+        if (month === 2) return 28; // safe for leap year
+        return 31;
+    }
+
+    function updateDayDropdown() {
+        let month = $('select[name="yearly_month"]').val();
+        let $dayDropdown = $('select[name="yearly_date"]');
+
+        if (!month) return;
+
+        let days = getDaysInMonth(month);
+
+        // preserve selected value if possible
+        let selected = $dayDropdown.val();
+
+        $dayDropdown.empty().append('<option value="">Select Day</option>');
+
+        for (let i = 1; i <= days; i++) {
+            let isSelected = (i == selected) ? 'selected' : '';
+            $dayDropdown.append(`<option value="${i}" ${isSelected}>${i}</option>`);
+        }
+    }
+
+    // trigger on month change
+    $(document).on('change', 'select[name="yearly_month"]', function () {
+        updateDayDropdown();
+    });
+
+
+ $('#invoice_date').on('change', function () {
+        let selectedDate = $(this).val();
+        if (!selectedDate) return;
+
+        let d = new Date(selectedDate);
+
+        let day = String(d.getDate()).padStart(2, '0');
+        let month = String(d.getMonth() + 1).padStart(2, '0');
+        let year = String(d.getFullYear()).slice(-2);
+
+        // ⚠️ Static sequence (since no DB access)
+        let sequence = 1;
+        let sequencePadded = String(sequence).padStart(2, '0');
+
+        let invoiceNumber = day + month + sequencePadded + year;
+
+        $('#invoiceNumberPreview').text(invoiceNumber);
+    });
+
+
+
+     $('#invoice_date').on('change', function () {
+        let selectedDate = $(this).val();
+        if (!selectedDate) return;
+
+        let d = new Date(selectedDate);
+
+        let day = String(d.getDate()).padStart(2, '0');
+        let month = String(d.getMonth() + 1).padStart(2, '0');
+        let year = String(d.getFullYear()).slice(-2);
+
+        // ⚠️ Static sequence (since no DB access)
+        let sequence = 1;
+        let sequencePadded = String(sequence).padStart(2, '0');
+
+        let invoiceNumber = day + month + sequencePadded + year;
+
+        $('#invoice_number').text(invoiceNumber);
+    });

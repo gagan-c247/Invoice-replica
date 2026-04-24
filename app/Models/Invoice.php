@@ -41,7 +41,8 @@ class Invoice extends Model
         'created_by',
         'invoice_type',
         'next_recurring_date',
-        'interval'
+        'interval',
+        'recurrence'
     ];
 
     protected $casts = [
@@ -56,6 +57,7 @@ class Invoice extends Model
         'total_amount'     => 'decimal:2',
         'invoice_items'    => 'array',
         'created_at'       => 'datetime:d M Y, H:i',
+        'recurrence'        => 'json',
     ];
 
     /**

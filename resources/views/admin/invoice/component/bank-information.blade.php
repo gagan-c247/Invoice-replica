@@ -1,7 +1,8 @@
 <div class="accordion-item">
     <button type="button" class="accordion-header">
         <span>Bank Information</span>
-        <i class="icon">+</i>
+        {{-- <i class="icon">+</i> --}}
+        <span class="icon iconify" data-icon="material-symbols:expand-circle-down-outline-rounded" style="font-size: 25px;"></span>
     </button>
     <div class="accordion-body">
         <!-- Bank Account Details -->

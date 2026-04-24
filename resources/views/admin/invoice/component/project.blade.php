@@ -1,5 +1,5 @@
 <x:admin.form-modal title="Create Project"
-    form-action="{{ route('clients.store') }}"
+    form-action="{{ route('clients.global-store') }}"
     method="POST">
 
     <div class="row">

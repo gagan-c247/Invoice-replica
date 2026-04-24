@@ -326,7 +326,23 @@ function updateCatValidation() {
             status: {
                 required: invoiceValidation.create_invoice.status.required,
             }
+        },
+
+        errorElement: 'div', // ✅ prevent inline span
+
+        errorPlacement: function (error, element) {
+            error.addClass('error-text');
+            element.closest('.input-wrapper').append(error); // ✅ place below input
+        },
+
+        highlight: function (element) {
+            $(element).addClass('is-invalid');
+        },
+
+        unhighlight: function (element) {
+            $(element).removeClass('is-invalid');
         }
+
     });
 }
 
