@@ -148,17 +148,18 @@
                     </a> --}}
                     <button type="submit" form="invoiceForm" class="btn btn-secondary">
                         <span class="spinner" style="display: none;"></span>
-                        {{ isset($invoice) ? 'Update Invoice' : 'Create Invoice'}}
+                        {{ isset($invoice) ? 'Save Invoice' : 'Save Invoice'}}
                     </button>
 
                      {{-- <button type="submit" name="save_and_preview" value="save_and_preview" form="invoiceForm" class="btn btn-secondary">
                         <span class="spinner" style="display: none;"></span>
                         {{ isset($invoice) ? 'Update and Preview Invoice' : 'Create and Preview Invoice'}}
                     </button> --}}
-
-                    {{-- <a href="{{ route('invoices.pdf', ['id' => $invoice->invoice_number]) }}" class="btn btn-secondary" target="_blank">
-                        Preview Invoice
-                    </a> --}}
+                    @if(isset($invoice))
+                        <a href="{{ route('invoices.pdf', ['id' => $invoice->invoice_number]) }}" class="btn btn-secondary" target="_blank">
+                            Preview Invoice
+                        </a>
+                    @endif
                 </div>
             </div>
         </form>
