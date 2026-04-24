@@ -3,262 +3,210 @@
 <head>
     <meta charset="utf-8">
     <title>{{ $invoice->invoice_title }} - {{ $invoice->invoice_number }}</title>
-
     <style>
+        * { box-sizing: border-box; }
         body {
-            font-family: sans-serif;
+            font-family: Arial, sans-serif;
             font-size: 12px;
-            color: #333;
+            color: #222;
+            margin: 0;
+            padding: 0;
         }
-
-        .container {
-            width: 100%;
-        }
-
-        .logo {
-            margin-bottom: 20px;
-        }
-
-        .logo img {
-            max-height: 60px;
-            max-width: 110px;
-        }
-
-        .box {
-            /*border: 1px solid #ddd;*/
-            padding: 12px;
-            min-height: 80px;
-        }
-
-        .address-block {
-            white-space: normal;
-            word-wrap: break-word;
-            line-height: 1.5;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-
-        th {
-            text-align: left;
-            /* border: 1px solid #ccc; */
-            padding: 8px;
-            /* background: #9284b3; */
-            color: #000;
-        }
-
-        td {
-            padding: 8px;
-            border-bottom: 1px solid #dddddd;
-            vertical-align: top;
-        }
-
-        tr {
-            page-break-inside: avoid;
-        }
-
-        .right {
-            text-align: right;
-        }
-
-        .bold {
-            font-weight: bold;
-        }
-
-        .mt-20 {
-            margin-top: 20px;
-        }
-
-        .summary td {
-            border: none;
-            padding: 6px;
-        }
-
-        .summary tr {
-            page-break-inside: avoid;
-        }
-
-        .item-desc {
-            word-wrap: break-word;
-            white-space: normal;
-        }
-
-        .footer-space {
-            margin-top: 25px;
-        }
-
-        .amount-in-words {
-            background: #f5f5f5cc
-        }
-
-        tbody {
-            border-color: #fff;
-        }
-
-        .td-class {
-            border: 1px solid #fff;
-        }
-
-        .center {
-            text-align: center;
-        }
-
-        .font-15 {
-            font-size: 17px !important;
-        }
-
-        .bottom-border {
-            border-bottom: 1px solid #ddd !important;
-        }
-
+        a { color: #4F378B; text-decoration: none; }
+        .container { width: 100%; }
+        .mt-20 { margin-top: 20px; }
+        .right { text-align: right; }
+        .center { text-align: center; }
+        .bold { font-weight: bold; }
+        .item-desc { word-wrap: break-word; white-space: normal; }
     </style>
 </head>
-
 <body>
-
 <div class="container">
 
-
-    <table width="100%" cellpadding="0" cellspacing="0">
-        <tr class="td-class">
-            <td width="60%">
-            </td>
-            <td width="40%" align="right">
-                <img src="{{ $company['logo'] }}" style="width: 60px;"><br><br>
-                {{ $company['email'] ?? '' }}<br>
-                <a href="{{ 'https://'.$company['url'] ?? '#' }}" style="color: #9284b3; text-decoration: none;">{{ $company['url'] ?? '' }}</a>
-            </td>
-        </tr>
-    </table>
-    <h2 style="text-align:center;"> {{ $invoice->invoice_title }}</h2>
-    <table width="100%" cellpadding="5" cellspacing="0">
-        <tr class="td-class">
-            <td width="60%">
-                <strong>Date :</strong> {{ $invoice->invoice_date->format('d.m.Y') }}<br>
-                <strong>Invoice To : {{ $invoice->client_snapshot['organization_name'] ?? 'N/A' }}</strong><br>
-                {!! isset($invoice->client_snapshot['address']) && !empty($invoice->client_snapshot['address']) ?  '<b>Address :</b> '. $invoice->client_snapshot['address'].'<br>' : '' !!}
-            </td>
-            <td width="40%">
-                <strong>Business# :</strong> {{ $company['gst_number'] ?? 'N/A' }}<br>
-                <strong>SAC Code :</strong> {{ $invoice->sac_code ?? 'N/A' }}<br>
-                <strong>Invoice# :</strong> {{ $invoice->invoice_number }}
+    {{-- ============================= --}}
+    {{-- HEADER: Logo + Company Info  --}}
+    {{-- ============================= --}}
+    <table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;">
+        <tr>
+            <td width="60%" style="border:none; padding:0; vertical-align:top;"></td>
+            <td width="40%" align="right" style="border:none; padding:0; vertical-align:top;">
+                <img src="{{ $company['logo'] }}" style="max-height:55px; max-width:100px;"><br>
+                <span style="font-size:11px; line-height:1.8; display:block; margin-top:6px;">
+                    Email ID: <a href="mailto:{{ $company['email'] ?? '' }}" style="color:#4F378B;">{{ $company['email'] ?? '' }}</a><br>
+                    <a href="{{ 'https://'.$company['url'] ?? '#' }}" style="color:#4F378B;">{{ $company['url'] ?? '' }}</a>
+                </span>
             </td>
         </tr>
     </table>
 
-    <!-- Items -->
-    @php
-        $items = $invoice->invoice_items;
-        $rowCount = count($items);
-        $minRows = 5; // adjust based on your design
-    @endphp
+    {{-- ============================= --}}
+    {{-- INVOICE TITLE (Centered, Bold, Underlined) --}}
+    {{-- ============================= --}}
+    <div style="text-align:center; font-size:18px; font-weight:bold; text-decoration:underline; margin:18px 0 14px 0;">
+        {{ $invoice->invoice_title }}
+    </div>
 
-    <table class="mt-20" style="border-collapse: collapse;" cellpadding="8" width="100%">
+    {{-- ============================= --}}
+    {{-- INFO SECTION: Two-column     --}}
+    {{-- ============================= --}}
+    <table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;">
+        <tr>
+            <td width="60%" style="border:none; padding:3px 0; vertical-align:top; line-height:1.8;">
+                Date: {{ $invoice->invoice_date->format('d.m.Y') }}<br>
+                Invoice to: {{ $invoice->client_snapshot['organization_name'] ?? 'N/A' }}<br>
+                {!! isset($invoice->client_snapshot['address']) && !empty($invoice->client_snapshot['address'])
+                    ? 'Address: '.$invoice->client_snapshot['address'].'<br>'
+                    : '' !!}
+            </td>
+            <td width="40%" style="border:none; padding:3px 0; vertical-align:top; line-height:1.8;">
+                SAC Code: {{ $invoice->sac_code ?? 'N/A' }}<br>
+                Business #: {{ $company['gst_number'] ?? 'N/A' }}<br>
+                Invoice #: {{ $invoice->invoice_number }}
+            </td>
+        </tr>
+    </table>
+
+    {{-- ============================= --}}
+    {{-- LINE ITEMS TABLE             --}}
+    {{-- ============================= --}}
+    @php $items = $invoice->invoice_items; @endphp
+
+    <table width="100%" cellpadding="0" cellspacing="0"
+           style="margin-top:20px; border:1px solid #333; border-collapse:collapse;">
         <thead>
-            <tr style="border:1px solid #dddddd;">
-                <th width="10%" class="center">S.No</th>
-                <th width="65%" class="center">Description</th>
-                <th width="25%" class="right">Amount (USD)</th>
+            <tr>
+                <th width="10%"
+                    style="background:#1c1c1c; color:#fff; font-weight:bold; padding:9px 10px;
+                           border:1px solid #444; text-align:center;">
+                    S.NO
+                </th>
+                <th width="65%"
+                    style="background:#1c1c1c; color:#fff; font-weight:bold; padding:9px 10px;
+                           border:1px solid #444; text-align:center;">
+                    Description
+                </th>
+                <th width="25%"
+                    style="background:#1c1c1c; color:#fff; font-weight:bold; padding:9px 10px;
+                           border:1px solid #444; text-align:right;">
+                    Amount (USD)
+                </th>
             </tr>
         </thead>
-
         <tbody>
             @foreach($items as $item)
-                <tr style="border:1px solid #dddddd;">
-                    <td class="center" style="vertical-align: middle; border-right:1px solid #dddddd;">
-                        {!! $loop->count == 1 ? '<br><br>' : '' !!}
+                <tr>
+                    <td style="text-align:center; border:1px solid #ccc; padding:9px 10px; vertical-align:middle;">
+                        {!! $loop->count == 1 ? '<br>' : '' !!}
                         {{ $loop->iteration }}
                     </td>
-                    <td class="item-desc" style="vertical-align: middle; border-right:1px solid #dddddd;">
-                        @if(Str::length($item['description']) > 100)
-                            {!! $item['description'] !!}
-                        @elseif( $loop->count == 1 && Str::length($item['description']) <= 100)
-                        <span class="d-none"><br><br></span>
-                            {!! ($item['description']) !!} <span class="d-none"><br><br></span>
+                    <td class="item-desc"
+                        style="border:1px solid #ccc; padding:9px 10px; vertical-align:middle;">
+                        @if($loop->count == 1 && Str::length(strip_tags($item['description'])) <= 100)
+                            {!! $item['description'] !!}<br>
                         @else
-                            {!! ($item['description']) !!}
+                            {!! $item['description'] !!}
                         @endif
-                        {{-- {!! Str::length($item['description']) !!} --}}
                     </td>
-                    <td class="right" style="vertical-align: middle;">
-                        {!! $loop->count == 1 ? '<br><br>' : '' !!}
+                    <td style="text-align:right; border:1px solid #ccc; padding:9px 10px; vertical-align:middle;">
+                        {!! $loop->count == 1 ? '<br>' : '' !!}
                         ${{ number_format($item['amount'], 2) }}
                     </td>
                 </tr>
             @endforeach
-        </tbody>
-    </table>
-    <!-- Summary -->
-    <table class="summary">
-        <tr class="font-15" style="border:1px solid #dddddd; border-top: none;">
-            <td width="20%"></td>
-            <td width="50%" class="center font-15 bottom-border" style="border-right:1px solid #dddddd; text-align: right;">Subtotal</td>
-            <td width="30%" class="right font-15 bottom-border" style="border-bottom: 1px solid #dddddd;">
-                ${{ number_format($invoice->subtotal, 2) }}
-            </td>
-        </tr>
 
-        <?php if($invoice->discount > 0) { ?>
-             <tr class="font-15" style="border:1px solid #dddddd; border-top: none;">
-                <td width="20%"></td>
-                <td width="50%" class="center font-15 bottom-border" style="border-right:1px solid #dddddd; text-align: right;">Discount</td>
-                <td class="right font-15 bottom-border" style="border-bottom: 1px solid #dddddd;">
-                     {{ '$'.number_format($invoice->discount, 2) }}
+            {{-- Show Subtotal + Discount rows only when discount applies --}}
+            @if($invoice->discount > 0)
+            <tr>
+                <td style="border:none;border-bottom:none; padding:6px 10px;"></td>
+                <td style="text-align:right; font-weight:bold; border:1px solid #ccc; padding:6px 10px;">Subtotal</td>
+                <td style="text-align:right; border:1px solid #ccc; padding:6px 10px;">
+                    ${{ number_format($invoice->subtotal, 2) }}
                 </td>
             </tr>
-        <?php } ?>
-        <tr class="font-15" style="border:1px solid #dddddd; border-top: none;">
-            <td width="65%"></td>
-            <td width="5%" class="bold font-15" style="text-align: right;border-right:1px solid #dddddd;"> The total amount</td>
-            <td width="30%" class="right bold font-15">
-                ${{ number_format($invoice->total_amount) }}
-            </td>
-        </tr>
+            <tr>
+                <td style="border:none; padding:6px 10px;"></td>
+                <td style="text-align:right; font-weight:bold; border:1px solid #ccc; padding:6px 10px;">Discount</td>
+                <td style="text-align:right; border:1px solid #ccc; padding:6px 10px;">
+                    -${{ number_format($invoice->discount, 2) }}
+                </td>
+            </tr>
+            @endif
+
+            {{-- Total row --}}
+            <tr>
+                <td style="border:none; padding:6px 10px;"></td>
+                <td style="text-align:right; font-weight:bold; border:1px solid #ccc; padding:6px 10px;">
+                    The total amount
+                </td>
+                <td style="text-align:right; font-weight:bold; border:1px solid #ccc; padding:6px 10px;">
+                    ${{ number_format($invoice->total_amount, 2) }}
+                </td>
+            </tr>
+        </tbody>
     </table>
 
-    <table class="mt-20">
-          <tr {{--class="amount-in-words"--}}>
-            {{-- <td></td> --}}
-            {{-- <td class="bold">Total (In Words)</td> --}}
-            <td>
+    {{-- ============================= --}}
+    {{-- AMOUNT IN WORDS             --}}
+    {{-- ============================= --}}
+    <table width="100%" cellpadding="0" cellspacing="0" style="margin-top:12px; border-collapse:collapse;">
+        <tr>
+            <td style="border:none; padding:0; font-size:12px; line-height:1.6;">
                 The total amount in words:
-                <b>{{--!! wordwrap($invoice->amount_in_words,70,'<br>',true) !!--}}
-                    {{ $invoice->amount_in_words ?? '' }}
-                {!! str_contains($invoice->amount_in_words ?? '', 'excluding transaction charges') ? '' : ' (excluding transaction charges)' !!} </b>
+                <b>{{ $invoice->amount_in_words ?? '' }}{!! str_contains($invoice->amount_in_words ?? '', 'excluding transaction charges') ? '' : ' (excluding transaction charges)' !!}</b>
             </td>
         </tr>
     </table>
 
-    <!-- Bank Account Details -->
-    <table class="mt-20" style="border-bottom:2px dashed #dddddd;">
-        <tr class="td-class">
-            <td width="80%">
+    {{-- ============================= --}}
+    {{-- DASHED LINE                  --}}
+    {{-- ============================= --}}
+    <table width="100%" cellpadding="0" cellspacing="0" style="margin:12px 0; border-collapse:collapse;">
+        <tr>
+            <td style="border:none; border-top:1px dashed #777; padding:0; font-size:1px; line-height:1px;">&nbsp;</td>
+        </tr>
+    </table>
+
+    {{-- ============================= --}}
+    {{-- BANK ACCOUNT DETAILS        --}}
+    {{-- ============================= --}}
+    <table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse; margin-top:4px;">
+        <tr>
+            <td width="100%" style="border:none; padding:0; line-height:1.9; font-size:12px; vertical-align:top;">
                 <b>Bank Account Details:</b><br>
-                <b>Account Holder Name : </b> {{ $bankInformation['account_holder'] ?? $bankInformation['account_holder_name'] ?? 'N/A' }}<br>
-                <b>Bank : </b> {{ $bankInformation['bank_name'] ?? 'N/A' }}<br>
-                <b>Account Number : </b> {{ $bankInformation['account_number'] ?? 'N/A' }}<br>
-                <b>IFSC Code : </b> {{ $bankInformation['ifsc_code'] ?? 'N/A' }}<br>
+                <b>Account holder name:</b> {{ $bankInformation['account_holder'] ?? $bankInformation['account_holder_name'] ?? 'N/A' }}<br>
+                <b>Bank:</b> {{ $bankInformation['bank_name'] ?? 'N/A' }}<br>
+                <b>Account number:</b> {{ $bankInformation['account_number'] ?? 'N/A' }}<br>
+                <b>IFSC code:</b> {{ $bankInformation['ifsc_code'] ?? 'N/A' }}<br>
                 @if(!empty($bankInformation['swift_code']))
-                <b>Swift Code : </b>{{ $bankInformation['swift_code'] }}<br>
+                <b>Swift code:</b> {{ $bankInformation['swift_code'] }}<br>
                 @endif
                 @if(!empty($bankInformation['account_holder_address']))
-                <b>Account Holder Address : </b>{{ $bankInformation['account_holder_address'] }}<br>
+                <b>Account holder address:</b> {{ $bankInformation['account_holder_address'] }}<br>
                 @endif
                 @if(!empty($bankInformation['bank_address']))
-                <b>Bank Address : </b>{{ $bankInformation['bank_address'] }}<br>
+                <b>Bank Address</b> {{ $bankInformation['bank_address'] }}<br>
                 @endif
             </td>
-            <td width="20%"></td>
         </tr>
     </table>
 
+    {{-- ============================= --}}
+    {{-- DASHED LINE (after bank)     --}}
+    {{-- ============================= --}}
+    <table width="100%" cellpadding="0" cellspacing="0" style="margin:12px 0; border-collapse:collapse;">
+        <tr>
+            <td style="border:none; border-top:1px dashed #777; padding:0; font-size:1px; line-height:1px;">&nbsp;</td>
+        </tr>
+    </table>
+
+    {{-- ============================= --}}
+    {{-- PAGE FOOTER                  --}}
+    {{-- ============================= --}}
     <htmlpagefooter name="invoiceFooter">
-        <div style="text-align:center; font-size:11px;">
-            <hr style="border-top:1px dotted #000;">
-            <b><u>This is Computer Generated Invoice</u></b><br><br>
-            <a href="https://www.chapter247.com" style="text-decoration: none;">www.chapter247.com</a><br>
+        <div style="text-align:center; font-size:11px; margin-top:6px;">
+            <b>This is Computer Generated Invoice</b><br><br>
+            <a href="https://www.chapter247.com" style="color:#4F378B; text-decoration:none;">www.chapter247.com</a><br>
             Office #611-612-613, 6th Floor, Apollo Gold Plaza, Apollo DB City,
             Nipania, Indore, Madhya Pradesh 452010, India
         </div>
@@ -267,6 +215,5 @@
     <sethtmlpagefooter name="invoiceFooter" value="on" />
 
 </div>
-
 </body>
 </html>
