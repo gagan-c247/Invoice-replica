@@ -308,55 +308,45 @@ $(document).ready(function () {
 
 
      let newRow = `
-            <div class="row g-2 mb-3 line-item-row align-items-start" style=" ${rowCount > 1 ? 'border-top:1px solid #dddddd' : '' }">
+          <div class="row g-2 mb-3 line-item-row align-items-start" style="${rowCount > 1 ? 'border-top:1px solid #dddddd' : ''}">
 
-                <!-- Line Item Index -->
-                <div class="col-md-2">
-                    <div class="line-item-index">
-                        <span>Line Item : ${rowCount + 1}</span>
-                    </div>
-                </div>
-
-                <!-- Amount Field with Prefix -->
-                <div class="col-md-4">
-                    <div class="input-wrapper">
-                        <span class="prefix">$</span>
-                        <input type="text"
-                            id="amount-${rowCount}"
-                            name="invoice_items[${rowCount}][amount]"
-                            class="form-control item-amount-1"
-                            placeholder="Amount (USD)"
-                            required>
-                    </div>
-                </div>
-
-                <!-- Empty Space -->
-                <div class="col-md-4"></div>
-
-                <!-- Remove Button -->
-                <div class="col-md-2" style="margin-top: 25px;">
-                    <button type="button"
-                        class="btn btn-sm btn-danger w-100"
-                        onclick="removeLineItem(this)"
-                        data-bs-toggle="tooltip"
-                        title="Remove Description Row">
-                        <span class="iconify"
-                            data-icon="mdi:trash-can-outline"
-                            style="font-size:18px;"></span>
-                    </button>
-                </div>
-
-                <!-- Description -->
-                <div class="col-md-12">
-                    <textarea
-                        name="invoice_items[${rowCount}][description]"
-                        class="form-control item-description item-description-${rowCount}"
-                        id="item-description-${rowCount}"
-                        rows="8"
-                        required></textarea>
-                </div>
-
+            <!-- Description -->
+            <div class="col-md-8">
+                <textarea
+                    name="invoice_items[${rowCount}][description]"
+                    class="form-control item-description item-description-${rowCount}"
+                    id="item-description-${rowCount}"
+                    rows="8"
+                    required></textarea>
             </div>
+
+            <!-- Amount -->
+            <div class="col-md-3 input-wrapper-2">
+                <div class="input-wrapper">
+                    <span class="prefix">$</span>
+                    <input type="text"
+                        id="amount-${rowCount}"
+                        name="invoice_items[${rowCount}][amount]"
+                        class="form-control item-amount-1"
+                        placeholder="Amount (USD)"
+                        required>
+                </div>
+            </div>
+
+            <!-- Remove Button -->
+            <div class="col-md-1 pt-2">
+                <button type="button"
+                    class="btn btn-sm btn-danger w-100"
+                    onclick="removeLineItem(this)"
+                    data-bs-toggle="tooltip"
+                    title="Remove Description Row">
+                    <span class="iconify"
+                        data-icon="mdi:trash-can-outline"
+                        style="font-size:18px;"></span>
+                </button>
+            </div>
+
+        </div>
 
         `;
 

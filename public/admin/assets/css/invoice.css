@@ -507,3 +507,8 @@
     .input-group + label.error {
         margin-left: 2px;
     }
+
+
+    .ck-editor__editable {
+        min-height: 50px;
+    }

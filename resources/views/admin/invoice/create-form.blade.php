@@ -211,7 +211,8 @@
                     'bold', /*'italic', 'link',*/,'|',
                     'bulletedList', 'numberedList'/*, '|',
                     'blockQuote', 'undo', 'redo'*/
-                ]
+                ],
+                height: 150 // height in pixels
             })
             .then(editor => {
                 // editorInstance = editor;

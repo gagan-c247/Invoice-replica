@@ -44,18 +44,23 @@
                 @if(!empty($items) && count($items) > 0)
 
                     @foreach($items as $index => $item)
-
                     <div class="row g-2 mb-3 line-item-row align-items-start pb-3" style="{{ $loop->first ? '' : 'border-top:1px solid #dddddd' }}">
+                        {{-- Description --}}
+                        <div class="col-md-8">
+                            <textarea
+                                name="invoice_items[{{ $index }}][description]"
+                                class="form-control item-description item-description-{{ $index }}"
+                                id="item-description-{{ $index }}"
+                                rows="8"
+                                required>{{ $item['description'] ?? '' }}</textarea>
 
-                        {{-- Line Item Index --}}
-                        <div class="col-md-2">
-                            <div class="line-item-index">
-                                <span>Line Item : {{ $index + 1 }}</span>
-                            </div>
+                            @error("invoice_items.$index.description")
+                                <small class="text-danger">{{ $message }}</small>
+                            @enderror
                         </div>
 
                         {{-- Amount --}}
-                        <div class="col-md-4">
+                        <div class="col-md-3 input-wrapper-2">
                             <div class="input-wrapper">
                                 <span class="prefix">$</span>
                                 <input type="text"
@@ -71,38 +76,19 @@
                             @enderror
                         </div>
 
-                        {{-- Empty spacing (optional, same as your layout) --}}
-                        <div class="col-md-4"></div>
-
-                                                {{-- Action --}}
-                        <div class="col-md-2" style="margin-top: 25px;">
-                            @if($loop->count > 1)
+                        {{-- Action --}}
+                        <div class="col-md-1 pt-2">
+                            @if($loop->iteration > 1)
                                 <button type="button"
-                                class="btn btn-sm btn-danger w-100"
-                                onclick="removeLineItem(this)"
-                                data-bs-toggle="tooltip"
-                                title="Remove Description Row">
-                                <span class="iconify"
-                                    data-icon="mdi:trash-can-outline"
-                                    style="font-size:18px;"></span>
-                            </button>
+                                    class="btn btn-sm btn-danger w-100"
+                                    onclick="removeLineItem(this)"
+                                    data-bs-toggle="tooltip"
+                                    title="Remove Description Row">
+                                    <span class="iconify"
+                                        data-icon="mdi:trash-can-outline"
+                                        style="font-size:18px;"></span>
+                                </button>
                             @endif
-                        </div>
-
-
-
-                        {{-- Description --}}
-                        <div class="col-md-12">
-                            <textarea
-                                name="invoice_items[{{ $index }}][description]"
-                                class="form-control item-description item-description-{{ $index }}"
-                                id="item-description-{{ $index }}"
-                                rows="8"
-                                required>{{ $item['description'] ?? '' }}</textarea>
-
-                            @error("invoice_items.$index.description")
-                                <small class="text-danger">{{ $message }}</small>
-                            @enderror
                         </div>
 
                     </div>
@@ -112,27 +98,27 @@
 
                 {{-- Default Row --}}
                 <div class="row g-2 mb-3 line-item-row align-items-start">
-                    <div class="col-md-2">
+                    {{-- <div class="col-md-1">
                         <div class="line-item-index">
-                            <span>Line Item : 1</span>
+                            <span>1</span>
                         </div>
-                    </div>
-                     <div class="col-md-4 input-wrapper-2">
-                        <div class="input-wrapper">
-                            <span class="prefix">$</span>
-                            <input type="text" class="item-amount-1 form-control"
-                            name="invoice_items[0][amount]" placeholder="Amount (USD)">
-                        </div>
-                    </div>
-                    <div class="col-md-6"></div>
-                    <div class="col-md-12">
+                    </div> --}}
+                    <div class="col-md-8">
                         <textarea
-                            name="invoice_items[0][description]"
-                            class="form-control item-description item-description-0"
-                            id="item-description-0"
-                            rows="8"
-                            required></textarea>
+                        name="invoice_items[0][description]"
+                        class="form-control item-description item-description-0"
+                        id="item-description-0"
+                        rows="8"
+                        required></textarea>
                     </div>
+                    <div class="col-md-3 input-wrapper-2">
+                       <div class="input-wrapper">
+                           <span class="prefix">$</span>
+                           <input type="text" class="item-amount-1 form-control"
+                           name="invoice_items[0][amount]" placeholder="Amount (USD)">
+                       </div>
+                   </div>
+                    <div class="col-md-1"></div>
                 </div>
 
                 @endif
