@@ -1,3 +1,156 @@
+    /* ── Invoice list: filter bar ───────────────────────────────────────────── */
+    .invoice-filter-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        gap: 16px;
+        padding: 14px 18px;
+        background: #f9f7ff;
+        border: 1px solid #e2d9ff;
+        border-radius: 10px;
+        border-left: 4px solid #4F378B;
+    }
+
+    .invoice-filter-label {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 13px;
+        font-weight: 600;
+        color: #4F378B;
+        white-space: nowrap;
+        padding-bottom: 2px; /* align with bottoms of fields */
+    }
+
+    .invoice-filter-label svg,
+    .invoice-filter-label .iconify {
+        font-size: 16px;
+    }
+
+    .invoice-filter-fields {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        flex: 1;
+    }
+
+    .invoice-filter-fields .field {
+        min-width: 140px;
+        max-width: 200px;
+        flex: 1;
+    }
+
+    .invoice-filter-fields .field label {
+        font-size: 12px;
+        font-weight: 600;
+        color: #4A4459;
+        margin-bottom: 4px;
+        display: block;
+        text-transform: uppercase;
+        letter-spacing: .4px;
+    }
+
+    .invoice-filter-fields .form-select {
+        height: 38px;
+        font-size: 13px;
+        border-color: #dadce0;
+        border-radius: 8px;
+        color: #4A4459;
+        background-color: #fff;
+        padding: 0 32px 0 10px;
+        transition: border-color .15s ease, box-shadow .15s ease;
+    }
+
+    .invoice-filter-fields .form-select:focus {
+        border-color: #D0BCFF;
+        box-shadow: 0 0 0 .2rem rgba(208, 188, 255, .35);
+        outline: 0;
+    }
+
+    .invoice-filter-actions {
+        display: flex;
+        align-items: flex-end;
+        gap: 8px;
+        padding-bottom: 1px;
+    }
+
+    /* ── Invoice list: month group row ─────────────────────────────────────── */
+    .month-group-row td {
+        background: #ede9fe !important;
+        border-top: 2px solid #4F378B !important;
+        border-bottom: 1px solid #d8d0f5 !important;
+        padding: 10px 14px !important;
+    }
+
+    .month-group-row:hover td {
+        background: #e5dffb !important;
+    }
+
+    .month-group-row .month-label {
+        font-size: .9rem;
+        font-weight: 700;
+        color: #4F378B;
+        letter-spacing: .2px;
+    }
+
+    .month-group-row .month-count-badge {
+        background: #4F378B;
+        color: #fff;
+        font-size: .72rem;
+        font-weight: 600;
+        padding: 3px 10px;
+        border-radius: 20px;
+        letter-spacing: .3px;
+    }
+
+    /* ── Invoice list: day group row ───────────────────────────────────────── */
+    .day-group-row td {
+        background: #f5f2ff !important;
+        border-bottom: 1px solid #ece8ff !important;
+        padding: 7px 14px 7px 28px !important;
+    }
+
+    .day-group-row:hover td {
+        background: #eee9ff !important;
+    }
+
+    .day-group-row .day-weekday {
+        font-size: .82rem;
+        font-weight: 700;
+        color: #4F378B;
+    }
+
+    .day-group-row .day-date {
+        font-size: .78rem;
+        color: #807c8b;
+    }
+
+    .day-group-row .day-count-badge {
+        font-size: .7rem;
+        color: #4F378B;
+        background: #e9e3ff;
+        border: 1px solid #d0bcff;
+        padding: 2px 8px;
+        border-radius: 12px;
+    }
+
+    /* ── Invoice row (data rows inside groups) ─────────────────────────────── */
+    .invoice-row td {
+        vertical-align: middle !important;
+        background: #fff;
+    }
+
+    .invoice-row:hover td {
+        background: #faf9ff !important;
+    }
+
+    /* ── Chevron icons ─────────────────────────────────────────────────────── */
+    .month-chevron-icon,
+    .day-chevron-icon {
+        color: #4F378B;
+        flex-shrink: 0;
+    }
+
     .pdf-form-input {
         border: none;
         border-bottom: 1px dashed #ccc;
