@@ -2,7 +2,7 @@
 <html>
 <head>
     <meta charset="utf-8">
-    <title>Invoice</title>
+    <title>{{ $invoice->invoice_title }} - {{ $invoice->invoice_number }}</title>
 
     <style>
         body {
@@ -132,21 +132,13 @@
             </td>
         </tr>
     </table>
-
     <h2 style="text-align:center;"> {{ $invoice->invoice_title }}</h2>
-
     <table width="100%" cellpadding="5" cellspacing="0">
         <tr class="td-class">
             <td width="60%">
                 <strong>Date :</strong> {{ $invoice->invoice_date->format('d.m.Y') }}<br>
                 <strong>Invoice To : {{ $invoice->client_snapshot['organization_name'] ?? 'N/A' }}</strong><br>
                 {!! isset($invoice->client_snapshot['address']) && !empty($invoice->client_snapshot['address']) ?  '<b>Address :</b> '. $invoice->client_snapshot['address'].'<br>' : '' !!}
-                {{-- {!! isset($invoice->client_snapshot['email']) && !empty($invoice->client_snapshot['email']) ?  '<b>Email :</b> '. $invoice->client_snapshot['email'].'<br>' : '' !!}
-                {!! isset($invoice->client_snapshot['phone']) && !empty($invoice->client_snapshot['phone']) ?  '<b>Phone :</b> '. $invoice->client_snapshot['phone'].'<br>' : '' !!} --}}
-                {{-- @if($invoice->billable_date)
-                    <br>
-                    <strong>Billable Date :</strong> {{ $invoice->billable_date->format('d.m.Y') }}
-                @endif --}}
             </td>
             <td width="40%">
                 <strong>Business# :</strong> {{ $company['gst_number'] ?? 'N/A' }}<br>

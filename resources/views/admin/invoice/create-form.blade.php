@@ -28,13 +28,18 @@
                 <!-- Logo -->
                 <div class="logo" style="margin-bottom: 20px; text-align: end;">
                     @if(!empty($company['logo']))
-                        <img src="{{ $company['logo'] }}" style="max-height: 50px; max-width: 220px;" alt="Logo">
+                    <img src="{{ $company['logo'] }}" style="max-height: 50px; max-width: 220px;" alt="Logo">
                     @else
-                        <h2>Your Logo</h2>
+                    <h2>Your Logo</h2>
                     @endif
                     <span style="display: block;"><a href="{{ $company['url'] ?? '#' }}" target="_blank">{{ $company['url'] }}</a> <br> {{ $company['email'] }}</span>
                 </div>
 
+                <div class="text-center mb-2">
+                    <h3>
+                        <b id="invoiceTitleHeading">{{ old('invoice_title', 'Invoice ' . now()->format('F Y')) }}</b>
+                    </h3>
+                </div>
                 <!-- Project, FROM & TO (FROM vertically aligned with Project, TO side by side) -->
                 <table style="border-collapse: collapse; margin-bottom: 15px;">
                     <tr>
@@ -103,7 +108,7 @@
                             {{-- Client Information Added  --}}
                             <div id="invoiceTitleDisplay" style="line-height: normal; margin-bottom: 10px;">
                                 <b>Invoice Title : </b>
-                                <b id="invoiceTitleHeading">{{ old('invoice_title', 'Invoice ' . now()->format('F Y')) }}</b><br>
+                                <input type="text" class="form-control" name="invoice_title" id="invoiceTitleHeading" value="{{ old('invoice_title', isset($invoice) ? $invoice->invoice_title : 'Invoice ' . now()->format('F Y')) }}" placeholder="Enter invoice title" style="display: inline-block; width: auto; min-width: 300px; margin-left: 5px;">
                             </div>
                             <div style="line-height: normal; margin-bottom: 10px;">
                                 <b>Invoice To : </b>
