@@ -309,7 +309,11 @@ $(document).ready(function () {
 
      let newRow = `
           <div class="row g-2 mb-3 line-item-row align-items-start" style="${rowCount > 1 ? 'border-top:1px solid #dddddd' : ''}">
-
+            <div class="col-md-1">
+                <div class="line-item-index">
+                    <span>${ rowCount + 1 }</span>
+                </div>
+            </div>
             <!-- Description -->
             <div class="col-md-8">
                 <textarea
@@ -321,7 +325,7 @@ $(document).ready(function () {
             </div>
 
             <!-- Amount -->
-            <div class="col-md-3 input-wrapper-2">
+            <div class="col-md-2 input-wrapper-2">
                 <div class="input-wrapper">
                     <span class="prefix">$</span>
                     <input type="text"

@@ -45,6 +45,11 @@
 
                     @foreach($items as $index => $item)
                     <div class="row g-2 mb-3 line-item-row align-items-start pb-3" style="{{ $loop->first ? '' : 'border-top:1px solid #dddddd' }}">
+                        <div class="col-md-1">
+                            <div class="line-item-index">
+                                <span>{{ $loop->iteration }}</span>
+                            </div>
+                        </div>
                         {{-- Description --}}
                         <div class="col-md-8">
                             <textarea
@@ -60,7 +65,7 @@
                         </div>
 
                         {{-- Amount --}}
-                        <div class="col-md-3 input-wrapper-2">
+                        <div class="col-md-2 input-wrapper-2">
                             <div class="input-wrapper">
                                 <span class="prefix">$</span>
                                 <input type="text"
@@ -98,11 +103,11 @@
 
                 {{-- Default Row --}}
                 <div class="row g-2 mb-3 line-item-row align-items-start">
-                    {{-- <div class="col-md-1">
+                    <div class="col-md-1">
                         <div class="line-item-index">
                             <span>1</span>
                         </div>
-                    </div> --}}
+                    </div>
                     <div class="col-md-8">
                         <textarea
                         name="invoice_items[0][description]"
@@ -152,22 +157,38 @@
 
             {{-- Summary --}}
             <div class="row mt-4">
-
                 <div class="col-md-6"></div>
-
                 <div class="col-md-6">
-
                     <div class="d-flex justify-content-between mb-2">
                         <span>Subtotal</span>
                         <span id="subtotalDisplay">{{ old('subtotal', $invoice->subtotal ?? '$0.00') }}</span>
                         <input type="hidden" id="subtotal" name="subtotal" value="{{ old('subtotal', $invoice->subtotal ?? '') }}">
                     </div>
+                </div>
 
+                <div class="col-md-6">
                     <div class="discount-row" style="{{ old('discount_allowed', $invoice->discount ?? false) ? 'display:block;' : 'display:none;' }}">
+                        <div class="d-flex justify-content-between align-items-end">
+                            <span>Discount Note</span>
+                            <div class="ms-auto currency-field-discount" style="max-width:260px; width:100%;">
+                                <input
+                                    type="text"
+                                    name="discount_note"
+                                    id="discount_note"
+                                    class="form-control"
+                                    placeholder="Optional note about the discount"
+                                    value="{{ isset($invoice->discount_note) && $invoice->discount_note ? $invoice->discount_note : old('discount_note', '') }}"
+                                    {{  old('discount_allowed', $invoice->discount ?? false) ? '' : 'disabled' }}
+                                />
+                            </div>
+                        </div>
+                    </div>
+                </div>
 
+                <div class="col-md-6">
+                    <div class="discount-row" style="{{ old('discount_allowed', $invoice->discount ?? false) ? 'display:block;' : 'display:none;' }}">
                         <div class="d-flex justify-content-between align-items-center mb-2">
-
-                            <span>Discount</span>
+                            <span>Discount (USD)</span>
                             <div class="ms-auto currency-field-discount" style="max-width:160px; width:100%;">
                                 <div class="input-wrapper">
                                     <span class="prefix">$</span>
@@ -182,15 +203,12 @@
                                     />
                                 </div>
                             </div>
-
                         </div>
-
                     </div>
 
                     <div class="d-flex justify-content-between fw-bold fs-4 mt-3">
                         <span>Total</span>
                         <span id="totalDisplay"> ${{ old('total_amount', $invoice->total_amount ?? '$0.00') }}</span>
-
                         <input type="hidden"
                                id="total_amount"
                                name="total_amount" value="{{ old('total_amount', formatAmount($invoice->total_amount ?? 0)) }}">

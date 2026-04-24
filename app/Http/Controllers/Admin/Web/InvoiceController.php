@@ -68,7 +68,7 @@ class InvoiceController extends Controller
             'name' => 'Chapter247 Infotech',
             'address' => 'Apollo Gold Plaza',
             'city_state_country' => 'Indore, India',
-            'email' => 'info@chapter247.com',
+            'email' => 'finance@chapter247.com',
             'logo' => $logoSrc,
             'url' => 'www.chapter247.com',
             'gst_number' => 'U72900MP2015PTC034777'
@@ -120,7 +120,7 @@ class InvoiceController extends Controller
         $invoiceDate = isset($data['invoice_date']) ? Carbon::parse($data['invoice_date']) : now();
         $monthName = $invoiceDate->format('F'); // Full month name like "February"
         $year = $invoiceDate->format('Y'); // Full year like "2026"
-        $data['invoice_title'] = $project->short_code . ' Invoice ' . $monthName . ' ' . $year;
+        $data['invoice_title'] = $request->invoice_title  ?: (' Invoice ' . $monthName . ' ' . $year);
 
         $data['invoice_number'] = Invoice::generateInvoiceNumber($data['invoice_date'] ?? now());
 
@@ -167,7 +167,7 @@ class InvoiceController extends Controller
             'name' => 'Chapter247 Infotech',
             'address' => 'Apollo Gold Plaza',
             "city_state_country" => 'Indore, India',
-            'email' => 'info@chapter247.com',
+            'email' => 'finance@chapter247.com',
             'logo' => $request->input('preview') === '1' ? asset('admin/images/logo/Chapter247LOGO.png') : $logoSrc,
             'url' => 'www.chapter247.com',
             'gst_number' => 'U72900MP2015PTC034777'
@@ -285,7 +285,7 @@ class InvoiceController extends Controller
             'name' => 'Chapter247 Infotech',
             'address' => 'Apollo Gold Plaza',
             'city_state_country' => 'Indore, India',
-            'email' => 'info@chapter247.com',
+            'email' => 'finance@chapter247.com',
             'logo' => $logoSrc,
             'url' => 'www.chapter247.com',
             'gst_number' => 'U72900MP2015PTC034777'
@@ -361,7 +361,7 @@ class InvoiceController extends Controller
         $invoiceDate = isset($data['invoice_date']) ? Carbon::parse($data['invoice_date']) : now();
         $monthName = $invoiceDate->format('F'); // Full month name like "February"
         $year = $invoiceDate->format('Y'); // Full year like "2026"
-        $data['invoice_title'] = /*$project->short_code . */' Invoice - ' . $monthName . ' ' . $year;
+        $data['invoice_title'] = $request->invoice_title  ?: (' Invoice ' . $monthName . ' ' . $year);
 
         // Email subject: use invoice title if not provided
         $data['email_subject'] = !empty($data['email_subject']) ? $data['email_subject'] : $data['invoice_title'];
@@ -374,7 +374,7 @@ class InvoiceController extends Controller
                     ->with('success', __('invoice.update_success', ['attribute' => 'Invoice']));
             }
 
-            return redirect()->route('invoices.index')
+            return redirect()->route('invoices.edit', $invoice->invoice_number)
                 ->with('success', __('invoice.create_success', ['attribute' => 'Invoice']));
         } else {
             return redirect()->back()
