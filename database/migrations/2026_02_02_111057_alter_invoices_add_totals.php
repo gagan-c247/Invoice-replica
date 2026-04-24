@@ -17,7 +17,7 @@ return new class extends Migration
             $table->enum('interval', ['daily', 'weekly', 'monthly', 'yearly'])
                   ->nullable()
                   ->default('daily');
-
+            $table->json('recurrence')->nullable();
         });
     }
 

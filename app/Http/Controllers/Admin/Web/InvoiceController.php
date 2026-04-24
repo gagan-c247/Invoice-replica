@@ -122,6 +122,7 @@ class InvoiceController extends Controller
         $year = $invoiceDate->format('Y'); // Full year like "2026"
         $data['invoice_title'] = $project->short_code . ' Invoice ' . $monthName . ' ' . $year;
 
+        $data['invoice_number'] = Invoice::generateInvoiceNumber($data['invoice_date'] ?? now());
 
         $recurringData = $this->recurringLogic($request);
         $data['recurrence']  = $recurringData['recurrence'];
@@ -139,7 +140,7 @@ class InvoiceController extends Controller
             return redirect()->route('invoices.pdf', ['id' => $invoice->invoice_number, 'preview' => true])
                 ->with('success', __('invoice.update_success', ['attribute' => 'Invoice']));
         }
-        return redirect()->back()
+        return redirect()->route('invoices.edit', $invoice->invoice_number)
             ->with('success', __('invoice.update_success', ['attribute' => 'Invoice']));
     }
 
@@ -347,7 +348,7 @@ class InvoiceController extends Controller
         $data['project_snapshot'] = $project = Project::find($data['project_id']);
         $data['client_snapshot'] = Client::find($project->client_id);
         $data['client_id'] = $project->client_id;
-        $data['invoice_number'] = Invoice::generateInvoiceNumber();
+        $data['invoice_number'] = Invoice::generateInvoiceNumber($data['invoice_date'] ?? now());
 
         $recurringData = $this->recurringLogic($request);
         $data['recurrence']  = $recurringData['recurrence'];

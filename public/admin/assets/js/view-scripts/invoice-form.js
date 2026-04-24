@@ -663,28 +663,7 @@ $(document).on('change','#discount_allowed', function () {
         let sequence = 1;
         let sequencePadded = String(sequence).padStart(2, '0');
 
-        let invoiceNumber = day + month + sequencePadded + year;
+        let invoiceNumber =  month + day + sequencePadded + year;
 
         $('#invoiceNumberPreview').text(invoiceNumber);
-    });
-
-
-
-     $('#invoice_date').on('change', function () {
-        let selectedDate = $(this).val();
-        if (!selectedDate) return;
-
-        let d = new Date(selectedDate);
-
-        let day = String(d.getDate()).padStart(2, '0');
-        let month = String(d.getMonth() + 1).padStart(2, '0');
-        let year = String(d.getFullYear()).slice(-2);
-
-        // ⚠️ Static sequence (since no DB access)
-        let sequence = 1;
-        let sequencePadded = String(sequence).padStart(2, '0');
-
-        let invoiceNumber = day + month + sequencePadded + year;
-
-        $('#invoice_number').text(invoiceNumber);
     });

@@ -138,20 +138,20 @@
     <table width="100%" cellpadding="5" cellspacing="0">
         <tr class="td-class">
             <td width="60%">
-                <strong>Invoice Date :</strong> {{ $invoice->invoice_date->format('d.m.Y') }}<br><br>
+                <strong>Date :</strong> {{ $invoice->invoice_date->format('d.m.Y') }}<br>
                 <strong>Invoice To : {{ $invoice->client_snapshot['organization_name'] ?? 'N/A' }}</strong><br>
                 {!! isset($invoice->client_snapshot['address']) && !empty($invoice->client_snapshot['address']) ?  '<b>Address :</b> '. $invoice->client_snapshot['address'].'<br>' : '' !!}
-                {!! isset($invoice->client_snapshot['email']) && !empty($invoice->client_snapshot['email']) ?  '<b>Email :</b> '. $invoice->client_snapshot['email'].'<br>' : '' !!}
-                {!! isset($invoice->client_snapshot['phone']) && !empty($invoice->client_snapshot['phone']) ?  '<b>Phone :</b> '. $invoice->client_snapshot['phone'].'<br>' : '' !!}
+                {{-- {!! isset($invoice->client_snapshot['email']) && !empty($invoice->client_snapshot['email']) ?  '<b>Email :</b> '. $invoice->client_snapshot['email'].'<br>' : '' !!}
+                {!! isset($invoice->client_snapshot['phone']) && !empty($invoice->client_snapshot['phone']) ?  '<b>Phone :</b> '. $invoice->client_snapshot['phone'].'<br>' : '' !!} --}}
                 {{-- @if($invoice->billable_date)
                     <br>
                     <strong>Billable Date :</strong> {{ $invoice->billable_date->format('d.m.Y') }}
                 @endif --}}
             </td>
             <td width="40%">
-                <strong>Business # :</strong> {{ $company['gst_number'] ?? 'N/A' }}<br>
-                <strong>SAC Code :</strong> {{ $invoice->sac_code ?? 'N/A' }}<br><br>
-                <strong>Invoice # :</strong> {{ $invoice->invoice_number }}
+                <strong>Business# :</strong> {{ $company['gst_number'] ?? 'N/A' }}<br>
+                <strong>SAC Code :</strong> {{ $invoice->sac_code ?? 'N/A' }}<br>
+                <strong>Invoice# :</strong> {{ $invoice->invoice_number }}
             </td>
         </tr>
     </table>
@@ -174,7 +174,7 @@
 
         <tbody>
             @foreach($items as $item)
-                <tr>
+                <tr style="border:1px solid #dddddd;">
                     <td class="center" style="vertical-align: middle;">
                         {!! $loop->count == 1 ? '<br><br>' : '' !!}
                         {{ $loop->iteration }}
@@ -198,10 +198,9 @@
             @endforeach
         </tbody>
     </table>
-
     <!-- Summary -->
-    <table class="mt-20 summary">
-        <tr class="font-15" style="margin-bottom: 1px solid #000">
+    <table class="summary">
+        <tr class="font-15" style="border:1px solid #dddddd; border-top: none;">
             <td width="20%"></td>
             <td width="50%" class="center font-15 bottom-border" style="border-bottom: 1px solid #dddddd;">Subtotal (USD)</td>
             <td width="30%" class="right font-15 bottom-border" style="border-bottom: 1px solid #dddddd;">
@@ -210,7 +209,7 @@
         </tr>
 
         <?php if($invoice->discount > 0) { ?>
-             <tr class="font-15">
+             <tr class="font-15" style="border:1px solid #dddddd; border-top: none;">
                 <td width="20%"></td>
                 <td width="50%" class="center font-15 bottom-border" style="border-bottom: 1px solid #dddddd;">Discount (USD)</td>
                 <td class="right font-15 bottom-border" style="border-bottom: 1px solid #dddddd;">
@@ -218,7 +217,7 @@
                 </td>
             </tr>
         <?php } ?>
-        <tr class="font-15">
+        <tr class="font-15" style="border:1px solid #dddddd; border-top: none;">
             <td width="65%"></td>
             <td width="5%" class="bold center font-15">Total (USD)</td>
             <td width="30%" class="right bold font-15">
@@ -233,8 +232,9 @@
             {{-- <td class="bold">Total (In Words)</td> --}}
             <td>
                 The total amount in words:
-                {!! wordwrap($invoice->amount_in_words,70,'<br>',true) !!}
-                {!! str_contains($invoice->amount_in_words ?? '', 'excluding transaction charges') ? '' : ' (excluding transaction charges)' !!}
+                <b>{{--!! wordwrap($invoice->amount_in_words,70,'<br>',true) !!--}}
+                    {{ $invoice->amount_in_words ?? '' }}
+                {!! str_contains($invoice->amount_in_words ?? '', 'excluding transaction charges') ? '' : ' (excluding transaction charges)' !!} </b>
             </td>
         </tr>
     </table>

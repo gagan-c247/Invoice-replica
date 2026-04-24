@@ -1,6 +1,6 @@
 <div class="accordion-item active">
     <button type="button" class="accordion-header">
-        <span>Line Item</span>
+        <span>Description</span>
         <span class="icon iconify"
               data-icon="material-symbols:expand-circle-down-outline-rounded"
               style="font-size:25px;"></span>
@@ -143,7 +143,7 @@
                     <button type="button"
                             class="btn btn-secondary w-100"
                             onclick="addLineItem()">
-                        Create Line Item
+                        Add New Description
                     </button>
 
                 </div>

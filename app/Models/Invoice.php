@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -64,9 +65,9 @@ class Invoice extends Model
      * Generate invoice number in format: DD + MM + sequence_of_day + YY
      * Example: 9th Feb 2026, 3rd invoice of the day => 09020326
      */
-    public static function generateInvoiceNumber()
+    public static function generateInvoiceNumber($date = null)
     {
-        $today = now();
+        $today = $date ? Carbon::parse($date) : now();
         $day = $today->format('d');   // 09
         $month = $today->format('m'); // 02
         $year = $today->format('y');  // 26
@@ -77,7 +78,7 @@ class Invoice extends Model
 
         $sequencePadded = str_pad((string) $sequence, 2, '0', STR_PAD_LEFT);
 
-        return $day . $month . $sequencePadded . $year;
+        return  $month . $day . $sequencePadded . $year;
     }
 
     public function approve() {
