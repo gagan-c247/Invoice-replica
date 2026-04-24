@@ -224,12 +224,12 @@ class InvoiceController extends Controller
         ))->render();
         // return $html;
 
-        return view('admin.invoice.pdf.template', compact(
-            'invoice',
-            'company',
-            'client',
-            'bankInformation'
-        ));
+        // return view('admin.invoice.pdf.template', compact(
+        //     'invoice',
+        //     'company',
+        //     'client',
+        //     'bankInformation'
+        // ));
         // Ensure mPDF temp directory exists
         $tempDir = storage_path('mpdf');
         if (! File::isDirectory($tempDir)) {
