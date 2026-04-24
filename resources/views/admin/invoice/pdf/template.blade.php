@@ -21,7 +21,7 @@
 
         .logo img {
             max-height: 60px;
-            max-width: 220px;
+            max-width: 110px;
         }
 
         .box {
@@ -126,7 +126,7 @@
             <td width="60%">
             </td>
             <td width="40%" align="right">
-                <img src="{{ $company['logo'] }}" style="width: 120px;"><br><br>
+                <img src="{{ $company['logo'] }}" style="width: 60px;"><br><br>
                 {{ $company['email'] ?? '' }}<br>
                 <a href="{{ 'https://'.$company['url'] ?? '#' }}" style="color: #9284b3; text-decoration: none;">{{ $company['url'] ?? '' }}</a>
             </td>
@@ -235,7 +235,7 @@
     <table class="mt-20" style="border-bottom:2px dashed #dddddd;">
         <tr class="td-class">
             <td width="80%">
-                <b>Bank Account Details</b><br>
+                <b>Bank Account Details:</b><br>
                 <b>Account Holder Name : </b> {{ $bankInformation['account_holder'] ?? $bankInformation['account_holder_name'] ?? 'N/A' }}<br>
                 <b>Bank : </b> {{ $bankInformation['bank_name'] ?? 'N/A' }}<br>
                 <b>Account Number : </b> {{ $bankInformation['account_number'] ?? 'N/A' }}<br>
