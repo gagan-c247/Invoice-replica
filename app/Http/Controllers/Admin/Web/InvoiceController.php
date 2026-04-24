@@ -20,15 +20,26 @@ class InvoiceController extends Controller
     {
         if ($request->expectsJson()) {
             $allInvoices = Invoice::query()->with('approve:id,name');
-            if($request->has('search')) {
+
+            if ($request->has('search') && $request->input('search') !== '') {
                 $search = $request->input('search');
-                $allInvoices->where(function($query) use ($search) {
+                $allInvoices->where(function ($query) use ($search) {
                     $query->where('invoice_number', 'like', "%{$search}%")
                           ->orWhere('invoice_title', 'like', "%{$search}%")
                           ->orWhereRaw("JSON_EXTRACT(client_snapshot, '$.name') LIKE ?", ["%{$search}%"]);
                 });
             }
-            $allInvoices = $allInvoices->orderBy('created_at','desc')->paginate(50);
+
+            if ($request->filled('filter_month')) {
+                $allInvoices->whereMonth('invoice_date', $request->integer('filter_month'));
+            }
+
+            if ($request->filled('filter_year')) {
+                $allInvoices->whereYear('invoice_date', $request->integer('filter_year'));
+            }
+
+            $perPage = min(max((int) $request->input('per_page', 40), 1), 500);
+            $allInvoices = $allInvoices->orderBy('invoice_date', 'desc')->paginate($perPage);
             return response()->json(['data' => $allInvoices], status: 200);
         }
         return view('admin.invoice.index');
