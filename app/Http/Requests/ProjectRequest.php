@@ -73,7 +73,7 @@ class ProjectRequest extends FormRequest
         $this->merge([
             'default_currency'      => strtoupper(trim($this->default_currency ?? 'USD')),
             'auto_generate_invoice' => $this->boolean('auto_generate_invoice', false),
-            'is_billable'           => $this->boolean('is_billable', true),
+            // 'is_billable'           => $this->boolean('is_billable', true),
             'is_locked'             => $this->boolean('is_locked', false),
             // You can add more normalization if needed
             'short_code'            => strtoupper(trim($this->short_code ?? '')),
