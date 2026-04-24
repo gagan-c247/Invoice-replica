@@ -279,7 +279,7 @@
                 data: formData,
                 success: function (response) {
                     if (response.status) {
-                        alert(response.message);
+                        // alert(response.message);
 
                         let project = response.data;
 
