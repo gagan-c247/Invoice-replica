@@ -165,7 +165,7 @@
     }
 
     /* Amount col */
-    .li-col-amount { display: flex; flex-direction: column; }
+    .li-col-amount { display: flex; }
 
     .li-amount-wrap {
         position: relative;
