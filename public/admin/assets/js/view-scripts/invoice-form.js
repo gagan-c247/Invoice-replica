@@ -613,6 +613,9 @@ $(document).on('change','#discount_allowed', function () {
     if ($(this).is(':checked')) {
         $('.discount-row').show();
     } else {
+        $('#discount').val('');
+        $('#discount_note').val('');
+        calculateTotals1();
         $('.discount-row').hide();
     }
 });
@@ -649,7 +652,7 @@ $(document).on('change','#discount_allowed', function () {
 
     // trigger on month change
     $(document).on('change', 'select[name="yearly_month"]', function () {
-        updateDayDropdown();
+         updateDayDropdown();
     });
 
 
