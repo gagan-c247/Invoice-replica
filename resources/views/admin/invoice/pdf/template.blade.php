@@ -21,7 +21,7 @@
 
         .logo img {
             max-height: 60px;
-            max-width: 220px;
+            max-width: 110px;
         }
 
         .box {
@@ -43,10 +43,10 @@
 
         th {
             text-align: left;
-            border-bottom: 1px solid #ccc;
+            /* border: 1px solid #ccc; */
             padding: 8px;
-            background: #9284b3;
-            color: #fff;
+            /* background: #9284b3; */
+            color: #000;
         }
 
         td {
@@ -126,9 +126,9 @@
             <td width="60%">
             </td>
             <td width="40%" align="right">
-                <img src="{{ $company['logo'] }}" style="width: 120px;"><br><br>
-                <a href="{{ 'https://'.$company['url'] ?? '#' }}" style="color: #9284b3; text-decoration: none;">{{ $company['url'] ?? '' }}</a><br>
-                {{ $company['email'] ?? '' }}
+                <img src="{{ $company['logo'] }}" style="width: 60px;"><br><br>
+                {{ $company['email'] ?? '' }}<br>
+                <a href="{{ 'https://'.$company['url'] ?? '#' }}" style="color: #9284b3; text-decoration: none;">{{ $company['url'] ?? '' }}</a>
             </td>
         </tr>
     </table>
@@ -157,9 +157,9 @@
 
     <table class="mt-20" style="border-collapse: collapse;" cellpadding="8" width="100%">
         <thead>
-            <tr>
+            <tr style="border:1px solid #dddddd;">
                 <th width="10%" class="center">S.No</th>
-                <th width="65%">Description</th>
+                <th width="65%" class="center">Description</th>
                 <th width="25%" class="right">Amount (USD)</th>
             </tr>
         </thead>
@@ -167,11 +167,11 @@
         <tbody>
             @foreach($items as $item)
                 <tr style="border:1px solid #dddddd;">
-                    <td class="center" style="vertical-align: middle;">
+                    <td class="center" style="vertical-align: middle; border-right:1px solid #dddddd;">
                         {!! $loop->count == 1 ? '<br><br>' : '' !!}
                         {{ $loop->iteration }}
                     </td>
-                    <td class="item-desc" style="vertical-align: middle;">
+                    <td class="item-desc" style="vertical-align: middle; border-right:1px solid #dddddd;">
                         @if(Str::length($item['description']) > 100)
                             {!! $item['description'] !!}
                         @elseif( $loop->count == 1 && Str::length($item['description']) <= 100)
@@ -194,7 +194,7 @@
     <table class="summary">
         <tr class="font-15" style="border:1px solid #dddddd; border-top: none;">
             <td width="20%"></td>
-            <td width="50%" class="center font-15 bottom-border" style="border-bottom: 1px solid #dddddd;">Subtotal (USD)</td>
+            <td width="50%" class="center font-15 bottom-border" style="border-right:1px solid #dddddd; text-align: right;">Subtotal</td>
             <td width="30%" class="right font-15 bottom-border" style="border-bottom: 1px solid #dddddd;">
                 ${{ number_format($invoice->subtotal, 2) }}
             </td>
@@ -203,7 +203,7 @@
         <?php if($invoice->discount > 0) { ?>
              <tr class="font-15" style="border:1px solid #dddddd; border-top: none;">
                 <td width="20%"></td>
-                <td width="50%" class="center font-15 bottom-border" style="border-bottom: 1px solid #dddddd;">Discount (USD)</td>
+                <td width="50%" class="center font-15 bottom-border" style="border-right:1px solid #dddddd; text-align: right;">Discount</td>
                 <td class="right font-15 bottom-border" style="border-bottom: 1px solid #dddddd;">
                      {{ '$'.number_format($invoice->discount, 2) }}
                 </td>
@@ -211,7 +211,7 @@
         <?php } ?>
         <tr class="font-15" style="border:1px solid #dddddd; border-top: none;">
             <td width="65%"></td>
-            <td width="5%" class="bold center font-15">Total (USD)</td>
+            <td width="5%" class="bold font-15" style="text-align: right;border-right:1px solid #dddddd;"> The total amount</td>
             <td width="30%" class="right bold font-15">
                 ${{ number_format($invoice->total_amount) }}
             </td>
@@ -232,10 +232,10 @@
     </table>
 
     <!-- Bank Account Details -->
-    <table class="mt-20">
+    <table class="mt-20" style="border-bottom:2px dashed #dddddd;">
         <tr class="td-class">
             <td width="80%">
-                <b>Bank Account Details</b><br><br>
+                <b>Bank Account Details:</b><br>
                 <b>Account Holder Name : </b> {{ $bankInformation['account_holder'] ?? $bankInformation['account_holder_name'] ?? 'N/A' }}<br>
                 <b>Bank : </b> {{ $bankInformation['bank_name'] ?? 'N/A' }}<br>
                 <b>Account Number : </b> {{ $bankInformation['account_number'] ?? 'N/A' }}<br>
