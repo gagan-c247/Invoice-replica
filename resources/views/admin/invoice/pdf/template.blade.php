@@ -6,7 +6,7 @@
     <style>
         * { box-sizing: border-box; }
         body {
-            font-family: Arial, sans-serif;
+            font-family: 'Outfit', Arial, sans-serif;
             font-size: 12px;
             color: #222;
             margin: 0;

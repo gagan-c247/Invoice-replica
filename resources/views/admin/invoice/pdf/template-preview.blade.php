@@ -1,11 +1,12 @@
 @extends('admin.dashboard.layout', ['title' => isset($invoice) ? 'Edit Invoice' : 'Generate Invoice'])
 @section('content')
 <style>
+    @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&display=swap');
     .invoice-container {
         max-width: 860px;
         margin: 30px auto;
         padding: 48px 52px;
-        font-family: Arial, sans-serif;
+        font-family: 'Outfit', sans-serif;
         font-size: 13px;
         color: #222;
         background: #fff;
