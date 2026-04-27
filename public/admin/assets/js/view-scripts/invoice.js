@@ -9,9 +9,9 @@ $(document).ready(function () {
 });
 
 /**
- * Build a single invoice <tr> for use inside a day group.
+ * Build a single invoice <tr> for use inside a month group.
  */
-function buildInvoiceRow(data, monthIdx, dayIdx) {
+function buildInvoiceRow(data, monthIdx) {
     let statusHtml = '';
     if ($.inArray(data.status, ['draft', 'sent', 'paid']) >= 0) {
         statusHtml = `<span class="badge ${data.status}">
@@ -53,13 +53,28 @@ function buildInvoiceRow(data, monthIdx, dayIdx) {
         </span>
     </a>`;
 
-    return `<tr class="invoice-row month-child-${monthIdx} day-child-${monthIdx}-${dayIdx}">
+    const projectName = data.project_snapshot?.project_name ?? 'N/A';
+    const totalAmountRounded = Math.round(Number(data.total_amount) || 0);
+    const totalAmountFormatted = (() => {
+        try {
+            return new Intl.NumberFormat('en-US', {
+                style: 'currency',
+                currency: 'USD',
+                maximumFractionDigits: 0,
+            }).format(totalAmountRounded);
+        } catch (e) {
+            return '$' + totalAmountRounded.toLocaleString('en-US');
+        }
+    })();
+
+    return `<tr class="invoice-row month-child-${monthIdx}">
         <td>
             <p data-bs-toggle="tooltip" title="${data.invoice_number || 'N/A'}"
                class="mb-0 fw-semibold text-primary">
                 ${data.invoice_number || 'N/A'}
             </p>
         </td>
+        <td><p class="mb-0">${projectName}</p></td>
         <td><p class="mb-0">${data.invoice_title || 'N/A'}</p></td>
         <td>
             <p class="mb-0" style="text-transform:capitalize;">
@@ -67,13 +82,8 @@ function buildInvoiceRow(data, monthIdx, dayIdx) {
             </p>
         </td>
         <td><p class="mb-0">${data.invoice_date || 'N/A'}</p></td>
-        <td><p class="mb-0 fw-semibold">${'$' + Math.round(data.total_amount || 0)}</p></td>
+        <td><p class="mb-0 fw-semibold">${totalAmountFormatted}</p></td>
         <td><p class="mb-0 fw-semibold">${data.invoice_type === 'recurring' ? 'Recurring' : 'One-time'}</p></td>
-        <td>${statusHtml}</td>
-        <td data-bs-toggle="tooltip" ${data.approved_at ? `title="Approved At ${data.approved_at}"` : ''}>
-            ${data?.approve?.name ?? 'N/A'}
-        </td>
-        <td>${data.created_at || 'N/A'}</td>
         <td>${actionHtml}</td>
     </tr>`;
 }
@@ -120,7 +130,7 @@ function parseInvoiceDate(value) {
 }
 
 /**
- * Populate the table with invoices grouped by month, then by day.
+ * Populate the table with invoices grouped by month.
  */
 function populateTable(response) {
     let html = "";
@@ -135,29 +145,14 @@ function populateTable(response) {
             const date = parseInvoiceDate(data.invoice_date);
             if (!date) return;
 
-            // Build a canonical "YYYY-MM-DD" key from the parsed date object
-            // (data.invoice_date is "DD Mon YYYY" so we cannot substring it)
-            const rawDate  = date.getFullYear()
-                + '-' + String(date.getMonth() + 1).padStart(2, '0')
-                + '-' + String(date.getDate()).padStart(2, '0');
             const monthKey = date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0');
             const monthLabel = date.toLocaleString('en-US', { month: 'long', year: 'numeric' });
-            const dayKey     = rawDate;
-
-            // Day label: full weekday + date (e.g. "Monday, Apr 24")
-            const weekday = date.toLocaleString('en-US', { weekday: 'long' });
-            const dayNum  = date.toLocaleString('en-US', { day: '2-digit', month: 'short' });
-            const dayLabel = weekday + ', ' + dayNum;
 
             if (!monthGroups[monthKey]) {
-                monthGroups[monthKey] = { label: monthLabel, days: {}, dayOrder: [] };
+                monthGroups[monthKey] = { label: monthLabel, invoices: [] };
                 monthOrder.push(monthKey);
             }
-            if (!monthGroups[monthKey].days[dayKey]) {
-                monthGroups[monthKey].days[dayKey] = { label: dayLabel, invoices: [] };
-                monthGroups[monthKey].dayOrder.push(dayKey);
-            }
-            monthGroups[monthKey].days[dayKey].invoices.push(data);
+            monthGroups[monthKey].invoices.push(data);
         });
 
         // If every record had no invoice_date they were all skipped → show empty
@@ -169,12 +164,10 @@ function populateTable(response) {
         // ── 2. Render rows ──────────────────────────────────────────────────
         monthOrder.forEach(function (monthKey, mIdx) {
             const mGroup = monthGroups[monthKey];
-            const totalCount = mGroup.dayOrder.reduce(
-                (sum, dk) => sum + mGroup.days[dk].invoices.length, 0
-            );
+            const totalCount = mGroup.invoices.length;
 
             html += `<tr class="month-group-row" data-month-idx="${mIdx}" style="cursor:pointer;">
-                <td colspan="10">
+                <td colspan="8">
                     <div class="d-flex align-items-center gap-2">
                         <span class="iconify month-chevron-icon" id="month-chevron-${mIdx}"
                               data-icon="mdi:chevron-down" data-inline="false"
@@ -187,32 +180,8 @@ function populateTable(response) {
                 </td>
             </tr>`;
 
-            mGroup.dayOrder.forEach(function (dayKey, dIdx) {
-                const dGroup = mGroup.days[dayKey];
-
-                // Parse day label parts: "Monday, Apr 24" → weekday | date portion
-                const [weekdayPart, datePart] = dGroup.label.split(', ');
-
-                html += `<tr class="day-group-row month-child-${mIdx}"
-                             data-month-idx="${mIdx}" data-day-idx="${mIdx}-${dIdx}"
-                             style="cursor:pointer;">
-                    <td colspan="10">
-                        <div class="d-flex align-items-center gap-2">
-                            <span class="iconify day-chevron-icon" id="day-chevron-${mIdx}-${dIdx}"
-                                  data-icon="mdi:chevron-down" data-inline="false"
-                                  style="font-size:1.1rem; transition:transform .2s;"></span>
-                            <span class="day-weekday">${weekdayPart}</span>
-                            <span class="day-date">${datePart}</span>
-                            <span class="day-count-badge ms-auto">
-                                ${dGroup.invoices.length} Invoice${dGroup.invoices.length !== 1 ? 's' : ''}
-                            </span>
-                        </div>
-                    </td>
-                </tr>`;
-
-                dGroup.invoices.forEach(function (data) {
-                    html += buildInvoiceRow(data, mIdx, dIdx);
-                });
+            mGroup.invoices.forEach(function (data) {
+                html += buildInvoiceRow(data, mIdx);
             });
         });
 
@@ -227,22 +196,6 @@ function populateTable(response) {
         const mIdx    = $(this).data('month-idx');
         const chevron = $(`#month-chevron-${mIdx}`);
         const rows    = $(`.month-child-${mIdx}`);
-
-        if (rows.first().is(':visible')) {
-            rows.hide();
-            chevron.css('transform', 'rotate(-90deg)');
-        } else {
-            rows.show();
-            chevron.css('transform', 'rotate(0deg)');
-        }
-    });
-
-    $(document).off('click.dayGroup').on('click.dayGroup', '.day-group-row', function (e) {
-        e.stopPropagation();
-        const dayId   = $(this).data('day-idx');
-        const mIdx    = $(this).data('month-idx');
-        const chevron = $(`#day-chevron-${dayId}`);
-        const rows    = $(`.day-child-${dayId}`);
 
         if (rows.first().is(':visible')) {
             rows.hide();

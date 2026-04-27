@@ -21,12 +21,39 @@ class InvoiceController extends Controller
         if ($request->expectsJson()) {
             $allInvoices = Invoice::query()->with('approve:id,name');
 
-            if ($request->has('search') && $request->input('search') !== '') {
-                $search = $request->input('search');
+            // Optional legacy search (UI search box removed, but keep API compatible)
+            if ($request->filled('search')) {
+                $search = $request->string('search')->toString();
                 $allInvoices->where(function ($query) use ($search) {
                     $query->where('invoice_number', 'like', "%{$search}%")
-                          ->orWhere('invoice_title', 'like', "%{$search}%")
-                          ->orWhereRaw("JSON_EXTRACT(client_snapshot, '$.name') LIKE ?", ["%{$search}%"]);
+                        ->orWhere('invoice_title', 'like', "%{$search}%")
+                        ->orWhereRaw("JSON_EXTRACT(client_snapshot, '$.organization_name') LIKE ?", ["%{$search}%"])
+                        ->orWhereRaw("JSON_EXTRACT(client_snapshot, '$.name') LIKE ?", ["%{$search}%"])
+                        ->orWhereRaw("JSON_EXTRACT(project_snapshot, '$.project_name') LIKE ?", ["%{$search}%"]);
+                });
+            }
+
+            // Filters: project_name + client_name
+            // Preferred filters (dropdown): exact match by IDs
+            if ($request->filled('project_id')) {
+                $allInvoices->where('project_id', $request->integer('project_id'));
+            }
+
+            if ($request->filled('client_id')) {
+                $allInvoices->where('client_id', $request->integer('client_id'));
+            }
+
+            // Optional text filters (kept for compatibility)
+            if ($request->filled('project_name')) {
+                $projectName = $request->string('project_name')->toString();
+                $allInvoices->whereRaw("JSON_EXTRACT(project_snapshot, '$.project_name') LIKE ?", ["%{$projectName}%"]);
+            }
+
+            if ($request->filled('client_name')) {
+                $clientName = $request->string('client_name')->toString();
+                $allInvoices->where(function ($q) use ($clientName) {
+                    $q->whereRaw("JSON_EXTRACT(client_snapshot, '$.organization_name') LIKE ?", ["%{$clientName}%"])
+                      ->orWhereRaw("JSON_EXTRACT(client_snapshot, '$.name') LIKE ?", ["%{$clientName}%"]);
                 });
             }
 
@@ -42,7 +69,19 @@ class InvoiceController extends Controller
             $allInvoices = $allInvoices->orderBy('invoice_date', 'desc')->paginate($perPage);
             return response()->json(['data' => $allInvoices], status: 200);
         }
-        return view('admin.invoice.index');
+
+        $projects = Project::query()
+            ->select(['id', 'project_name'])
+            ->orderBy('project_name')
+            ->get();
+
+        $clients = Client::query()
+            ->select(['id', 'organization_name', 'name'])
+            ->orderBy('organization_name')
+            ->orderBy('name')
+            ->get();
+
+        return view('admin.invoice.index', compact('projects', 'clients'));
     }
 
     // public function create()
@@ -224,12 +263,12 @@ class InvoiceController extends Controller
         ))->render();
         // return $html;
 
-        return view('admin.invoice.pdf.template', compact(
-            'invoice',
-            'company',
-            'client',
-            'bankInformation'
-        ));
+        // return view('admin.invoice.pdf.template', compact(
+        //     'invoice',
+        //     'company',
+        //     'client',
+        //     'bankInformation'
+        // ));
         // Ensure mPDF temp directory exists
         $tempDir = storage_path('mpdf');
         if (! File::isDirectory($tempDir)) {

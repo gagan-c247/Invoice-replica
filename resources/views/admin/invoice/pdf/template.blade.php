@@ -73,22 +73,22 @@
     @php $items = $invoice->invoice_items; @endphp
 
     <table width="100%" cellpadding="0" cellspacing="0"
-           style="margin-top:20px; border:1px solid #333; border-collapse:collapse;">
+           style="margin-top:20px; border:1px solid #dddddd; border-collapse:collapse;">
         <thead>
             <tr>
                 <th width="10%"
-                    style="background:#1c1c1c; color:#fff; font-weight:bold; padding:9px 10px;
-                           border:1px solid #444; text-align:center;">
+                    style="background:#767676; color:#fff; font-weight:bold; padding:9px 10px;
+                           border:1px solid #dddddd; text-align:center;">
                     S.NO
                 </th>
                 <th width="65%"
-                    style="background:#1c1c1c; color:#fff; font-weight:bold; padding:9px 10px;
-                           border:1px solid #444; text-align:center;">
+                    style="background:#767676; color:#fff; font-weight:bold; padding:9px 10px;
+                           border:1px solid #dddddd; text-align:center;">
                     Description
                 </th>
                 <th width="25%"
-                    style="background:#1c1c1c; color:#fff; font-weight:bold; padding:9px 10px;
-                           border:1px solid #444; text-align:right;">
+                    style="background:#767676; color:#fff; font-weight:bold; padding:9px 10px;
+                           border:1px solid #dddddd; text-align:right;">
                     Amount (USD)
                 </th>
             </tr>

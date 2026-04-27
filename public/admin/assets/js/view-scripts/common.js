@@ -6,6 +6,11 @@ const perPage = tableBottom.find(".field select").last();
 const search = document.getElementById("search");
 const paginationLine = tableBottom.find(".pagination-line");
 var queryString = "";
+
+function getSearchValue() {
+    return (search && typeof search.value === "string") ? search.value : "";
+}
+
 function populateControls(meta) {
     // Clear existing content
     pagination.html("");
@@ -74,7 +79,7 @@ function populateControls(meta) {
             fetchDataAndPopulate(
                 prevPage,
                 perPage.val(),
-                search.value,
+                getSearchValue(),
                 $(this).attr("data-order"),
                 $(this).attr("data-order-by"),
                 queryString
@@ -89,7 +94,7 @@ function populateControls(meta) {
             fetchDataAndPopulate(
                 nextPage,
                 perPage.val(),
-                search.value,
+                getSearchValue(),
                 $(this).attr("data-order"),
                 $(this).attr("data-order-by"),
                 queryString
@@ -103,7 +108,7 @@ function populateControls(meta) {
         fetchDataAndPopulate(
             selectedPage,
             perPage.val(),
-            search.value,
+            getSearchValue(),
             $(this).attr("data-order"),
             $(this).attr("data-order-by"),
             queryString
@@ -124,7 +129,7 @@ function populateControls(meta) {
         fetchDataAndPopulate(
             goToPage.val(),
             newPerPage,
-            search.value,
+            getSearchValue(),
             $(this).attr("data-order"),
             $(this).attr("data-order-by"),
             queryString
@@ -175,7 +180,7 @@ $(document).ready(function () {
             fetchDataAndPopulate(
                 1,
                 perPage.val(),
-                search.value,
+                getSearchValue(),
                 $(this).attr("data-order-by"),
                 $(this).attr("data-order"),
                 queryString,
@@ -198,7 +203,7 @@ function fetchDataAndPopulate(
     }
 
     $.get(
-        `${apiUrl}?page=${page}&per_page=${perPage}&search=${search}&order_by=${order_by}&order=${order}&${query}`,
+        `${apiUrl}?page=${page}&per_page=${perPage}&search=${encodeURIComponent(search)}&order_by=${order_by}&order=${order}&${query}`,
         function (response) {
             if (response.data) {
                 populateTable(response.data); // Populate table with the correct data
@@ -370,9 +375,11 @@ function reloadTable() {
 }
 function implementSelect2OnModel(id) {
     $(".js-select2").each(function () {
+        const placeholder = $(this).data("placeholder") || "Select an option";
         $(this).select2({
             closeOnSelect: true,
-            placeholder: "Select an option",
+            placeholder,
+            allowClear: true,
             dropdownParent: $(this).parent(),
         });
     });
@@ -464,7 +471,7 @@ $(document).ready(function () {
             fetchDataAndPopulate(
                 1,
                 perPage.val(),
-                search.value,
+                getSearchValue(),
                 $(this).attr("data-order"),
                 $(this).attr("data-order-by"),
                 queryString

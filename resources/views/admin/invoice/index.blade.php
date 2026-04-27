@@ -18,10 +18,34 @@
             <div class="col-md-8 col-12">
                 <div class="d-flex flex-wrap gap-2 justify-content-start justify-content-md-end">
 
-                    <!-- Search Input -->
-                    <div class="field flex-sm-100">
-                        <x-admin.table-search placeholder="Search by Client Name" />
-                    </div>
+                    <!-- Filters -->
+                    <form id="filterForm" class="d-flex flex-wrap gap-2 align-items-center">
+                        <div class="field" style="min-width: 220px;">
+                            <select id="filterProjectId" name="project_id" class="form-select js-select2"
+                                    data-placeholder="Filter By Project">
+                                <option value=""></option>
+                                @foreach(($projects ?? []) as $project)
+                                    <option value="{{ $project->id }}">{{ $project->project_name }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="field" style="min-width: 220px;">
+                            <select id="filterClientId" name="client_id" class="form-select js-select2"
+                                    data-placeholder="Filter By Client">
+                                <option value=""></option>
+                                @foreach(($clients ?? []) as $client)
+                                    <option value="{{ $client->id }}">
+                                        {{ $client->organization_name ?: $client->name }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <button type="button" id="clearSelectFilters" class="btn btn-outline-secondary with-icon"
+                                title="Clear filters">
+                            <span class="iconify" data-icon="mdi:close-circle-outline" data-inline="false"></span>
+                            Clear
+                        </button>
+                    </form>
 
                     <!-- Collapse / Expand All -->
                     <button type="button" id="toggleAllGroups" class="btn btn-outline-secondary with-icon"
@@ -92,6 +116,11 @@
                     </th>
                     <th>
                         <div class="heading">
+                            <h6>Project Name</h6>
+                        </div>
+                    </th>
+                    <th>
+                        <div class="heading">
                             <h6>Invoice Title</h6>
                         </div>
                     </th>
@@ -113,21 +142,6 @@
                     <th>
                         <div class="heading">
                             <h6>Invoice Type</h6>
-                        </div>
-                    </th>
-                    <th>
-                        <div class="heading">
-                            <h6>Status</h6>
-                        </div>
-                    </th>
-                    <th>
-                        <div class="heading">
-                            <h6>Approve By</h6>
-                        </div>
-                    </th>
-                    <th>
-                        <div class="heading">
-                            <h6>Created At</h6>
                         </div>
                     </th>
                 </x-slot:head>
@@ -152,7 +166,7 @@
             if (month) q += 'filter_month=' + month + '&';
             if (year)  q += 'filter_year='  + year;
             queryString = q;
-            fetchDataAndPopulate(1, undefined, $('#search').val() ?? '', undefined, undefined, queryString);
+            fetchDataAndPopulate(1, undefined, '', undefined, undefined, queryString);
         });
 
         $('#clearDateFilter').on('click', function () {
@@ -168,18 +182,38 @@
             if (expanded) {
                 // Collapse all
                 $('[class*="month-child-"]').hide();
-                $('.month-chevron-icon, .day-chevron-icon').css('transform', 'rotate(-90deg)');
+                $('.month-chevron-icon').css('transform', 'rotate(-90deg)');
                 $(this).data('expanded', false)
                        .attr('title', 'Expand all month groups')
                        .html('<span class="iconify" data-icon="mdi:unfold-more-horizontal" data-inline="false"></span> Expand All');
             } else {
                 // Expand all
                 $('[class*="month-child-"]').show();
-                $('.month-chevron-icon, .day-chevron-icon').css('transform', 'rotate(0deg)');
+                $('.month-chevron-icon').css('transform', 'rotate(0deg)');
                 $(this).data('expanded', true)
                        .attr('title', 'Collapse all month groups')
                        .html('<span class="iconify" data-icon="mdi:unfold-less-horizontal" data-inline="false"></span> Collapse All');
             }
+        });
+
+        // ── Project/Client select filters ──────────────────────────────────────
+        function applySelectFilters() {
+            const projectId = ($('#filterProjectId').val() ?? '').toString();
+            const clientId  = ($('#filterClientId').val() ?? '').toString();
+            const params = new URLSearchParams();
+            if (projectId) params.set('project_id', projectId);
+            if (clientId)  params.set('client_id', clientId);
+            queryString = params.toString();
+            fetchDataAndPopulate(1, undefined, '', undefined, undefined, queryString);
+        }
+
+        $('#filterProjectId, #filterClientId').on('change', applySelectFilters);
+
+        $('#clearSelectFilters').on('click', function () {
+            $('#filterProjectId').val(null).trigger('change');
+            $('#filterClientId').val(null).trigger('change');
+            queryString = '';
+            fetchDataAndPopulate();
         });
     </script>
 @endsection
