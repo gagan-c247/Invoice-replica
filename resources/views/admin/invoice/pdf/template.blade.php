@@ -143,10 +143,15 @@
         }
 
         .dashed{
-            border:none;
-            border-top:1px dashed #cfcfcf;
-            margin: 12px 0;
-            height: 0;
+            /* mPDF can be picky with <hr> styles; force explicit border props */
+            border: 0 !important;
+            border-top-style: dashed !important;
+            border-top-width: 1px !important;
+            border-top-color: #d9d9d9 !important; /* match table border */
+            width: 100% !important;
+            margin: 22px 0 12px 0 !important; /* more top spacing, no left/right inset */
+            height: 0 !important;
+            display: block;
         }
 
         .bank-block{
@@ -194,6 +199,7 @@
                 @if(!empty($company['logo']))
                     <img src="{{ $company['logo'] }}" alt="{{ $company['name'] ?? 'Company logo' }}" style="max-height:28px; max-width:70px;"><br>
                 @endif
+                <br>
                 <div class="company-block">
                     @if(!empty($company['email']))
                         <a href="mailto:{{ $company['email'] }}">{{ $company['email'] }}</a><br>
@@ -283,7 +289,7 @@
             <tr>
                 <td style="border:none; padding:6px 10px;"></td>
                 <td class="total-row-label" style="text-align:right; padding:6px 10px; font-weight:bold; font-size:13px;">
-                    The total amount
+                    Total Amount
                 </td>
                 <td class="total-row-value" style="text-align:right; padding:6px 10px; font-weight:bold; font-size:13px;">
                     {{ $currencySymbol }}{{ number_format((float) round((float) ($invoice->total_amount ?? 0), 0), 0) }}
