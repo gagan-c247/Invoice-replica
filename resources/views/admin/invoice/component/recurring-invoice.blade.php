@@ -15,6 +15,13 @@
             );
             $invoiceTypeValue = old('invoice_type', $invoice->invoice_type ?? '');
             $intervalValue = old('interval', $invoice->interval ?? '');
+            $intervalCycleValue = old(
+                'interval_cycle',
+                // Always show the originally selected total cycles in the dropdown.
+                // `cycles_remaining` is dynamic and will decrease over time.
+                data_get($invoice->recurrence ?? [], 'cycles_remaining') ?? ''
+            );
+
         @endphp
 
     <div class="accordion-body">
@@ -23,7 +30,7 @@
                 <label for="email_subject"><b>Invoice Type</b></label>
                 <select id="invoice_type" name="invoice_type" class="js-select2" required style="display: inline-block; width: auto; min-width: 120px;">
                     <option value="" disabled {{ $invoiceTypeValue == '' ? 'selected' : '' }}>Select Type</option>
-                    <option value="one-time" {{ $invoiceTypeValue == 'one-time' ? 'selected' : 'selected' }}>One-Time</option>
+                    <option value="one-time" {{ $invoiceTypeValue == 'one-time' ? 'selected' : '' }}>One-Time</option>
                     <option value="recurring" {{ $invoiceTypeValue == 'recurring' ? 'selected' : '' }}>Recurring</option>
                 </select>
                 @error('invoice_type')
@@ -58,7 +65,7 @@
                     <div class="d-flex flex-wrap gap-3 mt-2">
                         @foreach(['Mon','Tue','Wed','Thu','Fri','Sat','Sun'] as $day)
                             <label class="day-box">
-                                <input type="radio" name="week_day" value="{{ $day }}" {{ isset($invoice->recurrence['week_day']) && $invoice->recurrence['week_day'] == $day ? 'checked' : '' }}>
+                                <input type="radio" name="week_day" value="{{ $day }}" {{ data_get($invoice->recurrence ?? [], 'week_day') == $day ? 'checked' : '' }}>
                                 <span>{{ $day }}</span>
                             </label>
                         @endforeach
@@ -73,7 +80,7 @@
                             <select name="monthly_date" class="js-select2">
                                 <option value="">Select Day</option>
                                 @for ($i = 1; $i <= 31; $i++)
-                                    <option value="{{ $i }}" {{ isset($invoice->recurrence['day']) && $invoice->recurrence['day'] == $i ? 'selected' : '' }}>
+                                    <option value="{{ $i }}" {{ (string) data_get($invoice->recurrence ?? [], 'day') === (string) $i ? 'selected' : '' }}>
                                         {{ $i }}
                                     </option>
                                 @endfor
@@ -90,7 +97,7 @@
                             <select name="yearly_month" class="js-select2">
                                 <option value="">Select Month</option>
                                 @foreach(range(1,12) as $month)
-                                    <option value="{{ $month }}" {{ isset($invoice->recurrence['month']) && $invoice->recurrence['month'] == $month ? 'selected' : '' }}>
+                                    <option value="{{ $month }}" {{ (string) data_get($invoice->recurrence ?? [], 'month') === (string) $month ? 'selected' : '' }}>
                                         {{ date('F', mktime(0,0,0,$month,1)) }}
                                     </option>
                                 @endforeach
@@ -102,7 +109,7 @@
                             <select name="yearly_date" class="js-select2">
                                 <option value="">Select Day</option>
                                 @for ($i = 1; $i <= 31; $i++)
-                                    <option value="{{ $i }}" {{ isset($invoice->recurrence['day']) && $invoice->recurrence['day'] == $i ? 'selected' : '' }}>
+                                    <option value="{{ $i }}" {{ (string) data_get($invoice->recurrence ?? [], 'day') === (string) $i ? 'selected' : '' }}>
                                         {{ $i }}
                                     </option>
                                 @endfor
@@ -111,6 +118,25 @@
                     </div>
                 </div>
 
+            </div>
+
+            {{-- Interval Cycle (show after selecting interval + day/month + invoice date) --}}
+            <div class="col-md-6 mt-3" id="interval_cycle_wrapper" style="display:none;">
+                <label for="interval_cycle"><b>Interval Cycle</b></label>
+                <select id="interval_cycle"
+                        name="interval_cycle"
+                        class="js-select2"
+                        style="display: inline-block; width: auto; min-width: 120px;">
+                    <option value="" disabled {{ $intervalCycleValue === '' ? 'selected' : '' }}>Select Cycle</option>
+                    @for ($i = 1; $i <= 50; $i++)
+                        <option value="{{ $i }}" {{ (string)$intervalCycleValue === (string)$i ? 'selected' : '' }}>
+                            {{ $i }}
+                        </option>
+                    @endfor
+                </select>
+                @error('interval_cycle')
+                    <span class="text-danger small">{{ $message }}</span>
+                @enderror
             </div>
         </div>
     </div>

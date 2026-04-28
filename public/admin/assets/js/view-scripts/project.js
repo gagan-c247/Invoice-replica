@@ -32,17 +32,6 @@ function populateTable(response) {
                 <td>
                     <div class="d-flex gap-3 align-items-center">
                         <div class="info">
-                        <p data-bs-toggle="tooltip" title="${data.short_code || 'N/A'}"
-                            class="mb-0 text-uppercase fw-medium">
-                            ${data.short_code || 'N/A'}
-                        </p>
-                        </div>
-                    </div>
-                </td>
-
-                <td>
-                    <div class="d-flex gap-3 align-items-center">
-                        <div class="info">
                         <p data-bs-toggle="tooltip" title="${data.project_name || 'N/A'}"
                             class="mb-0 text-capitalize fw-medium">
                             ${data.project_name || 'N/A'}
@@ -158,11 +147,6 @@ function initializeCatForm() {
 }
 
 
-$(document).on("input", "#short_code", function(){
-    // Remove everything except letters
-    this.value = this.value.replace(/[^a-zA-Z]/g, '');
-});
-
 /**
  * Updates the validation rules for the category form.
  * This function is responsible for:
@@ -175,12 +159,6 @@ function updateCatValidation() {
     rules: {
         client_id: {
             required: true,
-        },
-        short_code: {
-            required: true,
-            minlength: 3,
-            maxlength: 8,
-            // You can add remote: true later if you want AJAX uniqueness check
         },
         project_name: {
             required: true,
@@ -221,12 +199,6 @@ function updateCatValidation() {
     messages: {
         client_id: {
             required: projectValidation.create_project.client_id.required,
-        },
-        short_code: {
-            required:   projectValidation.create_project.short_code.required,
-            minlength:  projectValidation.create_project.short_code.min,
-            maxlength:  projectValidation.create_project.short_code.max,
-            // unique message can be added if you implement remote validation
         },
         project_name: {
             required:  projectValidation.create_project.project_name.required,

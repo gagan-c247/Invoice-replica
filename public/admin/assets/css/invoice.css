@@ -2,18 +2,32 @@
        INVOICE FORM — CREATE / EDIT
     ══════════════════════════════════════════════════════════════════════════ */
 
+    :root{
+        --invoice-font: "DejaVu Sans", Arial, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+        --invoice-mono: "DejaVu Sans Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
     /* Container card */
     .invoice-container {
         max-width: 1024px;
         margin: 0 auto;
         padding: 36px 40px;
-        font-family: Outfit, sans-serif;
+        font-family: var(--invoice-font) !important;
         font-size: 13px;
         color: #333;
         background: #fff;
         border-radius: 14px;
         box-shadow: 0 4px 24px rgba(79,55,139,.08);
         border: 1px solid #ede9fe;
+    }
+
+    .invoice-container *{
+        font-family: inherit;
+    }
+
+    .invoice-container code,
+    .invoice-container pre{
+        font-family: var(--invoice-mono);
     }
 
     /* Invoice To box */
@@ -164,8 +178,31 @@
         box-shadow: 0 0 0 .2rem rgba(208,188,255,.3) !important;
     }
 
+    /* Validation message placement under CKEditor */
+    .li-col-desc label.error{
+        display: block;
+        margin-top: 6px;
+        line-height: 1.2;
+    }
+
+    /* Validation message placement under Amount input */
+    .input-wrapper-2 label.error{
+        display: block;
+        margin-top: 6px;
+        line-height: 1.2;
+    }
+
     /* Amount col */
-    .li-col-amount { display: flex; }
+    /* Header should stay single-line; rows should stack input + error */
+    .line-items-header .li-col-amount{
+        display: block;
+    }
+
+    .line-item-row .li-col-amount{
+        display: flex;
+        flex-direction: column; /* keep input on first line, error below */
+        align-items: stretch;
+    }
 
     .li-amount-wrap {
         position: relative;
@@ -313,6 +350,21 @@
 
     .toggle-switch input:checked + .toggle-slider { background: #4F378B; }
     .toggle-switch input:checked + .toggle-slider::before { transform: translateX(22px); }
+
+    /* Tooltip wrapper for disabled discount toggle (disabled inputs don't trigger tooltips) */
+    .toggle-switch-tooltip-wrap{
+        display: inline-flex;
+        align-items: center;
+    }
+
+    .toggle-switch-tooltip-wrap.is-disabled{
+        cursor: not-allowed;
+    }
+
+    .toggle-switch-tooltip-wrap.is-disabled .toggle-switch{
+        pointer-events: none; /* keep the switch non-interactive while wrapper can be hovered */
+        opacity: 0.75;
+    }
 
     .toggle-text {
         display: flex;
@@ -492,6 +544,95 @@
         padding-bottom: 1px;
     }
 
+    /* ── Invoice list: toolbar (tabs + filters + actions in one row) ────────── */
+    .invoice-list-toolbar{
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 10px;
+        flex-wrap: nowrap; /* keep in one row */
+        overflow-x: auto;  /* allow scroll on small screens */
+        padding-bottom: 2px;
+    }
+
+    .invoice-list-toolbar > *{
+        flex: 0 0 auto;
+    }
+
+    .invoice-tabs{
+        flex: 0 0 auto;
+        margin: 0;
+        white-space: nowrap;
+        display: inline-block; /* no ul/li layout quirks */
+    }
+
+    .invoice-tab{
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 38px;
+        padding: 0 12px;
+        font-weight: 600;
+        border-radius: 8px;
+        border: 1px solid #e2d9ff;
+        background: #fff;
+        color: #4F378B;
+        margin-right: 6px;
+        line-height: 1;
+        cursor: pointer;
+    }
+
+    .invoice-tab:last-child{
+        margin-right: 0;
+    }
+
+    .invoice-tab.active{
+        background: #4F378B;
+        color: #fff;
+        border-color: #4F378B;
+    }
+
+    .invoice-list-filters{
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        white-space: nowrap;
+        margin: 0;
+    }
+
+    /* Make Select2 match button height in toolbar */
+    .invoice-list-filters .select2-container{
+        min-width: 220px;
+    }
+
+    .invoice-list-filters .select2-container .select2-selection--single{
+        height: 38px !important;
+        border-radius: 8px !important;
+        border-color: #dadce0 !important;
+        display: flex !important;
+        align-items: center !important;
+    }
+
+    .invoice-list-filters .select2-container .select2-selection--single .select2-selection__rendered{
+        line-height: 36px !important;
+        padding-left: 10px !important;
+        padding-right: 28px !important;
+        color: #4A4459;
+    }
+
+    .invoice-list-filters .select2-container .select2-selection--single .select2-selection__arrow{
+        height: 38px !important;
+    }
+
+    /* Align action buttons with inputs */
+    .invoice-list-toolbar .btn{
+        height: 38px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        white-space: nowrap;
+    }
+
     /* ── Invoice list: month group row ─────────────────────────────────────── */
     .month-group-row td {
         background: #ede9fe !important;
@@ -574,7 +715,7 @@
         border-bottom: 1px dashed #ccc;
         background: transparent;
         padding: 2px 4px;
-        font-family: sans-serif;
+        font-family: inherit;
         font-size: 12px;
         color: #333;
         outline: none;
@@ -595,7 +736,7 @@
         border-bottom: 1px dashed #ccc;
         background: transparent;
         padding: 2px 4px;
-        font-family: sans-serif;
+        font-family: inherit;
         font-size: 12px;
         color: #333;
         outline: none;
@@ -619,7 +760,7 @@
         border-bottom: 1px dashed #ccc;
         background: transparent;
         padding: 2px 4px;
-        font-family: sans-serif;
+        font-family: inherit;
         font-size: 12px;
         color: #333;
         outline: none;
@@ -641,7 +782,7 @@
         border-bottom: 1px dashed #ccc;
         background: transparent;
         padding: 2px 4px;
-        font-family: sans-serif;
+        font-family: inherit;
         font-size: 12px;
         color: #333;
         outline: none;
@@ -658,17 +799,7 @@
         border-bottom: 1px solid #999;
     }
 
-    .invoice-container {
-        max-width: 1024px;
-        /* max-width: 900px; */
-        margin: 0 auto;
-        padding: 40px;
-        font-family: sans-serif;
-        font-size: 12px;
-        color: #333;
-        background: white;
-        box-shadow: 0 0 10px rgba(0,0,0,0.1);
-    }
+    /* NOTE: previously duplicated `.invoice-container` definition removed to avoid overriding the main styles above */
 
     .from-to-box {
         padding: 12px;
@@ -784,6 +915,40 @@
         vertical-align: middle;
     }
 
+    /* Project helper callout under dropdown */
+    .project-helper{
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 12px;
+        border-radius: 10px;
+        border: 1px dashed #d8d0f5;
+        background: #f9f7ff;
+        color: #4A4459;
+        font-size: 12px;
+        line-height: 1;
+    }
+
+    .project-helper-text{
+        font-weight: 500;
+        color: #807c8b;
+    }
+
+    .project-helper-action{
+        border: 0;
+        background: transparent;
+        padding: 0;
+        font-weight: 700;
+        color: #4F378B;
+        cursor: pointer;
+        text-decoration: underline;
+        text-underline-offset: 2px;
+    }
+
+    .project-helper-action:hover{
+        color: #3b2a6a;
+    }
+
     /* Ensure breadcrumb is visible */
     .body-wrapper .breadcrumb-area {
         margin-bottom: 20px;
@@ -797,7 +962,7 @@
         width: 100%;
         height: 44px;
         padding: .5rem;
-        font-family: Outfit,serif;
+        font-family: inherit;
         font-size: .875rem;
         font-weight: 400;
         line-height: 1.25rem;

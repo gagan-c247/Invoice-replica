@@ -31,7 +31,7 @@
 
             {{-- Hidden inputs for form submission --}}
             <input type="hidden" id="invoice_title" name="invoice_title"
-                   value="{{ old('invoice_title', isset($invoice) ? $invoice->invoice_title : 'Invoice ' . now()->format('F Y')) }}">
+                   value="{{ old('invoice_title', isset($invoice) ? $invoice->invoice_title : 'Invoice') }}">
             <input type="hidden" id="sac_code" name="sac_code"
                    value="{{ old('sac_code', $bankInformation['sac_code'] ?? '') }}">
 
@@ -60,17 +60,27 @@
                         @else
                             <span class="fw-bold" style="font-size: 1.4rem; color: #4F378B;">YOUR LOGO</span>
                         @endif
-                        <br/
+                        <br>
                         @if(!empty($company['email']))
-                                <span style="font-size: 12px; color: #555;">{{ $company['email'] }}</span>
+                            <a href="mailto:{{ $company['email'] }}"
+                               style="font-size: 12px; color: #555; text-decoration: none;">
+                                {{ $company['email'] }}
+                            </a>
+                            <br>
                         @endif
+                        <a href="https://chapter247.com"
+                           target="_blank"
+                           rel="noopener"
+                           style="font-size: 12px; color: #555; text-decoration: none;">
+                            chapter247.com
+                        </a>
                     </div>
                 </div>
 
                 {{-- ── 2. INVOICE TITLE (auto-generated, centred) ──────────── --}}
                 <div class="text-center mb-4" id="invoiceTitleDisplay">
                     <h3 class="fw-bold m-0" id="invoiceTitleHeading" style="color: #4F378B; letter-spacing: .5px;">
-                        {{ old('invoice_title', isset($invoice) ? $invoice->invoice_title : 'Invoice ' . now()->format('F Y')) }}
+                        {{ old('invoice_title', isset($invoice) ? $invoice->invoice_title : 'Invoice') }}
                     </h3>
                 </div>
 
@@ -93,7 +103,6 @@
                                         <option value="" selected disabled>Select Project</option>
                                         @foreach ($allProject as $project)
                                             <option value="{{ $project->id }}"
-                                                data-short-code="{{ $project->short_code }}"
                                                 data-client-id="{{ $project->client_id }}"
                                                 {{ (isset($invoice) && $invoice->project_id == $project->id) || old('project_id') == $project->id ? 'selected' : '' }}
                                                 {{ (isset($invoice) && $invoice->project_id != $project->id) ? 'disabled' : '' }}>
@@ -102,11 +111,13 @@
                                         @endforeach
                                     </select>
                                 </div>
+                            </div>
+                            <div class="project-helper mt-2">
+                                <span class="project-helper-text">Can’t find your project?</span>
                                 <button type="button"
-                                        class="btn btn-secondary create-client-button flex-shrink-0"
-                                        style="min-width: 44px; height: 44px; padding: 0;"
+                                        class="project-helper-action create-client-button"
                                         data-bs-toggle="tooltip" title="Create new project">
-                                    <span class="iconify" data-icon="mdi:plus" data-inline="false" style="font-size: 18px;"></span>
+                                    Create a new project
                                 </button>
                             </div>
                         </div>
@@ -131,12 +142,6 @@
                                 <p id="clientAddress" class="mb-1 small text-muted">
                                     {!! isset($invoice) ? ($invoice->client_snapshot['address'] ?? '') : '' !!}
                                 </p>
-                                <p id="clientEmail" class="mb-1 small text-muted">
-                                    {!! isset($invoice) ? ($invoice->client_snapshot['email'] ?? '') : '' !!}
-                                </p>
-                                <p id="clientPhone" class="mb-0 small text-muted">
-                                    {!! isset($invoice) ? ($invoice->client_snapshot['phone'] ?? '') : '' !!}
-                                </p>
                             </div>
                         </div>
                     </div>
@@ -149,8 +154,10 @@
                             <div class="d-flex justify-content-between align-items-center mb-2 pb-2"
                                  style="border-bottom: 1px dashed #e0daff;">
                                 <span class="text-muted small fw-semibold">Invoice #</span>
-                                <span class="fw-bold" style="color: #4F378B; font-size: 13px;" id="invoiceNumberPreview">
-                                    {{ $previewInvoiceNumber }}
+                                <span class="fw-bold"
+                                      style="color: #4F378B; font-size: 13px;"
+                                      id="invoiceNumberPreview">
+                                    {{ $previewInvoiceNumber ?? '-' }}
                                 </span>
                             </div>
 
@@ -164,7 +171,7 @@
                                        name="invoice_date"
                                        class="form-control date-field"
                                        required
-                                       value="{{ isset($invoice->invoice_date) ? $invoice->invoice_date->format('Y-m-d') : old('invoice_date', date('Y-m-d')) }}">
+                                       value="{{ isset($invoice->invoice_date) ? $invoice->invoice_date->format('Y-m-d') : old('invoice_date', '') }}">
                             </div>
 
                             {{-- Invoice Title (editable override) --}}
@@ -176,7 +183,7 @@
                                        id="invoice_title_display"
                                        class="form-control"
                                        placeholder="Auto-generated"
-                                       value="{{ old('invoice_title', isset($invoice) ? $invoice->invoice_title : 'Invoice ' . now()->format('F Y')) }}"
+                                       value="{{ old('invoice_title', isset($invoice) ? $invoice->invoice_title : 'Invoice') }}"
                                        oninput="document.getElementById('invoice_title').value=this.value; document.getElementById('invoiceTitleHeading').textContent=this.value;">
                             </div>
 
@@ -258,6 +265,8 @@
 @section('scripts')
 <script>
     const editable = '{{ isset($invoice) ? 'true' : 'false' }}';
+    const isRecurringLocked = '{{ isset($invoice) && (($invoice->invoice_type ?? null) === 'recurring' || (bool)($invoice->is_recurring ?? false) === true) ? 'true' : 'false' }}';
+    const invoicePreviewNumberUrl = "{{ route('invoices.preview-number') }}";
 </script>
 <script src="{{ asset('admin/assets/js/view-scripts/invoice-form.js') }}"></script>
 <script src="{{ asset('admin/assets/js/view-scripts/common.js') }}"></script>
@@ -270,13 +279,30 @@
     let clientsData = @json($allClients->keyBy('id')->toArray());
     let LineEditorCounter = 0;
     let editors = [];
+    const ckEditorsById = {};
 
     function initializeCKEditor(ckEditorId) {
         ClassicEditor.create(document.querySelector(`#${ckEditorId}`), {
             toolbar: ['bold', '|', 'bulletedList', 'numberedList'],
             height: 150
         })
-        .then(editor => { editors.push(editor); })
+        .then(editor => {
+            editors.push(editor);
+            ckEditorsById[ckEditorId] = editor;
+
+            // Keep underlying textarea updated for jQuery Validate + form submit
+            const textarea = document.getElementById(ckEditorId);
+            if (textarea) {
+                editor.model.document.on('change:data', () => {
+                    textarea.value = editor.getData();
+                    const validator = $('#invoiceForm').data('validator');
+                    if (validator) {
+                        // validate this field live so required message appears
+                        validator.element(textarea);
+                    }
+                });
+            }
+        })
         .catch(error => { console.error(error); });
     }
 

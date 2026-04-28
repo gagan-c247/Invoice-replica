@@ -62,23 +62,43 @@ class Invoice extends Model
     ];
 
     /**
-     * Generate invoice number in format: DD + MM + sequence_of_day + YY
-     * Example: 9th Feb 2026, 3rd invoice of the day => 09020326
+     * Generate a unique invoice number in format: MMDDSSYY
+     * Example: 9th Feb 2026, 3rd invoice of that date => 02090326
+     *
+     * Uniqueness is guaranteed by checking existing `invoice_number`s in DB
+     * (and the DB unique index is the final guard).
      */
     public static function generateInvoiceNumber($date = null)
     {
-        $today = $date ? Carbon::parse($date) : now();
-        $day = $today->format('d');   // 09
-        $month = $today->format('m'); // 02
-        $year = $today->format('y');  // 26
+        $dayRef = $date ? Carbon::parse($date) : now();
+        $day = $dayRef->format('d');   // 09
+        $month = $dayRef->format('m'); // 02
+        $year = $dayRef->format('y');  // 26
 
-        // Count invoices created today (same calendar day in app timezone)
-        $countToday = self::whereDate('created_at', $today->toDateString())->count();
-        $sequence = $countToday + 1; // 1-based: 1st, 2nd, 3rd invoice of the day
+        // Pattern: MMDDSSYY (SS = 2-digit sequence)
+        $prefix = $month . $day;
+        $suffix = $year;
 
-        $sequencePadded = str_pad((string) $sequence, 2, '0', STR_PAD_LEFT);
+        // Find the current max sequence for that date from invoice_number itself.
+        // This is more accurate than `created_at` and resilient to backdated invoices.
+        $maxSeq = self::query()
+            ->where('invoice_number', 'like', $prefix . '__' . $suffix)
+            ->selectRaw("MAX(CAST(SUBSTRING(invoice_number, 5, 2) AS UNSIGNED)) as max_seq")
+            ->value('max_seq');
 
-        return  $month . $day . $sequencePadded . $year;
+        $sequence = ((int) $maxSeq) + 1;
+
+        // Safety loop: if something already exists (race / manual edits), keep incrementing.
+        while (true) {
+            $sequencePadded = str_pad((string) $sequence, 2, '0', STR_PAD_LEFT);
+            $candidate = $prefix . $sequencePadded . $suffix;
+
+            if (! self::query()->where('invoice_number', $candidate)->exists()) {
+                return $candidate;
+            }
+
+            $sequence++;
+        }
     }
 
     public function approve() {

@@ -120,7 +120,6 @@ class ClientController extends Controller
                 'project_name'      => $validated['project_name'],
                 'client_id' => $client->id,
                 'project_code' => (new ProjectController)->generateProjectCode(),
-                'short_code' => 'Testing'
             ]);
 
             return response()->json([

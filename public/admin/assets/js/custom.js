@@ -445,10 +445,12 @@ $(document).ready(function () {
     };
     $(document).ready(function () {
         $(".js-select2").each(function () {
+            const $modalParent = $(this).closest(".modal");
+            const dropdownParent = $modalParent.length ? $modalParent : $(document.body);
             $(this).select2({
                 closeOnSelect: true,
                 placeholder: "Select an option",
-                dropdownParent: $(this).parent(),
+                dropdownParent,
                 minimumResultsForSearch: 5,
             });
         });

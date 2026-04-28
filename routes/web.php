@@ -46,6 +46,7 @@ Route::middleware(AdminAuthMiddleware::class, 'auth', MultiFactorVerification::c
     // Invoice routes - specific routes must come BEFORE resource route
     Route::get('invoices/create-form', [InvoiceController::class, 'createForm'])->name('invoices.create-form');
     Route::post('invoices/create-form', [InvoiceController::class, 'storeForm'])->name('invoices.store-form');
+    Route::get('invoices/preview-number', [InvoiceController::class, 'previewNumber'])->name('invoices.preview-number');
     Route::get('invoice/pdf/{id}', [InvoiceController::class, 'downloadInvoice'])->name('invoices.pdf');
     Route::post('invoice/{id}/change-status', [InvoiceController::class, 'updateStatus'])->name('invoices.change-status');
     Route::resource('invoices', InvoiceController::class);

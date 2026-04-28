@@ -10,22 +10,34 @@
         <div class="row pt-3 mb-3 justify-content-between align-items-center gy-4">
 
             <!-- Heading -->
-            <div class="col-md-4 col-12">
+            <div class="col-md-3 col-12">
                 <h1 class="m-0">Invoices</h1>
             </div>
 
             <!-- Actions -->
-            <div class="col-md-8 col-12">
-                <div class="d-flex flex-wrap gap-2 justify-content-start justify-content-md-end">
+            <div class="col-md-9 col-12">
+                <div class="invoice-list-toolbar">
+
+                    <!-- Tabs -->
+                    <div class="invoice-tabs" id="invoiceTabs">
+                        <button class="invoice-tab active" id="tab-past" type="button" data-tab="past">
+                            Past Invoices
+                        </button>
+                        <button class="invoice-tab" id="tab-future" type="button" data-tab="future">
+                            Future Invoices
+                        </button>
+                    </div>
 
                     <!-- Filters -->
-                    <form id="filterForm" class="d-flex flex-wrap gap-2 align-items-center">
+                    <form id="filterForm" class="invoice-list-filters">
                         <div class="field" style="min-width: 220px;">
                             <select id="filterProjectId" name="project_id" class="form-select js-select2"
                                     data-placeholder="Filter By Project">
                                 <option value=""></option>
-                                @foreach(($projects ?? []) as $project)
-                                    <option value="{{ $project->id }}">{{ $project->project_name }}</option>
+                                @foreach(($projects ?? collect()) as $project)
+                                    <option value="{{ $project->id }}">
+                                        {{ $project->project_name }} ({{ (int) ($project->invoices_count ?? 0) }})
+                                    </option>
                                 @endforeach
                             </select>
                         </div>
@@ -33,9 +45,10 @@
                             <select id="filterClientId" name="client_id" class="form-select js-select2"
                                     data-placeholder="Filter By Client">
                                 <option value=""></option>
-                                @foreach(($clients ?? []) as $client)
+                                @foreach(($clients ?? collect()) as $client)
                                     <option value="{{ $client->id }}">
                                         {{ $client->organization_name ?: $client->name }}
+                                        ({{ (int) ($client->invoices_count ?? 0) }})
                                     </option>
                                 @endforeach
                             </select>
@@ -197,10 +210,13 @@
         });
 
         // ── Project/Client select filters ──────────────────────────────────────
+        let currentTab = 'past';
+
         function applySelectFilters() {
             const projectId = ($('#filterProjectId').val() ?? '').toString();
             const clientId  = ($('#filterClientId').val() ?? '').toString();
             const params = new URLSearchParams();
+            params.set('tab', currentTab);
             if (projectId) params.set('project_id', projectId);
             if (clientId)  params.set('client_id', clientId);
             queryString = params.toString();
@@ -212,8 +228,23 @@
         $('#clearSelectFilters').on('click', function () {
             $('#filterProjectId').val(null).trigger('change');
             $('#filterClientId').val(null).trigger('change');
-            queryString = '';
-            fetchDataAndPopulate();
+            const params = new URLSearchParams();
+            params.set('tab', currentTab);
+            queryString = params.toString();
+            fetchDataAndPopulate(1, undefined, '', undefined, undefined, queryString);
         });
+
+        // ── Tabs handler ───────────────────────────────────────────────────────
+        $('#invoiceTabs .invoice-tab').on('click', function () {
+            const tab = ($(this).data('tab') ?? '').toString();
+            if (!tab) return;
+            currentTab = tab;
+            $('#invoiceTabs .invoice-tab').removeClass('active');
+            $(this).addClass('active');
+            applySelectFilters();
+        });
+
+        // initial load should respect default tab (past)
+        applySelectFilters();
     </script>
 @endsection

@@ -75,6 +75,13 @@ $(document).ready(function() {
             $('#interval_wrapper').hide();
             $('#billable_date_wrapper').hide();
             $('#interval').prop('required', false);
+            $('#interval_cycle_wrapper').hide();
+            $('#interval_cycle').prop('required', false);
+        }
+
+        // Cycle should only appear after interval + invoice date + day/month selection
+        if (typeof updateIntervalCycleVisibility === 'function') {
+            updateIntervalCycleVisibility();
         }
     });
 
@@ -87,6 +94,17 @@ $(document).ready(function() {
     setTimeout(function() {
         generateInvoiceTitle();
     }, 100);
+
+    // Invoice number preview: on create mode hide until a date is selected
+    const hasDate = !!$('#invoice_date').val();
+    if (editable !== 'true' && !hasDate) {
+        $('#invoiceNumberPreview').hide();
+    }
+
+    // If this is a recurring/locked invoice, disable everything except amounts.
+    if (editable === 'true' && typeof isRecurringLocked !== 'undefined' && isRecurringLocked === 'true') {
+        lockRecurringInvoiceFields();
+    }
 });
 
 $(document).ready(function () {
@@ -183,10 +201,42 @@ $(document).ready(function () {
             discount = 0;
             $('#discount').val('');
             $('#discount').prop('disabled', true);
-            $('#discount').attr('placeholder', 'Add amount first');
+            $('#discount').attr('placeholder', '');
+
+            // When there are no line item amounts, disable discount feature entirely
+            $('#discount_allowed').prop('checked', false).prop('disabled', true);
+            $('.discount-row').hide();
+            $('#discount_note').val('').prop('disabled', true);
+            $('#discountRequiredStar').hide();
+
+            const wrap = document.getElementById('discountAllowedTooltipWrap');
+            if (wrap) {
+                wrap.classList.add('is-disabled');
+                wrap.setAttribute('data-bs-toggle', 'tooltip');
+                wrap.setAttribute('data-bs-placement', 'top');
+                wrap.setAttribute('title', 'Add at least one line item amount to enable discounts.');
+                if (typeof bootstrap !== 'undefined' && bootstrap.Tooltip) {
+                    bootstrap.Tooltip.getOrCreateInstance(wrap);
+                }
+            }
         } else {
             $('#discount').prop('disabled', false);
             $('#discount').attr('placeholder', '');
+
+            // Enable discount toggle once we have a subtotal
+            $('#discount_allowed').prop('disabled', false);
+
+            const wrap = document.getElementById('discountAllowedTooltipWrap');
+            if (wrap) {
+                wrap.classList.remove('is-disabled');
+                if (typeof bootstrap !== 'undefined' && bootstrap.Tooltip) {
+                    const instance = bootstrap.Tooltip.getInstance(wrap);
+                    if (instance) instance.dispose();
+                }
+                wrap.removeAttribute('data-bs-toggle');
+                wrap.removeAttribute('data-bs-placement');
+                wrap.removeAttribute('title');
+            }
         }
 
         // Discount not >= subtotal
@@ -214,11 +264,9 @@ $(document).ready(function () {
         // Discount Note handling
         if (discount > 0) {
             $('#discount_note').prop('disabled', false);
-            $('#discount_note').attr('placeholder', 'e.g. Loyalty discount, Promotional offer…');
         } else {
             $('#discount_note').val('');
             $('#discount_note').prop('disabled', true);
-            $('#discount_note').attr('placeholder', 'Add discount amount first');
         }
 
         // Update the discount display value in the totals card
@@ -394,6 +442,112 @@ $(document).ready(function () {
     toggleIntervalFields();
 });
 
+function lockRecurringInvoiceFields() {
+    // Disable all inputs/selects/textarea by default
+    const $form = $('#invoiceForm');
+    if (!$form.length) return;
+
+    // Disable most fields
+    $form.find('input, select, textarea, button').prop('disabled', true);
+
+    // Re-enable amount inputs + submit buttons
+    $form.find('.item-amount-1').prop('disabled', false);
+    $form.find('button[type="submit"]').prop('disabled', false);
+    // Keep accordion headers clickable so sections can be expanded/collapsed.
+    $form.find('.accordion-header').prop('disabled', false);
+
+    // Prevent adding/removing line items
+    if (typeof window.addLineItem === 'function') {
+        window.addLineItem = function () {
+            toastr.warning('For recurring invoices, only amounts can be edited.', 'Warning', { iconClass: 'warning', timeOut: 3000 });
+        };
+    }
+    if (typeof window.removeLineItem === 'function') {
+        window.removeLineItem = function () {
+            toastr.warning('For recurring invoices, only amounts can be edited.', 'Warning', { iconClass: 'warning', timeOut: 3000 });
+        };
+    }
+
+    // Keep CKEditors read-only (email_content + item descriptions)
+    try {
+        if (typeof editors !== 'undefined' && Array.isArray(editors)) {
+            editors.forEach(ed => {
+                if (ed && typeof ed.enableReadOnlyMode === 'function') {
+                    ed.enableReadOnlyMode('recurring-lock');
+                }
+            });
+        }
+        if (typeof ckEditorsById !== 'undefined') {
+            Object.keys(ckEditorsById || {}).forEach(k => {
+                const ed = ckEditorsById[k];
+                if (ed && typeof ed.enableReadOnlyMode === 'function') {
+                    ed.enableReadOnlyMode('recurring-lock');
+                }
+            });
+        }
+    } catch (e) {
+        // ignore
+    }
+
+    // But keep hidden fields enabled so submit still works
+    $('#invoice_title, #sac_code').prop('disabled', false);
+    $('input[name="_token"], input[name="_method"]').prop('disabled', false);
+}
+
+    // ===============================
+    // Recurring: show/hide cycle selector
+    // Shows Interval Cycle only after:
+    // - invoice_type = recurring
+    // - interval selected
+    // - invoice_date selected
+    // - and interval-specific day/month selection chosen
+    // ===============================
+    window.updateIntervalCycleVisibility = function () {
+        const interval = $('#interval').val();
+
+        const $wrap = $('#interval_cycle_wrapper');
+        const $cycle = $('#interval_cycle');
+
+        if (!$wrap.length || !$cycle.length) return;
+
+        // If invoice type was just changed, keep cycle hidden until user re-selects interval/day/month.
+        if (window.__suppressIntervalCycle === true) {
+            $wrap.hide();
+            $cycle.prop('required', false);
+            return;
+        }
+
+        const hasInterval = !!interval;
+
+        let hasSelection = false;
+
+        if (interval === 'weekly') {
+            hasSelection = $('input[name="week_day"]:checked').length > 0;
+        } else if (interval === 'monthly') {
+            hasSelection = !!$('select[name="monthly_date"]').val();
+        } else if (interval === 'yearly') {
+            const m = $('select[name="yearly_month"]').val();
+            const d = $('select[name="yearly_date"]').val();
+            hasSelection = !!m && !!d;
+        } else {
+            hasSelection = false;
+        }
+
+        const shouldShow = hasInterval && hasSelection;
+
+        if (shouldShow) {
+            $wrap.show();
+            $cycle.prop('required', true);
+        } else {
+            $wrap.hide();
+            $cycle.prop('required', false);
+            // Keep user selection only if editing existing invoice; otherwise clear.
+            if (typeof editable !== 'undefined' && editable !== 'true') {
+                $cycle.val('').trigger('change');
+            }
+        }
+    };
+
     function toggleInvoiceType() {
         let type = $('#invoice_type').val();
 
@@ -403,7 +557,12 @@ $(document).ready(function () {
         } else {
             $('#interval_wrapper').hide();
             $('#billing_dynamic_wrapper').hide();
+            $('#interval_cycle_wrapper').hide();
+            // Switching to one-time must reset interval cycle
+            $('#interval_cycle').prop('required', false).val('').trigger('change');
         }
+
+        updateIntervalCycleVisibility();
     }
 
     function toggleIntervalFields() {
@@ -425,12 +584,57 @@ $(document).ready(function () {
 
         // Events
     $('#invoice_type').on('change', function () {
+        // If invoice type changes, reset all dependent recurring fields
+        window.__suppressIntervalCycle = true;
+
+        // Reset interval + dynamic selections
+        $('#interval').val('').trigger('change');
+        $('input[name="week_day"]').prop('checked', false);
+        $('select[name="monthly_date"]').val('').trigger('change');
+        $('select[name="yearly_month"]').val('').trigger('change');
+        $('select[name="yearly_date"]').val('').trigger('change');
+        $('#weekly_section, #monthly_section, #yearly_section').addClass('d-none');
+
+        // Reset interval cycle
+        $('#interval_cycle_wrapper').hide();
+        $('#interval_cycle').prop('required', false).val('').trigger('change');
+
         toggleInvoiceType();
     });
 
-    $('#interval').on('change', function () {
+    $(document).on('change select2:select select2:clear', '#interval', function () {
+        // If interval changes, reset all dependent selections
+        window.__suppressIntervalCycle = false;
+
+        // Reset dynamic selections
+        $('input[name="week_day"]').prop('checked', false);
+        $('select[name="monthly_date"]').val('').trigger('change');
+        $('select[name="yearly_month"]').val('').trigger('change');
+        $('select[name="yearly_date"]').val('').trigger('change');
+        $('#weekly_section, #monthly_section, #yearly_section').addClass('d-none');
+
+        // Reset interval cycle
+        $('#interval_cycle_wrapper').hide();
+        $('#interval_cycle').prop('required', false).val('').trigger('change');
+
         toggleIntervalFields();
+        updateIntervalCycleVisibility();
     });
+
+    $(document).on('change', 'input[name="week_day"]', function () {
+        window.__suppressIntervalCycle = false;
+        updateIntervalCycleVisibility();
+    });
+
+    $(document).on('change select2:select select2:clear', 'select[name="monthly_date"], select[name="yearly_month"], select[name="yearly_date"]', function () {
+        window.__suppressIntervalCycle = false;
+        updateIntervalCycleVisibility();
+    });
+
+    // Run once after Select2 has initialized
+    setTimeout(function () {
+        updateIntervalCycleVisibility();
+    }, 0);
 
 
 
@@ -458,8 +662,6 @@ function loadClientData() {
     // Populate client details
     $('#clientName').text(client.organization_name || '');
     $('#clientAddress').html( client.address ? '<b>Address : </b>'+ client.address : '');
-    $('#clientEmail').html(client.email ? '<b>Email : </b>'+ client.email : '');
-    $('#clientPhone').html(client.phone ? '<b>Phone : </b>'+ client.phone : '');
 
     $('#clientPlaceholder').hide();
     $('#clientDetails').show();
@@ -479,6 +681,7 @@ function generateInvoiceTitle() {
     const hiddenTitleInput = document.getElementById('invoice_title');         // submitted value
     const displayTitleInput = document.getElementById('invoice_title_display'); // editable field
     const titleHeading     = document.getElementById('invoiceTitleHeading');   // centred <h3>
+    const invoiceNumberPreview = document.getElementById('invoiceNumberPreview');
 
     if (!projectSelect || !invoiceDateInput || !hiddenTitleInput) return;
 
@@ -486,9 +689,18 @@ function generateInvoiceTitle() {
                          'July','August','September','October','November','December'];
 
     const invoiceDate = invoiceDateInput.value;
-    const date        = invoiceDate ? new Date(invoiceDate + 'T00:00:00') : new Date();
-    const monthName   = MONTH_NAMES[date.getMonth()];
-    const year        = date.getFullYear();
+    if (!invoiceDate) {
+        const baseTitle = 'Invoice';
+        hiddenTitleInput.value = baseTitle;
+        if (displayTitleInput) displayTitleInput.value = baseTitle;
+        if (titleHeading) titleHeading.textContent = baseTitle;
+        if (invoiceNumberPreview && editable !== 'true') invoiceNumberPreview.style.display = 'none';
+        return;
+    }
+
+    const date      = new Date(invoiceDate + 'T00:00:00');
+    const monthName = MONTH_NAMES[date.getMonth()];
+    const year      = date.getFullYear();
 
     const titleText = 'Invoice - ' + monthName + ' ' + year;
 
@@ -511,6 +723,8 @@ function generateInvoiceTitle() {
  */
 function updateInvoiceFormValidation() {
     $('#invoiceForm').validate({
+        // CKEditor hides the textarea; we still need to validate it
+        ignore: ":hidden:not(textarea)",
         rules: {
             project_id: {
                 required: true,
@@ -537,6 +751,13 @@ function updateInvoiceFormValidation() {
                 required: function() {
                     return $('#invoice_type').val() === 'recurring';
                 }
+            },
+            discount: {
+                required: function () {
+                    return $('#discount_allowed').is(':checked');
+                },
+                number: true,
+                min: 0
             }
         },
         messages: {
@@ -547,10 +768,10 @@ function updateInvoiceFormValidation() {
                 required: invoiceValidation.create_invoice?.invoice_date?.required || 'Invoice date is required.',
             },
             'invoice_items[0][description]': {
-                required: 'Item description is required.',
+                required: 'Description is required.',
             },
             'invoice_items[0][amount]': {
-                required: 'Item amount is required.',
+                required: 'Amount is required.',
                 number: 'Item amount must be a valid number.',
                 min: 'Item amount must be greater than or equal to 0.',
             },
@@ -562,19 +783,33 @@ function updateInvoiceFormValidation() {
             },
             interval: {
                 required: 'Interval is required for recurring invoices.',
+            },
+            discount: {
+                required: 'Discount amount is required when discount is applied.',
             }
         },
 
         errorPlacement: function (error, element) {
-            // console.log(element);
             if(element.closest('.input-wrapper-2').length) {
-                element.closest('.input-wrapper-2').append(error);
+                // Line item amount column uses .input-wrapper-2 + .li-amount-wrap
+                if (element.closest('.li-amount-wrap').length) {
+                    element.closest('.li-amount-wrap').after(error);
+                } else {
+                    element.closest('.input-wrapper-2').append(error);
+                }
             }else if(element.closest('.project-select2-wrap').length) {
                 element.closest('.project-select2-wrap').append(error);
              }
+            else if (element.hasClass('item-description') || element.closest('.li-col-desc').length) {
+                // Description uses CKEditor; place error under the editor container
+                element.closest('.li-col-desc').append(error);
+            }
+            else if (element.closest('.discount-field-group').length) {
+                // e.g. Discount amount field uses .discount-field-group, so place error under the wrapper
+                element.closest('.discount-field-group').append(error);
+            }
             else {
-                // error.insertAfter(element);
-                element.append(error);
+                error.insertAfter(element);
             }
         },
 
@@ -608,11 +843,18 @@ $(document).on('change','#discount_allowed', function () {
         $('.discount-row').show();
         $('#discount').prop('disabled', false);
         $('#discount_note').prop('disabled', false);
+        $('#discountRequiredStar').show();
     } else {
         $('#discount').val('').prop('disabled', true);
         $('#discount_note').val('').prop('disabled', true);
         calculateTotals1();
         $('.discount-row').hide();
+        $('#discountRequiredStar').hide();
+        // clear any visible validation error for disabled discount field
+        const validator = $('#invoiceForm').data('validator');
+        if (validator) {
+            validator.resetForm();
+        }
     }
 });
 
@@ -652,21 +894,34 @@ $(document).on('change','#discount_allowed', function () {
     });
 
 
- $('#invoice_date').on('change', function () {
-        let selectedDate = $(this).val();
-        if (!selectedDate) return;
+$('#invoice_date').on('change', function () {
+    const selectedDate = $(this).val();
+    const $preview = $('#invoiceNumberPreview');
 
-        let d = new Date(selectedDate);
+    if (!selectedDate) {
+        $preview.text('-').hide();
+        return;
+    }
 
-        let day = String(d.getDate()).padStart(2, '0');
-        let month = String(d.getMonth() + 1).padStart(2, '0');
-        let year = String(d.getFullYear()).slice(-2);
+    // For edit mode we keep showing the saved invoice number, don’t overwrite it.
+    if (editable === 'true') {
+        $preview.show();
+        return;
+    }
 
-        // ⚠️ Static sequence (since no DB access)
-        let sequence = 1;
-        let sequencePadded = String(sequence).padStart(2, '0');
-
-        let invoiceNumber =  month + day + sequencePadded + year;
-
-        $('#invoiceNumberPreview').text(invoiceNumber);
+    $.get(
+        (typeof invoicePreviewNumberUrl === 'string' && invoicePreviewNumberUrl)
+            ? invoicePreviewNumberUrl
+            : `${window.location.origin}/invoices/preview-number`,
+        { date: selectedDate },
+        function (response) {
+            if (response?.status && response?.data?.invoice_number) {
+                $preview.text(response.data.invoice_number).show();
+            } else {
+                $preview.text('-').hide();
+            }
+        }
+    ).fail(function () {
+        $preview.text('-').hide();
     });
+});

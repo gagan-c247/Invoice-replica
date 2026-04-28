@@ -19,7 +19,7 @@ class RedirectIfAuthenticated
     {
         if (Auth::check()) {
             // Redirect authenticated users to the dashboard or intended route
-            return redirect()->route('admin.dashboard');
+            return redirect()->route('invoices.index');
         }
 
         return $next($request);

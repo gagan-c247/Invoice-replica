@@ -19,8 +19,7 @@ class ProjectController extends Controller
                 $search = $request->search;
                 $allProjects = $allProjects->where(function($query) use ($search) {
                     $query->where('project_name', 'LIKE', "%{$search}%")
-                          ->orWhere('project_code', 'LIKE', "%{$search}%")
-                          ->orWhere('short_code', 'LIKE', "%{$search}%");
+                          ->orWhere('project_code', 'LIKE', "%{$search}%");
                 });
             }
             $allProjects = $allProjects->with('client:id,organization_name,name')->orderByDesc('created_at')->paginate(50);

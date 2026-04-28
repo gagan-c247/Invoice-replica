@@ -320,7 +320,6 @@
                                     <option value="" selected disabled>Select Project</option>
                                     @foreach ($allProject as $project)
                                         <option value="{{ $project->id }}"
-                                            data-short-code="{{ $project->short_code }}"
                                             data-client-id="{{ $project->client_id }}"
                                             {{ (isset($invoice) && $invoice->project_id == $project->id) || old('project_id') == $project->id ? 'selected' : '' }}
                                             {{ (isset($invoice) && $invoice->project_id != $project->id) ? 'disabled' : '' }}

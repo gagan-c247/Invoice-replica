@@ -97,7 +97,7 @@ class MultiFactorAuthController extends Controller
             'user_agent' => $request->userAgent(),
         ]);
 
-        return redirect()->route('admin.dashboard')->with('success', 'Verification successful');
+        return redirect()->route('invoices.index')->with('success', 'Verification successful');
     }
 
     public function validate2fa(MultiFactorAuthRequest $request)
@@ -121,7 +121,7 @@ class MultiFactorAuthController extends Controller
                 'user_agent' => $request->userAgent(),
             ]);
 
-            return redirect()->route('admin.dashboard')->with('success', '2FA Verified');
+            return redirect()->route('invoices.index')->with('success', '2FA Verified');
         }
 
         ActivityLog::create([
@@ -191,7 +191,7 @@ class MultiFactorAuthController extends Controller
                 'ip_address' => request()->ip(),
             ]);
 
-            return redirect()->route('admin.dashboard')->with('success', '2FA Enabled');
+            return redirect()->route('invoices.index')->with('success', '2FA Enabled');
         }
 
         return back()->withErrors(["code" => "Invalid OTP"]);

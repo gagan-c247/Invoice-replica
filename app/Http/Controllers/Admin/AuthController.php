@@ -65,7 +65,7 @@ class AuthController extends Controller
             ]);
 
             if(auth()->user()->google2fa_enabled) {
-                return redirect()->intended(route('admin.dashboard'))->with(['success' => 'Login successfully']);
+                return redirect()->intended(route('invoices.index'))->with(['success' => 'Login successfully']);
             }
             return redirect()->intended(route('2fa.create'))->with(['success' => 'Login successfully']);
         } else {

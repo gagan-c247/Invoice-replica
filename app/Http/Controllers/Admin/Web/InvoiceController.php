@@ -11,6 +11,7 @@ use App\Models\Invoice;
 use App\Models\Project;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Mpdf\Mpdf;
 
@@ -20,6 +21,16 @@ class InvoiceController extends Controller
     {
         if ($request->expectsJson()) {
             $allInvoices = Invoice::query()->with('approve:id,name');
+
+            // Tabs: past vs future
+            $tab = $request->string('tab', 'past')->toString();
+            $today = Carbon::today();
+            if ($tab === 'future') {
+                $allInvoices->whereDate('invoice_date', '>', $today);
+            } else {
+                // default: past (includes today)
+                $allInvoices->whereDate('invoice_date', '<=', $today);
+            }
 
             // Optional legacy search (UI search box removed, but keep API compatible)
             if ($request->filled('search')) {
@@ -70,16 +81,38 @@ class InvoiceController extends Controller
             return response()->json(['data' => $allInvoices], status: 200);
         }
 
+        // Build filter dropdown data with invoice counts.
+        // Only include projects/clients that actually have invoices (hide 0 counts).
+        $projectCounts = Invoice::query()
+            ->select('project_id', DB::raw('COUNT(*) as invoices_count'))
+            ->whereNotNull('project_id')
+            ->groupBy('project_id')
+            ->pluck('invoices_count', 'project_id');
+
         $projects = Project::query()
             ->select(['id', 'project_name'])
+            ->whereIn('id', $projectCounts->keys())
             ->orderBy('project_name')
-            ->get();
+            ->get()
+            ->each(function ($p) use ($projectCounts) {
+                $p->invoices_count = (int) ($projectCounts[$p->id] ?? 0);
+            });
+
+        $clientCounts = Invoice::query()
+            ->select('client_id', DB::raw('COUNT(*) as invoices_count'))
+            ->whereNotNull('client_id')
+            ->groupBy('client_id')
+            ->pluck('invoices_count', 'client_id');
 
         $clients = Client::query()
             ->select(['id', 'organization_name', 'name'])
+            ->whereIn('id', $clientCounts->keys())
             ->orderBy('organization_name')
             ->orderBy('name')
-            ->get();
+            ->get()
+            ->each(function ($c) use ($clientCounts) {
+                $c->invoices_count = (int) ($clientCounts[$c->id] ?? 0);
+            });
 
         return view('admin.invoice.index', compact('projects', 'clients'));
     }
@@ -106,7 +139,7 @@ class InvoiceController extends Controller
     public function edit($id)
     {
         $invoice = Invoice::where('invoice_number',$id)->firstOrFail();
-        $allProject = Project::with('client')->get();
+        $allProject = Project::with('client')->orderBy('project_name', 'asc')->get();
         $allClients = Client::all()->keyBy('id');
         $bank = Bank::orderByDesc('id')->first();
 
@@ -156,7 +189,22 @@ class InvoiceController extends Controller
 
     public function update(InvoiceRequest $request, $id)
     {
+        $invoice = Invoice::findOrFail($id);
         $data = $request->validated();
+
+        // If this invoice is recurring/locked, only allow changing amounts.
+        if (($invoice->invoice_type ?? null) === 'recurring' || (bool) ($invoice->is_recurring ?? false) === true) {
+            $data = $this->applyRecurringAmountOnlyUpdate($invoice, $data);
+            $invoice->update($data);
+
+            if (isset($request['save_and_preview']) && $request['save_and_preview'] == 'save_and_preview') {
+                return redirect()->route('invoices.pdf', ['id' => $invoice->invoice_number, 'preview' => true])
+                    ->with('success', __('invoice.update_success', ['attribute' => 'Invoice']));
+            }
+
+            return redirect()->route('invoices.edit', $invoice->invoice_number)
+                ->with('success', __('invoice.update_success', ['attribute' => 'Invoice']));
+        }
 
         $data['bank_snapshot'] = $bank = Bank::orderByDesc('id')->first();
         $data['bank_account_id'] = $bank->id;
@@ -166,7 +214,7 @@ class InvoiceController extends Controller
 
 
 
-        // Generate invoice title: short_code + " Invoice " + month name + year
+        // Generate invoice title: "Invoice " + month name + year
         $invoiceDate = isset($data['invoice_date']) ? Carbon::parse($data['invoice_date']) : now();
         $monthName = $invoiceDate->format('F'); // Full month name like "February"
         $year = $invoiceDate->format('Y'); // Full year like "2026"
@@ -177,8 +225,6 @@ class InvoiceController extends Controller
         $recurringData = $this->recurringLogic($request);
         $data['recurrence']  = $recurringData['recurrence'];
         $data['next_recurring_date'] = $recurringData['billable_date'];
-
-        $invoice = Invoice::findOrFail($id);
 
         // if ($data['status'] == 'approved') {
         //     $data['approved_at'] = now();
@@ -323,7 +369,10 @@ class InvoiceController extends Controller
      */
     public function createForm(Request $request)
     {
-        $allProject = Project::where('status', 'active')->with('client')->get();
+        $allProject = Project::where('status', 'active')
+            ->with('client')
+            ->orderBy('project_name', 'asc')
+            ->get();
         $allClients = Client::all()->keyBy('id');
         $bank = Bank::orderByDesc('id')->first();
 
@@ -355,7 +404,7 @@ class InvoiceController extends Controller
         ] : ['sac_code' => $defaultSacCode];
 
         // Generate preview invoice number
-        $previewInvoiceNumber = Invoice::generateInvoiceNumber();
+        $previewInvoiceNumber = null;
 
 
         // Default email content template (placeholders: [Client Name], [Company Name])
@@ -384,6 +433,24 @@ class InvoiceController extends Controller
     }
 
     /**
+     * Preview invoice number for a selected invoice date (AJAX helper).
+     */
+    public function previewNumber(Request $request)
+    {
+        $date = $request->string('date')->toString();
+        if (empty($date)) {
+            return response()->json(['status' => false, 'message' => 'Missing date'], 422);
+        }
+
+        return response()->json([
+            'status' => true,
+            'data' => [
+                'invoice_number' => Invoice::generateInvoiceNumber($date),
+            ],
+        ], 200);
+    }
+
+    /**
      * Store the invoice from the PDF-style form
      *
      * InvoiceRequest
@@ -403,11 +470,12 @@ class InvoiceController extends Controller
         $recurringData = $this->recurringLogic($request);
         $data['recurrence']  = $recurringData['recurrence'];
         $data['next_recurring_date'] = $recurringData['billable_date'];
+        $data['is_recurring'] = ($request->string('invoice_type')->toString() === 'recurring');
 
         // SAC code from bank (settings); default 998314 if not set
         $data['sac_code'] = $bank->sac_code ?? ($data['sac_code'] ?? '998314');
 
-        // Generate invoice title: short_code + " Invoice " + month name + year
+        // Generate invoice title: "Invoice " + month name + year
         $invoiceDate = isset($data['invoice_date']) ? Carbon::parse($data['invoice_date']) : now();
         $monthName = $invoiceDate->format('F'); // Full month name like "February"
         $year = $invoiceDate->format('Y'); // Full year like "2026"
@@ -416,7 +484,28 @@ class InvoiceController extends Controller
         // Email subject: use invoice title if not provided
         $data['email_subject'] = !empty($data['email_subject']) ? $data['email_subject'] : $data['invoice_title'];
 
-        $invoice = Invoice::create($data);
+        $invoice = DB::transaction(function () use ($data, $request) {
+            $invoice = Invoice::create($data);
+
+            // If recurring invoice with interval cycle, pre-create all upcoming invoices now.
+            if ($invoice && ($invoice->invoice_type ?? null) === 'recurring') {
+                $cycle = (int) $request->input('interval_cycle', 0);
+                if ($cycle > 0) {
+                    $this->createUpcomingInvoicesFromRecurringTemplate($invoice, $cycle);
+
+                    // Prevent cron from generating duplicates for fixed cycles.
+                    // $recurrence = is_array($invoice->recurrence) ? $invoice->recurrence : (array) $invoice->recurrence;
+                    // if (!empty($recurrence)) {
+                    //     $recurrence['cycles_remaining'] = 4;
+                    //     $invoice->recurrence = $recurrence;
+                    // }
+                    // $invoice->next_recurring_date = null;
+                    // $invoice->save();
+                }
+            }
+
+            return $invoice;
+        });
 
         if ($invoice) {
             if (isset($request['save_and_preview']) && $request['save_and_preview'] == 'save_and_preview') {
@@ -486,11 +575,161 @@ class InvoiceController extends Controller
                 $billableDate = $billableDate->format('Y-m-d');
                 break;
         }
+
+        // Persist the selected interval in recurrence for convenience/debugging.
+        if ($request->filled('interval')) {
+            $recurrence['interval'] = $request->string('interval')->toString();
+        }
+
+        // Limit how many recurring invoices get generated.
+        // We store this in recurrence JSON so the cron/command can decrement it.
+        if ($request->string('invoice_type')->toString() === 'recurring') {
+            $cycle = (int) $request->input('interval_cycle', 0);
+            if ($cycle > 0) {
+                $recurrence['cycles_total'] = $cycle;
+                $recurrence['cycles_remaining'] = $cycle;
+            }
+        }
+        \Log::info('Recurring logic result', ['recurrence' => $recurrence, 'billable_date' => $billableDate]);
         return [
             'recurrence' => $recurrence,
             'billable_date' => $billableDate
         ];
 
+    }
+
+    private function createUpcomingInvoicesFromRecurringTemplate(Invoice $template, int $cycle): void
+    {
+        // cycle includes the current invoice; upcoming are cycle-1.
+        $upcomingCount = max(0, $cycle - 1);
+        if ($upcomingCount === 0) return;
+
+        $recurrence = is_array($template->recurrence) ? $template->recurrence : (array) $template->recurrence;
+        $interval = $template->interval;
+        $cyclesTotal = (int) ($recurrence['cycles_total'] ?? $cycle);
+
+        $baseDate = Carbon::parse($template->invoice_date)->startOfDay();
+        $nextDate = $this->getNextRecurringDateFrom($baseDate, $interval, $recurrence);
+
+        for ($i = 0; $i < $upcomingCount && $nextDate !== null; $i++) {
+            $new = $template->replicate();
+            $new->invoice_number = Invoice::generateInvoiceNumber($nextDate);
+            $new->invoice_date = $nextDate->copy();
+            $new->billable_date = $nextDate->copy();
+            $new->invoice_title = ' Invoice ' . $nextDate->format('F') . ' ' . $nextDate->format('Y');
+
+            // Upcoming invoices are normal invoices (draft), but locked because they come from a recurring setup.
+            $new->invoice_type = 'recurring';
+            $new->is_recurring = true;
+            // Keep interval stored for reporting/filtering (even though it's a generated one-time invoice).
+            $new->interval = $template->interval;
+            $new->next_recurring_date = null;
+            // Keep recurrence structure consistent across the app.
+            $templateRecurrence = is_array($template->recurrence) ? $template->recurrence : (array) $template->recurrence;
+            $newRecurrence = [
+                'type' => $templateRecurrence['type'] ?? ($template->interval ?? null),
+                'interval' => $templateRecurrence['interval'] ?? ($template->interval ?? null),
+                'cycles_total' => (int) ($templateRecurrence['cycles_total'] ?? $cyclesTotal),
+                // Dynamic remaining: for total=3 -> upcoming#1 rem=1, upcoming#2 rem=0
+                'cycles_remaining' => max(0, $cyclesTotal - ($i + 1)),
+                'parent_invoice_id' => $template->id, // for reference; not strictly needed
+            ];
+
+            if (!empty($templateRecurrence['day'])) {
+                $newRecurrence['day'] = (string) $templateRecurrence['day'];
+            }
+            if (!empty($templateRecurrence['week_day'])) {
+                $newRecurrence['week_day'] = $templateRecurrence['week_day'];
+            }
+            if (!empty($templateRecurrence['month'])) {
+                $newRecurrence['month'] = (int) $templateRecurrence['month'];
+            }
+            $new->recurrence = $newRecurrence;
+            $new->status = 'draft';
+            $new->save();
+
+            $baseDate = $nextDate->copy();
+            $nextDate = $this->getNextRecurringDateFrom($baseDate, $interval, $recurrence);
+        }
+    }
+
+    private function getNextRecurringDateFrom(Carbon $fromDate, ?string $interval, array $recurrence): ?Carbon
+    {
+        if (empty($interval)) return null;
+
+        $from = $fromDate->copy()->startOfDay();
+
+        if ($interval === 'weekly') {
+            $day = $recurrence['week_day'] ?? null;
+            if (empty($day)) return null;
+            return $from->copy()->next($day)->startOfDay();
+        }
+
+        if ($interval === 'monthly') {
+            $day = (int) ($recurrence['day'] ?? 0);
+            if ($day <= 0) return null;
+
+            $candidate = $from->copy()->day(min($day, $from->daysInMonth))->startOfDay();
+            if ($candidate->lte($from)) {
+                $nextMonth = $from->copy()->addMonthNoOverflow();
+                $candidate = $nextMonth->day(min($day, $nextMonth->daysInMonth))->startOfDay();
+            }
+            return $candidate;
+        }
+
+        if ($interval === 'yearly') {
+            $month = (int) ($recurrence['month'] ?? 0);
+            $day = (int) ($recurrence['day'] ?? 0);
+            if ($month <= 0 || $day <= 0) return null;
+
+            $year = $from->year;
+            $candidateDay = min($day, Carbon::create($year, $month, 1)->daysInMonth);
+            $candidate = Carbon::create($year, $month, $candidateDay)->startOfDay();
+            if ($candidate->lte($from)) {
+                $year++;
+                $candidateDay = min($day, Carbon::create($year, $month, 1)->daysInMonth);
+                $candidate = Carbon::create($year, $month, $candidateDay)->startOfDay();
+            }
+            return $candidate;
+        }
+
+        return null;
+    }
+
+    private function applyRecurringAmountOnlyUpdate(Invoice $invoice, array $validated): array
+    {
+        $existingItems = is_array($invoice->invoice_items) ? $invoice->invoice_items : (array) $invoice->invoice_items;
+        $incomingItems = is_array($validated['invoice_items'] ?? null) ? $validated['invoice_items'] : [];
+
+        // Keep description exactly as-is; only update amounts by index.
+        foreach ($existingItems as $idx => $item) {
+            if (array_key_exists($idx, $incomingItems) && array_key_exists('amount', $incomingItems[$idx] ?? [])) {
+                $existingItems[$idx]['amount'] = (float) $incomingItems[$idx]['amount'];
+            }
+        }
+
+        $subtotal = 0.0;
+        foreach ($existingItems as $item) {
+            $subtotal += (float) ($item['amount'] ?? 0);
+        }
+
+        $discount = (float) ($invoice->discount ?? 0);
+        $total = max(0, $subtotal - $discount);
+
+        $keep = [
+            'invoice_items' => $existingItems,
+            'subtotal' => round($subtotal, 2),
+            'total_amount' => round($total, 2),
+            // Keep these fields unchanged explicitly.
+            'discount' => $invoice->discount,
+            'discount_note' => $invoice->discount_note,
+            'note' => $invoice->note,
+            'email_subject' => $invoice->email_subject,
+            'email_content' => $invoice->email_content,
+            'amount_in_words' => $validated['amount_in_words'] ?? $invoice->amount_in_words,
+        ];
+
+        return $keep;
     }
 
 }

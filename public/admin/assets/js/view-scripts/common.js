@@ -365,6 +365,11 @@ function submitDataForm() {
 
                 },
             });
+        } else {
+            // Ensure client-side validation messages are visible on submit
+            if ($form.data('validator')) {
+                $form.data('validator').focusInvalid();
+            }
         }
     });
 }
@@ -376,11 +381,15 @@ function reloadTable() {
 function implementSelect2OnModel(id) {
     $(".js-select2").each(function () {
         const placeholder = $(this).data("placeholder") || "Select an option";
+        // If the select is inside a modal, attach dropdown to modal to keep z-index correct.
+        // Otherwise attach to body to avoid overflow clipping (e.g. toolbar rows).
+        const $modalParent = $(this).closest(".modal");
+        const dropdownParent = $modalParent.length ? $modalParent : $(document.body);
         $(this).select2({
             closeOnSelect: true,
             placeholder,
             allowClear: true,
-            dropdownParent: $(this).parent(),
+            dropdownParent,
         });
     });
 

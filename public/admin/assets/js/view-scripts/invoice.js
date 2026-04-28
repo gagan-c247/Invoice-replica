@@ -474,11 +474,9 @@ function generateInvoiceTitle() {
         return;
     }
 
-    const selectedOption = projectSelect.options[projectSelect.selectedIndex];
-    const shortCode = selectedOption ? selectedOption.getAttribute('data-short-code') : null;
     const invoiceDate = invoiceDateInput.value;
 
-    if (!shortCode || !invoiceDate) {
+    if (!invoiceDate) {
         return;
     }
 
@@ -489,8 +487,8 @@ function generateInvoiceTitle() {
     const monthName = monthNames[date.getMonth()];
     const year = date.getFullYear();
 
-    // Format: short_code + " Invoice " + month name + year
-    invoiceTitleInput.value = shortCode + ' Invoice ' + monthName + ' ' + year;
+    // Format: "Invoice" + month name + year
+    invoiceTitleInput.value = 'Invoice ' + monthName + ' ' + year;
 }
 
 // Bind events

@@ -132,17 +132,23 @@
              SUMMARY + DISCOUNT SECTION
         ══════════════════════════════════════════════════════════════════ --}}
         <div class="invoice-summary-section">
+            @php
+                $invoiceDiscount = isset($invoice) ? (float) ($invoice->discount ?? 0) : 0.0;
+                $discountEnabled = old('discount_allowed') ? true : ($invoiceDiscount > 0);
+            @endphp
 
             {{-- Left: Discount toggle --}}
             <div class="summary-left">
                 <div class="discount-toggle-card">
                     <label class="discount-toggle-label" for="discount_allowed">
+                        <span id="discountAllowedTooltipWrap" class="toggle-switch-tooltip-wrap">
                         <span class="toggle-switch">
                             <input type="checkbox"
                                    name="discount_allowed"
                                    id="discount_allowed"
-                                   {{ old('discount_allowed', $invoice->discount ?? false) ? 'checked' : '' }}>
+                                   {{ $discountEnabled ? 'checked' : '' }}>
                             <span class="toggle-slider"></span>
+                        </span>
                         </span>
                         <span class="toggle-text">
                             <span class="toggle-title">Apply Discount</span>
@@ -152,7 +158,7 @@
 
                     {{-- Discount fields — shown when toggle is ON --}}
                     <div class="discount-fields discount-row"
-                         style="{{ old('discount_allowed', $invoice->discount ?? false) ? '' : 'display:none;' }}">
+                         style="{{ $discountEnabled ? '' : 'display:none;' }}">
 
                         <div class="discount-field-group mt-3">
                             <label class="discount-field-label" for="discount_note">
@@ -163,15 +169,19 @@
                                    name="discount_note"
                                    id="discount_note"
                                    class="form-control discount-input"
-                                   placeholder="e.g. Loyalty discount, Promotional offer…"
                                    value="{{ isset($invoice->discount_note) && $invoice->discount_note ? $invoice->discount_note : old('discount_note', '') }}"
-                                   {{ old('discount_allowed', $invoice->discount ?? false) ? '' : 'disabled' }}>
+                                   {{ $discountEnabled ? '' : 'disabled' }}>
                         </div>
 
                         <div class="discount-field-group mt-2">
                             <label class="discount-field-label" for="discount">
                                 <span class="iconify" data-icon="mdi:tag-minus-outline" data-inline="false"></span>
                                 Discount Amount (USD)
+                                <span id="discountRequiredStar"
+                                      class="text-danger"
+                                      style="{{ $discountEnabled ? '' : 'display:none;' }}">
+                                    *
+                                </span>
                             </label>
                             <div class="li-amount-wrap">
                                 <span class="li-currency-prefix">$</span>
@@ -179,11 +189,10 @@
                                        id="discount"
                                        name="discount"
                                        class="form-control li-amount-input amount-input"
-                                       placeholder="0.00"
                                        step="0.01"
                                        min="0"
-                                       value="{{ isset($invoice->discount) && $invoice->discount ? formatAmount($invoice->discount) : old('discount', '') }}"
-                                       {{ old('discount_allowed', $invoice->discount ?? false) ? '' : 'disabled' }}>
+                                       value="{{ old('discount', isset($invoice) ? cleanAmount($invoice->discount ?? '') : '') }}"
+                                       {{ $discountEnabled ? '' : 'disabled' }}>
                             </div>
                         </div>
                     </div>
@@ -198,7 +207,7 @@
                     <div class="totals-row">
                         <span class="totals-label">Subtotal</span>
                         <span class="totals-value" id="subtotalDisplay">
-                            {{ old('subtotal', isset($invoice->subtotal) ? '$'.number_format($invoice->subtotal,2) : '$0.00') }}
+                            {{ old('subtotal', isset($invoice->subtotal) ? '$'.number_format((float) $invoice->subtotal, 2) : '$0.00') }}
                         </span>
                         <input type="hidden" id="subtotal" name="subtotal"
                                value="{{ old('subtotal', $invoice->subtotal ?? '') }}">
@@ -206,10 +215,10 @@
 
                     {{-- Discount line (visible when active) --}}
                     <div class="totals-row discount-row totals-discount-row"
-                         style="{{ old('discount_allowed', $invoice->discount ?? false) ? '' : 'display:none;' }}">
+                         style="{{ $discountEnabled ? '' : 'display:none;' }}">
                         <span class="totals-label" style="color: #EA3535;">Discount</span>
                         <span class="totals-value discount-display" id="discountDisplay" style="color: #EA3535;">
-                            {{ isset($invoice->discount) && $invoice->discount ? '-$'.number_format($invoice->discount,2) : '-$0.00' }}
+                            {{ isset($invoice->discount) && $invoice->discount ? '-$'.number_format((float) $invoice->discount, 2) : '-$0.00' }}
                         </span>
                     </div>
 
@@ -219,7 +228,7 @@
                     <div class="totals-row totals-total-row">
                         <span class="totals-label-total">Total</span>
                         <span class="totals-value-total" id="totalDisplay">
-                            {{ old('total_amount', isset($invoice->total_amount) ? '$'.number_format($invoice->total_amount,2) : '$0.00') }}
+                            {{ old('total_amount', isset($invoice->total_amount) ? '$'.number_format((float) $invoice->total_amount, 2) : '$0.00') }}
                         </span>
                         <input type="hidden" id="total_amount" name="total_amount"
                                value="{{ old('total_amount', formatAmount($invoice->total_amount ?? 0)) }}">

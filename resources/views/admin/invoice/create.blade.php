@@ -13,7 +13,6 @@
                         <option selected disabled>Select Project</option>
                     @foreach ($allProject as $project)
                         <option value="{{ $project->id }}"
-                            data-short-code="{{ $project->short_code }}"
                             {{ (isset($invoice) && $invoice->project_id == $project->id) || old('project_id') == $project->id ? 'selected' : '' }}>
                             {{ $project->project_name }}
                         </option>

@@ -11,12 +11,6 @@ return [
             'required' => 'Please select a client',
             'exists'   => 'Selected client does not exist',
         ],
-        'short_code' => [
-            'required' => 'Short code is required',
-            'unique'   => 'This short code is already in use',
-            'min'   => 'Short code must be at least :min characters',
-            'max'   => 'Short code may not be greater than :max characters',
-        ],
         'project_name' => [
             'required' => 'Project name is required',
             'string'   => 'Project name must be a valid string',
