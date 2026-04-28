@@ -12,7 +12,11 @@
         max-width: 1024px;
         margin: 0 auto;
         padding: 36px 40px;
+<<<<<<< HEAD
         font-family: var(--invoice-font) !important;
+=======
+        font-family: 'Outfit', sans-serif;
+>>>>>>> 94af1c2e6c678cb5658194d6aa72fc1dbc127226
         font-size: 13px;
         color: #333;
         background: #fff;
