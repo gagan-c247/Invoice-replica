@@ -249,6 +249,87 @@ class InvoiceController extends Controller
                 ]);
     }
 
+    /**
+     * Recurring series info (used by UI before delete).
+     *
+     * Series identifier is inferred from recurrence JSON:
+     * - If invoice has recurrence.parent_invoice_id => that is the series root.
+     * - Else if this invoice itself is a recurring template => its own id is the root.
+     * - Otherwise => not part of a series.
+     */
+    public function recurringSeriesInfo(Invoice $invoice)
+    {
+        $seriesId = $this->getRecurringSeriesId($invoice);
+        if (empty($seriesId)) {
+            return response()->json([
+                'is_recurring_series' => false,
+                'series_id' => null,
+                'count' => 1,
+            ], 200);
+        }
+
+        $count = (int) $this->recurringSeriesQuery($seriesId)->count();
+
+        return response()->json([
+            'is_recurring_series' => $count > 1,
+            'series_id' => $seriesId,
+            'count' => $count,
+        ], 200);
+    }
+
+    /**
+     * Bulk delete all invoices in the same recurring series.
+     *
+     * Uses a single delete query for performance; because this bypasses Eloquent model
+     * events, we create a single ActivityLog entry describing the bulk operation.
+     */
+    public function destroyRecurringSeries(Invoice $invoice)
+    {
+        $seriesId = $this->getRecurringSeriesId($invoice);
+        if (empty($seriesId)) {
+            // Fallback: treat as normal delete
+            $invoice->delete();
+            return response()->json(['message' => 'Invoice deleted successfully'], 200);
+        }
+
+        $query = $this->recurringSeriesQuery($seriesId);
+        $count = (int) $query->count();
+
+        // Edge case: only one invoice in series -> delete normally (keeps existing behavior + observers)
+        if ($count <= 1) {
+            $invoice->delete();
+            return response()->json(['message' => 'Invoice deleted successfully'], 200);
+        }
+
+        // Perform bulk delete
+        $deleted = (int) $query->delete();
+
+        // Audit log (bulk operation)
+        try {
+            $user = \Illuminate\Support\Facades\Auth::user();
+            ActivityLog::create([
+                'user_id' => \Illuminate\Support\Facades\Auth::id(),
+                'module' => 'invoice',
+                'action' => 'bulk_deleted',
+                'reference_id' => $seriesId,
+                'description' => "Recurring invoice series deleted (series_id={$seriesId}, invoices_deleted={$deleted}) by " . ($user->email ?? 'unknown'),
+                'ip_address' => request()->ip(),
+                'user_agent' => request()->userAgent(),
+            ]);
+        } catch (\Throwable $e) {
+            // Avoid breaking delete if logging fails
+            \Illuminate\Support\Facades\Log::warning('Failed to write bulk invoice delete activity log', [
+                'series_id' => $seriesId,
+                'error' => $e->getMessage(),
+            ]);
+        }
+
+        return response()->json([
+            'message' => "Deleted {$deleted} related invoices successfully",
+            'deleted' => $deleted,
+        ], 200);
+    }
+
     public function downloadInvoice(Request $request,$id)
     {
         $invoice = Invoice::where('invoice_number',$id)->first();
@@ -324,10 +405,10 @@ class InvoiceController extends Controller
         $mpdf = new Mpdf(['tempDir' => $tempDir]);
         $mpdf->WriteHTML($html);
 
-        $user = auth()->user();
+        $user = \Illuminate\Support\Facades\Auth::user();
 
         ActivityLog::create([
-            'user_id' => auth()->id(),
+            'user_id' => \Illuminate\Support\Facades\Auth::id(),
             'module' => 'invoice',
             'action' => 'pdf_generated',
             'reference_id' => $invoice->id,
@@ -590,7 +671,7 @@ class InvoiceController extends Controller
                 $recurrence['cycles_remaining'] = $cycle;
             }
         }
-        \Log::info('Recurring logic result', ['recurrence' => $recurrence, 'billable_date' => $billableDate]);
+        \Illuminate\Support\Facades\Log::info('Recurring logic result', ['recurrence' => $recurrence, 'billable_date' => $billableDate]);
         return [
             'recurrence' => $recurrence,
             'billable_date' => $billableDate
@@ -730,6 +811,27 @@ class InvoiceController extends Controller
         ];
 
         return $keep;
+    }
+
+    private function getRecurringSeriesId(Invoice $invoice): ?int
+    {
+        $parentId = (int) data_get($invoice->recurrence ?? [], 'parent_invoice_id', 0);
+        if ($parentId > 0) return $parentId;
+
+        // Treat the recurring template/root itself as the series id.
+        if (($invoice->invoice_type ?? null) === 'recurring') {
+            return (int) $invoice->id;
+        }
+
+        return null;
+    }
+
+    private function recurringSeriesQuery(int $seriesId)
+    {
+        // Root invoice + all invoices whose recurrence JSON points to root.
+        return Invoice::query()
+            ->where('id', $seriesId)
+            ->orWhere('recurrence->parent_invoice_id', $seriesId);
     }
 
 }

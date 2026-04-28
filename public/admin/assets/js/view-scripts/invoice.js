@@ -47,7 +47,7 @@ function buildInvoiceRow(data, monthIdx) {
     actionHtml += `<a data-bs-toggle="tooltip"
         title="Delete ${trimString(data.invoice_number ?? 'N/A', 15)}"
         href="javascript:void(0)"
-        onclick="deleteData(${data.id}, '${trimString(data.invoice_number ?? 'N/A', 15)}')">
+        onclick="deleteInvoice(${data.id}, '${trimString(data.invoice_number ?? 'N/A', 15)}')">
         <span class="delete">
             <span class="iconify" data-icon="mi:delete" data-inline="false"></span>
         </span>
@@ -86,6 +86,60 @@ function buildInvoiceRow(data, monthIdx) {
         <td><p class="mb-0 fw-semibold">${data.invoice_type === 'recurring' ? 'Recurring' : 'One-time'}</p></td>
         <td>${actionHtml}</td>
     </tr>`;
+}
+
+/**
+ * Recurring-aware delete:
+ * - If invoice belongs to a recurring series with > 1 invoices, prompt:
+ *   "Delete only this" vs "Delete all related"
+ * - Otherwise, use existing delete logic.
+ */
+function deleteInvoice(id, invoiceNumber) {
+    $.get(`/invoices/${id}/recurring-series`, function (info) {
+        const count = Number(info?.count || 1);
+        const isSeries = Boolean(info?.is_recurring_series) && count > 1;
+
+        if (!isSeries) {
+            return deleteData(id, invoiceNumber);
+        }
+
+        Swal.fire({
+            title: "This invoice is part of a recurring series. What would you like to do?",
+            icon: "warning",
+            showCancelButton: true,
+            showDenyButton: true,
+            confirmButtonText: "Delete Only This Invoice",
+            denyButtonText: "Delete All Related Invoices",
+            confirmButtonColor: "#3085d6",
+            denyButtonColor: "#d33",
+            cancelButtonColor: "#6c757d",
+        }).then((result) => {
+            if (result.isConfirmed) {
+                deleteData(id, invoiceNumber);
+                return;
+            }
+            if (result.isDenied) {
+                $.ajax({
+                    url: `/invoices/${id}/recurring-series`,
+                    method: "DELETE",
+                    success: function (data) {
+                        toastr.success(data.message, "Success", { iconClass: "success" });
+                        reloadTable();
+                    },
+                    error: function (xhr) {
+                        toastr.error(
+                            (xhr.responseJSON && (xhr.responseJSON.error || xhr.responseJSON.message)) || "Failed to delete related invoices",
+                            "Error",
+                            { iconClass: "error", timeOut: 2000 }
+                        );
+                    },
+                });
+            }
+        });
+    }).fail(function () {
+        // If the helper endpoint fails for any reason, fall back to normal delete.
+        deleteData(id, invoiceNumber);
+    });
 }
 
 /**

@@ -49,6 +49,9 @@ Route::middleware(AdminAuthMiddleware::class, 'auth', MultiFactorVerification::c
     Route::get('invoices/preview-number', [InvoiceController::class, 'previewNumber'])->name('invoices.preview-number');
     Route::get('invoice/pdf/{id}', [InvoiceController::class, 'downloadInvoice'])->name('invoices.pdf');
     Route::post('invoice/{id}/change-status', [InvoiceController::class, 'updateStatus'])->name('invoices.change-status');
+    // Recurring invoice series helpers (must come before resource route)
+    Route::get('invoices/{invoice}/recurring-series', [InvoiceController::class, 'recurringSeriesInfo'])->name('invoices.recurring-series.info');
+    Route::delete('invoices/{invoice}/recurring-series', [InvoiceController::class, 'destroyRecurringSeries'])->name('invoices.recurring-series.destroy');
     Route::resource('invoices', InvoiceController::class);
 
 });
