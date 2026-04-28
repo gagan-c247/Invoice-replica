@@ -10,12 +10,12 @@
         <div class="row pt-3 mb-3 justify-content-between align-items-center gy-4">
 
             <!-- Heading -->
-            <div class="col-md-3 col-12">
+            <div class="col-md-2 col-12">
                 <h1 class="m-0">Invoices</h1>
             </div>
 
             <!-- Actions -->
-            <div class="col-md-9 col-12">
+            <div class="col-md-10 col-12">
                 <div class="invoice-list-toolbar">
 
                     <!-- Tabs -->
