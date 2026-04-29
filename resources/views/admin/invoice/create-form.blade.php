@@ -10,7 +10,7 @@
     @if(isset($invoice))
         <x-admin.breadcrumb :items="[
             ['label' => 'Invoices', 'url' => route('invoices.index'), 'active' => false],
-            ['label' => 'Edit Invoice', 'url' => '#', 'active' => true],
+            ['label' => 'Edit Invoice #' . $invoice->invoice_number, 'url' => '#', 'active' => true],
         ]" />
     @else
         <x-admin.breadcrumb :items="[

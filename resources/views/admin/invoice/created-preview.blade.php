@@ -23,6 +23,7 @@
 <main class="body-wrapper">
     <x-admin.breadcrumb :items="[
         ['label' => 'Invoices', 'url' => route('invoices.index'), 'active' => false],
+        ['label' => 'Edit Invoice #' . $invoice->invoice_number, 'url' => route('invoices.edit', $invoice->invoice_number), 'active' => false],
         ['label' => 'Preview', 'url' => '#', 'active' => true],
     ]" />
 
@@ -56,9 +57,9 @@
                 </div>
             </div>
 
-            <p class="small text-muted mb-2">
+            {{-- <p class="small text-muted mb-2">
                 Preview uses your browser’s built-in PDF viewer. If it does not appear, use “Open PDF in new tab”.
-            </p>
+            </p> --}}
 
             <div class="invoice-pdf-preview-wrap">
                 <iframe
