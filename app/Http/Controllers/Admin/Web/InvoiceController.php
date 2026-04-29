@@ -13,6 +13,7 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Log;
 use Mpdf\Mpdf;
 
 class InvoiceController extends Controller
@@ -197,9 +198,8 @@ class InvoiceController extends Controller
             $data = $this->applyRecurringAmountOnlyUpdate($invoice, $data);
             $invoice->update($data);
 
-            if (isset($request['save_and_preview']) && $request['save_and_preview'] == 'save_and_preview') {
-                return redirect()->route('invoices.pdf', ['id' => $invoice->invoice_number, 'preview' => true])
-                    ->with('success', __('invoice.update_success', ['attribute' => 'Invoice']));
+            if ($request->input('save_action') === 'save_and_preview') {
+                return redirect()->route('invoices.created-preview', ['invoice_number' => $invoice->invoice_number]);
             }
 
             return redirect()->route('invoices.edit', $invoice->invoice_number)
@@ -232,9 +232,8 @@ class InvoiceController extends Controller
         // }
         $invoice->update($data);
 
-        if (isset($request['save_and_preview']) && $request['save_and_preview'] == 'save_and_preview') {
-            return redirect()->route('invoices.pdf', ['id' => $invoice->invoice_number, 'preview' => true])
-                ->with('success', __('invoice.update_success', ['attribute' => 'Invoice']));
+        if ($request->input('save_action') === 'save_and_preview') {
+            return redirect()->route('invoices.created-preview', ['invoice_number' => $invoice->invoice_number]);
         }
         return redirect()->route('invoices.edit', $invoice->invoice_number)
             ->with('success', __('invoice.update_success', ['attribute' => 'Invoice']));
@@ -247,6 +246,165 @@ class InvoiceController extends Controller
         return response()->json([
                     'message' => 'Invoice deleted successfully'
                 ]);
+    }
+
+    /**
+     * Tab-aware filter options for listing UI (Projects + Clients with counts).
+     */
+    public function filterOptions(Request $request)
+    {
+        $tab = $request->string('tab', 'past')->toString();
+        $today = Carbon::today();
+
+        $base = Invoice::query();
+        if ($tab === 'future') {
+            $base->whereDate('invoice_date', '>', $today);
+        } else {
+            $base->whereDate('invoice_date', '<=', $today);
+        }
+
+        $projectCounts = (clone $base)
+            ->select('project_id', DB::raw('COUNT(*) as invoices_count'))
+            ->whereNotNull('project_id')
+            ->groupBy('project_id')
+            ->pluck('invoices_count', 'project_id');
+
+        $projects = Project::query()
+            ->select(['id', 'project_name'])
+            ->whereIn('id', $projectCounts->keys())
+            ->orderBy('project_name')
+            ->get()
+            ->map(function ($p) use ($projectCounts) {
+                $count = (int) ($projectCounts[$p->id] ?? 0);
+                return [
+                    'id' => $p->id,
+                    'text' => "{$p->project_name} ({$count})",
+                ];
+            })
+            ->values();
+
+        $clientCounts = (clone $base)
+            ->select('client_id', DB::raw('COUNT(*) as invoices_count'))
+            ->whereNotNull('client_id')
+            ->groupBy('client_id')
+            ->pluck('invoices_count', 'client_id');
+
+        $clients = Client::query()
+            ->select(['id', 'organization_name', 'name'])
+            ->whereIn('id', $clientCounts->keys())
+            ->orderBy('organization_name')
+            ->orderBy('name')
+            ->get()
+            ->map(function ($c) use ($clientCounts) {
+                $name = $c->organization_name ?: $c->name;
+                $count = (int) ($clientCounts[$c->id] ?? 0);
+                return [
+                    'id' => $c->id,
+                    'text' => "{$name} ({$count})",
+                ];
+            })
+            ->values();
+
+        return response()->json([
+            'projects' => $projects,
+            'clients' => $clients,
+        ], 200);
+    }
+
+    /**
+     * Bulk delete invoices (optionally delete full recurring series).
+     *
+     * - Efficient: uses a single delete query.
+     * - Safe defaults: when delete_series=false, deletes only selected invoices.
+     * - When delete_series=true, expands recurring selections to full series.
+     */
+    public function destroyBulk(Request $request)
+    {
+        $ids = $request->input('ids', []);
+        if (!is_array($ids)) $ids = [];
+        $ids = array_values(array_unique(array_filter(array_map('intval', $ids), fn ($v) => $v > 0)));
+
+        if (count($ids) === 0) {
+            return response()->json(['message' => 'No invoices selected'], 422);
+        }
+
+        $deleteSeries = (bool) $request->boolean('delete_series', false);
+
+        // Fetch minimal data in one query (avoid N+1)
+        $invoices = Invoice::query()
+            ->whereIn('id', $ids)
+            ->get(['id', 'invoice_number', 'invoice_type', 'recurrence']);
+
+        if ($invoices->isEmpty()) {
+            return response()->json(['message' => 'No matching invoices found'], 404);
+        }
+
+        $seriesIds = [];
+        if ($deleteSeries) {
+            foreach ($invoices as $inv) {
+                $sid = $this->getRecurringSeriesId($inv);
+                if (!empty($sid)) $seriesIds[] = (int) $sid;
+            }
+            $seriesIds = array_values(array_unique(array_filter($seriesIds, fn ($v) => $v > 0)));
+        }
+
+        $deleted = 0;
+        $expanded = 0;
+
+        DB::transaction(function () use ($ids, $seriesIds, &$deleted, &$expanded, $deleteSeries) {
+            if ($deleteSeries && count($seriesIds) > 0) {
+                // Determine how many additional rows will be removed (for messaging)
+                $expanded = (int) Invoice::query()
+                    ->whereIn('id', $seriesIds)
+                    ->orWhereIn('recurrence->parent_invoice_id', $seriesIds)
+                    ->count();
+
+                $deleted = (int) Invoice::query()
+                    ->whereIn('id', $ids)
+                    ->orWhereIn('id', $seriesIds)
+                    ->orWhereIn('recurrence->parent_invoice_id', $seriesIds)
+                    ->delete();
+            } else {
+                $deleted = (int) Invoice::query()
+                    ->whereIn('id', $ids)
+                    ->delete();
+            }
+        });
+
+        // Audit log (bulk operation) – bulk delete query bypasses Eloquent delete events.
+        try {
+            $user = \Illuminate\Support\Facades\Auth::user();
+            ActivityLog::create([
+                'user_id' => \Illuminate\Support\Facades\Auth::id(),
+                'module' => 'invoice',
+                'action' => 'bulk_deleted',
+                'reference_id' => null,
+                'description' => 'Invoices bulk deleted (' .
+                    'selected=' . count($ids) .
+                    ', delete_series=' . ($deleteSeries ? '1' : '0') .
+                    ', series_ids=' . implode(',', $seriesIds) .
+                    ', deleted=' . $deleted .
+                    ') by ' . ($user->email ?? 'unknown'),
+                'ip_address' => request()->ip(),
+                'user_agent' => request()->userAgent(),
+            ]);
+        } catch (\Throwable $e) {
+            Log::warning('Failed to write bulk invoice delete activity log', [
+                'selected_ids' => $ids,
+                'series_ids' => $seriesIds,
+                'error' => $e->getMessage(),
+            ]);
+        }
+
+        $message = $deleted === 1 ? 'Invoice deleted successfully' : "Deleted {$deleted} invoices successfully";
+        if ($deleteSeries && count($seriesIds) > 0 && $expanded > 0) {
+            $message = "Deleted {$deleted} invoices successfully (recurring series expanded)";
+        }
+
+        return response()->json([
+            'message' => $message,
+            'deleted' => $deleted,
+        ], 200);
     }
 
     /**
@@ -330,6 +488,16 @@ class InvoiceController extends Controller
         ], 200);
     }
 
+    /**
+     * Full-page invoice PDF preview inside the admin UI (embedded browser PDF viewer via iframe).
+     */
+    public function createdPreview(string $invoice_number)
+    {
+        $invoice = Invoice::where('invoice_number', $invoice_number)->firstOrFail();
+
+        return view('admin.invoice.created-preview', compact('invoice'));
+    }
+
     public function downloadInvoice(Request $request,$id)
     {
         $invoice = Invoice::where('invoice_number',$id)->first();
@@ -407,15 +575,17 @@ class InvoiceController extends Controller
 
         $user = \Illuminate\Support\Facades\Auth::user();
 
-        ActivityLog::create([
-            'user_id' => \Illuminate\Support\Facades\Auth::id(),
-            'module' => 'invoice',
-            'action' => 'pdf_generated',
-            'reference_id' => $invoice->id,
-            'description' => 'Invoice PDF Download: '.$invoice->invoice_number.' by '.$user->email,
-            'ip_address' => request()->ip(),
-            'user_agent' => request()->userAgent(),
-        ]);
+        if (! $request->boolean('embedded')) {
+            ActivityLog::create([
+                'user_id' => \Illuminate\Support\Facades\Auth::id(),
+                'module' => 'invoice',
+                'action' => 'pdf_generated',
+                'reference_id' => $invoice->id,
+                'description' => 'Invoice PDF Download: '.$invoice->invoice_number.' by '.$user->email,
+                'ip_address' => request()->ip(),
+                'user_agent' => request()->userAgent(),
+            ]);
+        }
 
         return $mpdf->Output($invoice->invoice_number.'-'.date('Ymdhis').'.pdf', 'I');
 
@@ -589,9 +759,8 @@ class InvoiceController extends Controller
         });
 
         if ($invoice) {
-            if (isset($request['save_and_preview']) && $request['save_and_preview'] == 'save_and_preview') {
-            return redirect()->route('invoices.pdf', ['id' => $invoice->invoice_number, 'preview' => true])
-                    ->with('success', __('invoice.update_success', ['attribute' => 'Invoice']));
+            if ($request->input('save_action') === 'save_and_preview') {
+                return redirect()->route('invoices.created-preview', ['invoice_number' => $invoice->invoice_number]);
             }
 
             return redirect()->route('invoices.edit', $invoice->invoice_number)

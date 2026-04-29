@@ -12,11 +12,7 @@
         max-width: 1024px;
         margin: 0 auto;
         padding: 36px 40px;
-<<<<<<< HEAD
         font-family: var(--invoice-font) !important;
-=======
-        font-family: 'Outfit', sans-serif;
->>>>>>> 94af1c2e6c678cb5658194d6aa72fc1dbc127226
         font-size: 13px;
         color: #333;
         background: #fff;
@@ -161,7 +157,6 @@
     }
 
     /* Description col — CKEditor lives here */
-    .li-col-desc {}
 
     .li-col-desc .ck-editor__editable {
         min-height: 100px;
@@ -594,6 +589,215 @@
         background: #4F378B;
         color: #fff;
         border-color: #4F378B;
+    }
+
+    /* ── Invoice list: tabs + bulk actions row ─────────────────────────────── */
+    .invoice-list-topbar{
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 12px;
+        padding: 6px 0 0;
+        flex-wrap: wrap;
+    }
+
+    :root{
+        --invoice-list-control-height: 34px;
+    }
+
+    .invoice-tabs,
+    .invoice-filter-bar-compact,
+    #bulkDeleteBtn{
+        height: var(--invoice-list-control-height);
+    }
+
+    .invoice-list-topbar .invoice-filter-bar-compact{
+        margin-top: 0; /* keep it in the same row as tabs */
+        flex: 1 1 520px; /* take remaining space */
+        min-width: 360px;
+        margin-left: auto; /* align filter group to right */
+    }
+
+    @media (max-width: 992px){
+        .invoice-list-topbar .invoice-filter-bar-compact{
+            flex: 1 1 100%;
+            min-width: 0;
+            margin-left: 0;
+        }
+    }
+
+    /* ── Invoice list: compact filter bar ──────────────────────────────────── */
+    .invoice-filter-bar-compact{
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        height: var(--invoice-list-control-height);
+        padding: 0 8px;
+        background: #fbfaff;
+        border: 0;
+        border-radius: 12px;
+        margin-top: 6px;
+    }
+
+    .invoice-filter-bar-compact.has-active-filters{
+        border-color: #d0bcff;
+        box-shadow: 0 10px 26px rgba(79,55,139,.10);
+        background: #f9f7ff;
+    }
+
+    .invoice-filter-bar-compact__label{
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 800;
+        color: #4F378B;
+        font-size: 13px;
+        white-space: nowrap;
+        flex: 0 0 auto;
+        padding: 0 6px;
+        height: var(--invoice-list-control-height);
+        border: 0;
+        background: transparent;
+        cursor: pointer;
+    }
+
+    .invoice-filter-bar-compact__label:hover{
+        background: rgba(79,55,139,.06);
+        border-radius: 10px;
+    }
+
+    .invoice-filter-chevron{
+        font-size: 18px;
+        color: #4F378B;
+        margin-left: 2px;
+    }
+
+    .invoice-filter-bar-compact__fields{
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 0;
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    .invoice-filter-bar-compact__actions{
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        flex: 0 0 auto;
+    }
+
+    /* Make topbar buttons compact and consistent */
+    .invoice-filter-bar-compact__actions .btn,
+    #bulkDeleteBtn{
+        height: var(--invoice-list-control-height);
+        padding: 0 10px;
+        font-size: 13px;
+        font-weight: 700;
+        border-radius: 8px;
+    }
+
+    /* Tighten tab button size to match height */
+    .invoice-tab{
+        height: var(--invoice-list-control-height);
+        padding: 0 12px;
+        font-size: 13px;
+    }
+
+    /* Collapsed state */
+    .invoice-filter-bar-compact.is-collapsed{
+        align-items: center;
+    }
+
+    .invoice-filter-bar-compact.is-collapsed .invoice-filter-bar-compact__fields{
+        display: none;
+    }
+
+    .invoice-filter-bar-compact.is-collapsed #clearSelectFilters{
+        display: none;
+    }
+
+    .invoice-filter-bar-compact__fields .field{
+        flex: 0 1 280px;
+        min-width: 220px;
+        max-width: 320px;
+    }
+
+    @media (max-width: 992px){
+        .invoice-filter-bar-compact{
+            flex-wrap: wrap;
+            align-items: stretch;
+        }
+        .invoice-filter-bar-compact__fields{
+            flex-wrap: wrap;
+        }
+        .invoice-filter-bar-compact__fields .field{
+            flex: 1 1 260px;
+            max-width: none;
+        }
+    }
+
+    /* Red/white outlined clear button */
+    .btn-danger-outline{
+        height: 38px;
+        border-radius: 8px;
+        border: 1px solid #EA3535;
+        background: #fff;
+        color: #EA3535;
+        font-weight: 800;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 0 14px;
+        white-space: nowrap;
+        flex: 0 0 auto;
+    }
+
+    .btn-danger-outline:hover{
+        background: #EA3535;
+        color: #fff;
+        border-color: #EA3535;
+    }
+
+    .btn-danger-outline:focus{
+        box-shadow: 0 0 0 .2rem rgba(234,53,53,.2);
+    }
+
+    /* Make Select2 match compact bar sizing */
+    .invoice-filter-bar-compact .select2-container{
+        width: 100% !important;
+    }
+
+    .invoice-filter-bar-compact .select2-container .select2-selection--single{
+        height: 38px !important;
+        border-radius: 8px !important;
+        border-color: #dadce0 !important;
+        display: flex !important;
+        align-items: center !important;
+        background: #fff !important;
+    }
+
+    .invoice-filter-bar-compact .select2-container .select2-selection--single .select2-selection__rendered{
+        line-height: 36px !important;
+        padding-left: 10px !important;
+        padding-right: 28px !important;
+        color: #4A4459;
+    }
+
+    .invoice-filter-bar-compact .select2-container .select2-selection--single .select2-selection__arrow{
+        height: 38px !important;
+    }
+
+    /* Checkbox sizing/align */
+    .invoice-select-all,
+    .invoice-row-select{
+        width: 16px;
+        height: 16px;
+        accent-color: #4F378B;
+        cursor: pointer;
+        vertical-align: middle;
     }
 
     .invoice-list-filters{

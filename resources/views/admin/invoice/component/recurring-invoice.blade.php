@@ -13,7 +13,7 @@
                     ? \Carbon\Carbon::parse($invoice->billable_date)->format('Y-m-d')
                     : ''
             );
-            $invoiceTypeValue = old('invoice_type', $invoice->invoice_type ?? '');
+            $invoiceTypeValue = old('invoice_type', ($invoice ?? null)?->invoice_type ?: 'one-time');
             $intervalValue = old('interval', $invoice->interval ?? '');
             $intervalCycleValue = old(
                 'interval_cycle',

@@ -46,12 +46,17 @@ Route::middleware(AdminAuthMiddleware::class, 'auth', MultiFactorVerification::c
     // Invoice routes - specific routes must come BEFORE resource route
     Route::get('invoices/create-form', [InvoiceController::class, 'createForm'])->name('invoices.create-form');
     Route::post('invoices/create-form', [InvoiceController::class, 'storeForm'])->name('invoices.store-form');
+    Route::get('invoices/{invoice_number}/created-preview', [InvoiceController::class, 'createdPreview'])->name('invoices.created-preview');
     Route::get('invoices/preview-number', [InvoiceController::class, 'previewNumber'])->name('invoices.preview-number');
     Route::get('invoice/pdf/{id}', [InvoiceController::class, 'downloadInvoice'])->name('invoices.pdf');
     Route::post('invoice/{id}/change-status', [InvoiceController::class, 'updateStatus'])->name('invoices.change-status');
     // Recurring invoice series helpers (must come before resource route)
     Route::get('invoices/{invoice}/recurring-series', [InvoiceController::class, 'recurringSeriesInfo'])->name('invoices.recurring-series.info');
     Route::delete('invoices/{invoice}/recurring-series', [InvoiceController::class, 'destroyRecurringSeries'])->name('invoices.recurring-series.destroy');
+    // Bulk actions (must come before resource route)
+    Route::delete('invoices/bulk', [InvoiceController::class, 'destroyBulk'])->name('invoices.bulk-destroy');
+    // Filter options (tab-aware)
+    Route::get('invoices/filters', [InvoiceController::class, 'filterOptions'])->name('invoices.filter-options');
     Route::resource('invoices', InvoiceController::class);
 
 });

@@ -46,10 +46,10 @@
                     {{-- Company info (left) --}}
                     <div class="col-md-7 col-12">
                         <div class="d-flex flex-column" style="gap: 4px;">
-                          
-                          
-                            
-                          
+
+
+
+
                         </div>
                     </div>
 
@@ -225,16 +225,22 @@
 
                     @if(isset($invoice))
                         <a href="{{ route('invoices.pdf', ['id' => $invoice->invoice_number]) }}"
-                           class="btn btn-outline" target="_blank">
+                           class="btn btn-outline" target="_blank" rel="noopener">
                             <span class="iconify" data-icon="material-symbols:picture-as-pdf" data-inline="false"></span>
                             Preview PDF
                         </a>
                     @endif
 
-                    <button type="submit" form="invoiceForm" class="btn btn-secondary with-icon">
+                    <button type="submit" form="invoiceForm" name="save_action" value="save" class="btn btn-secondary with-icon">
                         <span class="iconify" data-icon="mdi:content-save-outline" data-inline="false"></span>
                         <span class="spinner" style="display:none;"></span>
-                        {{ isset($invoice) ? 'Save Changes' : 'Save Invoice' }}
+                        {{ isset($invoice) ? 'Save' : 'Save invoice' }}
+                    </button>
+
+                    <button type="submit" form="invoiceForm" name="save_action" value="save_and_preview" class="btn btn-primary with-icon">
+                        <span class="iconify" data-icon="material-symbols:picture-as-pdf" data-inline="false"></span>
+                        <span class="spinner" style="display:none;"></span>
+                        Save and preview
                     </button>
                 </div>
 

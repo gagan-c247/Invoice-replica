@@ -1,5 +1,15 @@
 const apiUrl = "/invoices";
 const tableBody = $("tbody");
+
+// Bulk selection state (persists across re-renders)
+const selectedInvoiceIds = new Set();
+
+// Expose a small helper for pages that change filters/tabs
+window.invoiceBulkClearSelection = function () {
+    selectedInvoiceIds.clear();
+    reconcileBulkSelectionUI();
+};
+
 $(document).ready(function () {
     console.log("Invoice     JS loaded");
     // Show loading message initially
@@ -67,7 +77,22 @@ function buildInvoiceRow(data, monthIdx) {
         }
     })();
 
+    const invoiceId = Number(data.id);
+    const isChecked = selectedInvoiceIds.has(invoiceId);
+    const safeInvoiceNumber = trimString(data.invoice_number ?? 'N/A', 15);
+    const invoiceType = (data.invoice_type === 'recurring') ? 'recurring' : 'one_time';
+
     return `<tr class="invoice-row month-child-${monthIdx}">
+        <td>
+            <div class="d-flex align-items-center justify-content-center">
+                <input type="checkbox"
+                       class="invoice-row-select"
+                       data-id="${invoiceId}"
+                       data-invoice-type="${invoiceType}"
+                       data-invoice-number="${safeInvoiceNumber}"
+                       ${isChecked ? 'checked' : ''}>
+            </div>
+        </td>
         <td>
             <p data-bs-toggle="tooltip" title="${data.invoice_number || 'N/A'}"
                class="mb-0 fw-semibold text-primary">
@@ -221,7 +246,7 @@ function populateTable(response) {
             const totalCount = mGroup.invoices.length;
 
             html += `<tr class="month-group-row" data-month-idx="${mIdx}" style="cursor:pointer;">
-                <td colspan="8">
+                <td colspan="9">
                     <div class="d-flex align-items-center gap-2">
                         <span class="iconify month-chevron-icon" id="month-chevron-${mIdx}"
                               data-icon="mdi:chevron-down" data-inline="false"
@@ -245,6 +270,9 @@ function populateTable(response) {
 
     tableBody.html(html);
 
+    // Reconcile bulk selection UI after re-render
+    reconcileBulkSelectionUI();
+
     // ── 3. Collapse/expand handlers ─────────────────────────────────────────
     $(document).off('click.monthGroup').on('click.monthGroup', '.month-group-row', function () {
         const mIdx    = $(this).data('month-idx');
@@ -263,6 +291,166 @@ function populateTable(response) {
     initializeCatForm();
     triggerChangeStatus();
 }
+
+function getVisibleRowCheckboxes() {
+    return $('.invoice-row-select');
+}
+
+function updateBulkDeleteButtonVisibility() {
+    const btn = $('#bulkDeleteBtn');
+    if (selectedInvoiceIds.size > 0) {
+        btn.removeClass('d-none');
+    } else {
+        btn.addClass('d-none');
+    }
+}
+
+function reconcileSelectAllState() {
+    const selectAll = $('#invoiceSelectAll').get(0);
+    if (!selectAll) return;
+
+    const $checks = getVisibleRowCheckboxes();
+    const total = $checks.length;
+    const checked = $checks.filter(':checked').length;
+
+    if (total === 0) {
+        selectAll.checked = false;
+        selectAll.indeterminate = false;
+        return;
+    }
+
+    selectAll.checked = checked === total;
+    selectAll.indeterminate = checked > 0 && checked < total;
+}
+
+function reconcileBulkSelectionUI() {
+    // Ensure checkbox DOM reflects our Set (important after paging/filtering)
+    getVisibleRowCheckboxes().each(function () {
+        const id = Number($(this).data('id'));
+        $(this).prop('checked', selectedInvoiceIds.has(id));
+    });
+    reconcileSelectAllState();
+    updateBulkDeleteButtonVisibility();
+}
+
+function openBulkDeleteConfirm() {
+    const ids = Array.from(selectedInvoiceIds);
+    if (ids.length === 0) return;
+
+    const $selectedRows = getVisibleRowCheckboxes().filter(':checked');
+    const recurringCount = $selectedRows.filter(function () {
+        return String($(this).data('invoice-type')) === 'recurring';
+    }).length;
+    const oneTimeCount = ids.length - recurringCount;
+
+    const showSeriesOption = recurringCount > 0;
+    const plural = ids.length !== 1;
+    const html = `
+        <div style="text-align:center;">
+            <div style="margin-bottom:10px;">
+                <div style="font-size:14px; font-weight:700; color:#111827; margin-bottom:4px;">
+                    You’re deleting <span style="padding:2px 8px; border-radius:999px; background:#fee2e2; color:#991b1b; font-weight:800;">${ids.length}</span>
+                    invoice${plural ? 's' : ''}.
+                </div>
+                <div style="font-size:13px; color:#6b7280;">
+                    This action can’t be undone.
+                </div>
+            </div>
+
+            <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
+                <div style="flex:0 0 auto; min-width:120px; padding:8px 10px; border:1px solid #e5e7eb; border-radius:10px; background:#fff;">
+                    <div style="font-size:11px; color:#6b7280; font-weight:700; letter-spacing:.3px; text-transform:uppercase;">One-time</div>
+                    <div style="font-size:16px; font-weight:900; color:#111827;">${oneTimeCount}</div>
+                </div>
+                <div style="flex:0 0 auto; min-width:120px; padding:8px 10px; border:1px solid #e5e7eb; border-radius:10px; background:#fff;">
+                    <div style="font-size:11px; color:#6b7280; font-weight:700; letter-spacing:.3px; text-transform:uppercase;">Recurring</div>
+                    <div style="font-size:16px; font-weight:900; color:#111827;">${recurringCount}</div>
+                </div>
+            </div>
+
+            ${showSeriesOption ? `
+                <div style="border:1px solid #fde68a; background:#fffbeb; border-radius:12px; padding:10px 12px; margin:0 auto 6px; text-align:left; max-width:520px;">
+                    <label style="display:flex; gap:10px; align-items:flex-start; cursor:pointer; margin:0;">
+                        <input type="checkbox" id="bulkDeleteSeries" style="margin-top:3px;">
+                        <span style="display:block;">
+                            <span style="font-size:13px; font-weight:800; color:#92400e;">
+                                Delete entire recurring series (recommended only if intended)
+                            </span>
+                            <div style="font-size:12px; color:#6b7280; margin-top:4px; line-height:1.35;">
+                                This may delete additional invoices in the same series that aren’t selected.
+                            </div>
+                        </span>
+                    </label>
+                </div>
+            ` : ``}
+        </div>
+    `;
+
+    Swal.fire({
+        title: "Delete invoices?",
+        icon: "warning",
+        html,
+        showCancelButton: true,
+        confirmButtonText: "Delete",
+        confirmButtonColor: "#EA3535",
+        cancelButtonColor: "#6c757d",
+        focusCancel: true,
+        preConfirm: () => {
+            const series = document.getElementById('bulkDeleteSeries');
+            return { delete_series: !!(series && series.checked) };
+        }
+    }).then((result) => {
+        if (!result.isConfirmed) return;
+        const payload = result.value || {};
+
+        $.ajax({
+            url: `/invoices/bulk`,
+            method: "DELETE",
+            data: {
+                ids,
+                delete_series: payload.delete_series ? 1 : 0,
+            },
+            success: function (data) {
+                toastr.success(data.message || "Deleted successfully", "Success", { iconClass: "success" });
+                selectedInvoiceIds.clear();
+                reconcileBulkSelectionUI();
+                reloadTable();
+            },
+            error: function (xhr) {
+                toastr.error(
+                    (xhr.responseJSON && (xhr.responseJSON.error || xhr.responseJSON.message)) || "Failed to delete invoices",
+                    "Error",
+                    { iconClass: "error", timeOut: 2500 }
+                );
+            },
+        });
+    });
+}
+
+// Bulk selection events (delegated because rows are re-rendered)
+$(document).on('change', '#invoiceSelectAll', function () {
+    const checked = $(this).is(':checked');
+    getVisibleRowCheckboxes().each(function () {
+        const id = Number($(this).data('id'));
+        $(this).prop('checked', checked);
+        if (checked) selectedInvoiceIds.add(id);
+        else selectedInvoiceIds.delete(id);
+    });
+    reconcileSelectAllState();
+    updateBulkDeleteButtonVisibility();
+});
+
+$(document).on('change', '.invoice-row-select', function () {
+    const id = Number($(this).data('id'));
+    if ($(this).is(':checked')) selectedInvoiceIds.add(id);
+    else selectedInvoiceIds.delete(id);
+    reconcileSelectAllState();
+    updateBulkDeleteButtonVisibility();
+});
+
+$(document).on('click', '#bulkDeleteBtn', function () {
+    openBulkDeleteConfirm();
+});
 
 /**
  * Initialize the category form to be opened in a modal.

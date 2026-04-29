@@ -142,16 +142,22 @@
             white-space: normal;
         }
 
-        .dashed{
+        .dashed {
             /* mPDF can be picky with <hr> styles; force explicit border props */
             border: 0 !important;
             border-top-style: dashed !important;
             border-top-width: 1px !important;
-            border-top-color: #d9d9d9 !important; /* match table border */
+            border-top-color: #e5e7eb !important; /* match table border */
             width: 100% !important;
             margin: 22px 0 12px 0 !important; /* more top spacing, no left/right inset */
             height: 0 !important;
             display: block;
+        }
+
+         .border-top {
+            /* mPDF can be picky with <hr> styles; force explicit border props */
+            border-top: 1px solid #e5e7eb !important; /* match table border */
+            margin: 16px 0 !important; /* more top spacing, no left/right inset */
         }
 
         .bank-block{
@@ -315,7 +321,7 @@
         </tr>
     </table>
 
-    <hr class="dashed">
+    <div class="border-top"></div>
 
     {{-- ============================= --}}
     {{-- BANK ACCOUNT DETAILS        --}}
@@ -337,7 +343,8 @@
         @endif
     </div>
 
-    <hr class="dashed">
+    {{-- <hr class="dashed"> --}}
+    <div class="border-top"></div>
 
     {{-- Footer (mPDF) --}}
     <htmlpagefooter name="invoiceFooter">

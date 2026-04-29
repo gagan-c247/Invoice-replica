@@ -17,8 +17,24 @@
             <!-- Actions -->
             <div class="col-md-10 col-12">
                 <div class="invoice-list-toolbar">
+                    <!-- Collapse / Expand All -->
+                    <button type="button" id="toggleAllGroups" class="btn btn-outline-secondary with-icon"
+                            data-expanded="true" title="Collapse all month groups">
+                        <span class="iconify" data-icon="mdi:unfold-less-horizontal" data-inline="false"></span>
+                        Collapse All
+                    </button>
 
-                    <!-- Tabs -->
+                    <!-- Create Invoice Form Button (PDF Style) -->
+                    <a href="{{ route('invoices.create-form') }}" class="btn btn-secondary with-icon">
+                        Create Invoice
+                        <span class="iconify" data-icon="mdi:plus-circle-outline" data-inline="false"></span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Tabs + Bulk actions -->
+            <div class="col-12">
+                <div class="invoice-list-topbar">
                     <div class="invoice-tabs" id="invoiceTabs">
                         <button class="invoice-tab active" id="tab-past" type="button" data-tab="past">
                             Past Invoices
@@ -28,50 +44,54 @@
                         </button>
                     </div>
 
-                    <!-- Filters -->
-                    <form id="filterForm" class="invoice-list-filters">
-                        <div class="field" style="min-width: 220px;">
-                            <select id="filterProjectId" name="project_id" class="form-select js-select2"
-                                    data-placeholder="Filter By Project">
-                                <option value=""></option>
-                                @foreach(($projects ?? collect()) as $project)
-                                    <option value="{{ $project->id }}">
-                                        {{ $project->project_name }} ({{ (int) ($project->invoices_count ?? 0) }})
-                                    </option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <div class="field" style="min-width: 220px;">
-                            <select id="filterClientId" name="client_id" class="form-select js-select2"
-                                    data-placeholder="Filter By Client">
-                                <option value=""></option>
-                                @foreach(($clients ?? collect()) as $client)
-                                    <option value="{{ $client->id }}">
-                                        {{ $client->organization_name ?: $client->name }}
-                                        ({{ (int) ($client->invoices_count ?? 0) }})
-                                    </option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <button type="button" id="clearSelectFilters" class="btn btn-outline-secondary with-icon"
-                                title="Clear filters">
-                            <span class="iconify" data-icon="mdi:close-circle-outline" data-inline="false"></span>
-                            Clear
+                    <!-- Filters (compact inline bar) -->
+                    <div class="invoice-filter-bar-compact" id="invoiceFilterCard">
+                        <button type="button" id="toggleFiltersTitle" class="invoice-filter-bar-compact__label"
+                                aria-expanded="false" aria-controls="filterForm" title="Show filters">
+                            <span class="iconify" data-icon="mdi:filter-variant" data-inline="false"></span>
+                            <span>Filters</span>
+                            <span class="iconify invoice-filter-chevron" data-icon="mdi:chevron-up" data-inline="false"></span>
                         </button>
-                    </form>
 
-                    <!-- Collapse / Expand All -->
-                    <button type="button" id="toggleAllGroups" class="btn btn-outline-secondary with-icon"
-                            data-expanded="true" title="Collapse all month groups">
-                        <span class="iconify" data-icon="mdi:unfold-less-horizontal" data-inline="false"></span>
-                        Collapse All
+                        <form id="filterForm" class="invoice-filter-bar-compact__fields">
+                            <div class="field">
+                                <select id="filterProjectId" name="project_id" class="form-select js-select2"
+                                        data-placeholder="All Projects">
+                                <option value="__all__">All Projects</option>
+                                    @foreach(($projects ?? collect()) as $project)
+                                        <option value="{{ $project->id }}">
+                                            {{ $project->project_name }} ({{ (int) ($project->invoices_count ?? 0) }})
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div class="field">
+                                <select id="filterClientId" name="client_id" class="form-select js-select2"
+                                        data-placeholder="All Clients">
+                                <option value="__all__">All Clients</option>
+                                    @foreach(($clients ?? collect()) as $client)
+                                        <option value="{{ $client->id }}">
+                                            {{ $client->organization_name ?: $client->name }}
+                                            ({{ (int) ($client->invoices_count ?? 0) }})
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
+                        </form>
+
+                        <div class="invoice-filter-bar-compact__actions">
+                            <button type="button" id="clearSelectFilters" class="btn btn-outline-secondary with-icon"
+                                    title="Clear filters">
+                                <span class="iconify" data-icon="mdi:close-circle-outline" data-inline="false"></span>
+                                Clear
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="button" id="bulkDeleteBtn" class="btn btn-outline-secondary with-icon d-none">
+                        Delete
+                        <span class="iconify" data-icon="mi:delete" data-inline="false"></span>
                     </button>
-
-                    <!-- Create Invoice Form Button (PDF Style) -->
-                    <a href="{{ route('invoices.create-form') }}" class="btn btn-secondary with-icon">Create Invoice
-                        <span class="iconify" data-icon="mdi:plus-circle-outline" data-inline="false"></span>
-                    </a>
-
                 </div>
             </div>
 
@@ -122,6 +142,11 @@
 
             <x-admin.table>
                 <x-slot:head>
+                    <th style="width:44px;">
+                        <div class="heading d-flex align-items-center justify-content-center">
+                            <input type="checkbox" id="invoiceSelectAll" class="invoice-select-all" aria-label="Select all invoices">
+                        </div>
+                    </th>
                     <th>
                         <div class="heading">
                             <h6>Invoice Number</h6>
@@ -212,25 +237,86 @@
         // ── Project/Client select filters ──────────────────────────────────────
         let currentTab = 'past';
 
+        // ── Filters show/hide (persisted) ─────────────────────────────────────
+        function setFiltersCollapsed(collapsed) {
+            const $card = $('#invoiceFilterCard');
+            const $btn = $('#toggleFiltersTitle');
+            $card.toggleClass('is-collapsed', collapsed);
+            $btn.attr('aria-expanded', collapsed ? 'false' : 'true');
+            $btn.attr('title', collapsed ? 'Show filters' : 'Hide filters');
+            // update chevron only (keep label text stable)
+            $btn.find('.invoice-filter-chevron')
+                .attr('data-icon', collapsed ? 'mdi:chevron-down' : 'mdi:chevron-up');
+            try { localStorage.setItem('invoice_filters_collapsed', collapsed ? '1' : '0'); } catch (e) {}
+        }
+
+        $('#toggleFiltersTitle').on('click', function () {
+            const collapsed = $('#invoiceFilterCard').hasClass('is-collapsed');
+            setFiltersCollapsed(!collapsed);
+        });
+
         function applySelectFilters() {
             const projectId = ($('#filterProjectId').val() ?? '').toString();
             const clientId  = ($('#filterClientId').val() ?? '').toString();
             const params = new URLSearchParams();
             params.set('tab', currentTab);
-            if (projectId) params.set('project_id', projectId);
-            if (clientId)  params.set('client_id', clientId);
+            if (projectId && projectId !== '__all__') params.set('project_id', projectId);
+            if (clientId && clientId !== '__all__')  params.set('client_id', clientId);
             queryString = params.toString();
+            if (typeof window.invoiceBulkClearSelection === 'function') {
+                window.invoiceBulkClearSelection();
+            }
             fetchDataAndPopulate(1, undefined, '', undefined, undefined, queryString);
         }
 
-        $('#filterProjectId, #filterClientId').on('change', applySelectFilters);
+        function refreshFilterOptions(tab) {
+            return $.get(`/invoices/filters?tab=${encodeURIComponent(tab)}`, function (res) {
+                const projects = Array.isArray(res?.projects) ? res.projects : [];
+                const clients = Array.isArray(res?.clients) ? res.clients : [];
+
+                const $p = $('#filterProjectId');
+                const $c = $('#filterClientId');
+
+                $p.empty().append('<option value="__all__">All Projects</option>');
+                projects.forEach(p => {
+                    $p.append(`<option value="${p.id}">${p.text}</option>`);
+                });
+
+                $c.empty().append('<option value="__all__">All Clients</option>');
+                clients.forEach(c => {
+                    $c.append(`<option value="${c.id}">${c.text}</option>`);
+                });
+
+                // Reset selections after tab-based refresh
+                $p.val('__all__').trigger('change');
+                $c.val('__all__').trigger('change');
+            });
+        }
+
+        function updateFilterBarHighlight() {
+            const $card = $('#invoiceFilterCard');
+            const projVal = ($('#filterProjectId').val() ?? '').toString();
+            const clientVal = ($('#filterClientId').val() ?? '').toString();
+            $card.toggleClass(
+                'has-active-filters',
+                (projVal && projVal !== '__all__') || (clientVal && clientVal !== '__all__')
+            );
+        }
+
+        $('#filterProjectId, #filterClientId').on('change', function () {
+            updateFilterBarHighlight();
+            applySelectFilters();
+        });
 
         $('#clearSelectFilters').on('click', function () {
-            $('#filterProjectId').val(null).trigger('change');
-            $('#filterClientId').val(null).trigger('change');
+            $('#filterProjectId').val('__all__').trigger('change');
+            $('#filterClientId').val('__all__').trigger('change');
             const params = new URLSearchParams();
             params.set('tab', currentTab);
             queryString = params.toString();
+            if (typeof window.invoiceBulkClearSelection === 'function') {
+                window.invoiceBulkClearSelection();
+            }
             fetchDataAndPopulate(1, undefined, '', undefined, undefined, queryString);
         });
 
@@ -241,10 +327,26 @@
             currentTab = tab;
             $('#invoiceTabs .invoice-tab').removeClass('active');
             $(this).addClass('active');
-            applySelectFilters();
+            if (typeof window.invoiceBulkClearSelection === 'function') {
+                window.invoiceBulkClearSelection();
+            }
+            refreshFilterOptions(currentTab).always(function () {
+                applySelectFilters();
+            });
         });
 
         // initial load should respect default tab (past)
-        applySelectFilters();
+        // default behavior: filters collapsed unless user expanded previously
+        try {
+            const saved = localStorage.getItem('invoice_filters_collapsed');
+            const collapsed = (saved === null) ? true : (saved === '1');
+            setFiltersCollapsed(collapsed);
+        } catch (e) {
+            setFiltersCollapsed(true);
+        }
+        refreshFilterOptions(currentTab).always(function () {
+            updateFilterBarHighlight();
+            applySelectFilters();
+        });
     </script>
 @endsection
