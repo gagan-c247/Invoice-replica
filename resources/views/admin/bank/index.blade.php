@@ -134,12 +134,12 @@
                                 </div>
                             </div>
 
-                            {{-- Submit Button --}}
+                            {{-- Save --}}
                             <div>
                                 {{-- <hr> --}}
                                 <div class="d-flex justify-content-end">
                                     <button type="submit" class="btn btn-secondary">
-                                        Submit
+                                        Save
                                     </button>
                                 </div>
                             </div>

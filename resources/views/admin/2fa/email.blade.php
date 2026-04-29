@@ -38,7 +38,7 @@
 
                                     <div class="d-flex justify-content-between gap-2 mt-3 mb-3">
                                         <a class="btn w-50" href="{{ route('admin.logout') }}">Cancel</a>
-                                        <button type="submit" class="btn btn-secondary w-50">Submit</button>
+                                        <button type="submit" class="btn btn-secondary w-50">Verify &amp; Continue</button>
                                     </div>
 
                                     <div class="mt-2" style="font-size:13px;color:#6b7280;">

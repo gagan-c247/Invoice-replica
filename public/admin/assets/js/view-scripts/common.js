@@ -278,7 +278,7 @@ function submitDataForm() {
             // Set loading state
             $submitBtn.data('loading', true);
             $submitBtn.prop('disabled', true);
-            $submitBtn.html('<span class="spinner"></span> Submitting...');
+            $submitBtn.html('<span class="spinner"></span> Saving...');
             
             $.ajax({
                 url: $form.attr("action"),

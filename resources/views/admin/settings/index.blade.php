@@ -32,7 +32,7 @@
 
                 <br><br>
                 <button type="button" onclick="prevStep()">Back</button>
-                <button type="submit">Submit</button>
+                <button type="submit">Save</button>
             </div>
 
         </form>
