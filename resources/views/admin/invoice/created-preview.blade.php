@@ -38,7 +38,7 @@
                 </div>
                 <div class="d-flex flex-wrap gap-2">
                     <a href="{{ route('invoices.index') }}"
-                       class="btn btn-outline"
+                       class="btn btn-outline with-icon"
                        style="border-color: #dadce0; color: #4A4459;">
                         <span class="iconify" data-icon="mdi:format-list-bulleted" data-inline="false"></span>
                         Back to list
@@ -49,7 +49,7 @@
                         Edit invoice
                     </a>
                     <a href="{{ route('invoices.pdf', ['id' => $invoice->invoice_number]) }}"
-                       class="btn btn-primary"
+                       class="btn btn-primary with-icon"
                        target="_blank" rel="noopener">
                         <span class="iconify" data-icon="material-symbols:download" data-inline="false"></span>
                         Open PDF in new tab

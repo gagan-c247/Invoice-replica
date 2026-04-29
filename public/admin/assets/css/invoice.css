@@ -101,6 +101,21 @@
         gap: 6px;
     }
 
+    /* Consistent button icon sizing across invoice pages */
+    .invoice-container .btn.with-icon{
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+    }
+    .invoice-container .btn.with-icon .iconify{
+        width: 18px;
+        height: 18px;
+        font-size: 18px;
+        flex: 0 0 18px;
+        color: currentColor;
+    }
+
     /* ══════════════════════════════════════════════════════════════════════════
        LINE ITEMS — header / rows / footer
     ══════════════════════════════════════════════════════════════════════════ */
