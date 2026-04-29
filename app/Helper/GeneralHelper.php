@@ -37,6 +37,15 @@ if (!function_exists('getNextBillableDate')) {
             case 'yearly':
                 return getNextYearlyDate($today, $recurrence);
 
+            case 'fifteen_days':
+                $next = $baseDate->copy()->startOfDay()->addDays(15);
+                // If this is behind schedule (overdue), keep advancing by 15 days
+                // until we land in the future.
+                while ($next->lte($today)) {
+                    $next = $next->copy()->addDays(15);
+                }
+                return $next;
+
             default:
                 return null;
         }

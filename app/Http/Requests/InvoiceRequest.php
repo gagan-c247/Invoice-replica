@@ -36,7 +36,7 @@ class InvoiceRequest extends FormRequest
             'invoice_date'      => 'required|date',
             'billable_date'      => 'nullable|date',
             'invoice_type'      => 'required|in:one-time,recurring',
-            'interval' => 'required_if:invoice_type,recurring|in:daily,weekly,monthly,yearly',
+            'interval' => 'required_if:invoice_type,recurring|in:daily,weekly,monthly,yearly,fifteen_days',
             'interval_cycle' => 'required_if:invoice_type,recurring|integer|min:1|max:50',
 
             'sac_code'          => 'nullable|string|max:255',

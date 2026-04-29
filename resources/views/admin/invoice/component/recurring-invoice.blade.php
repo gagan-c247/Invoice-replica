@@ -43,6 +43,7 @@
                     <option value="" disabled {{ $intervalValue == '' ? 'selected' : '' }}>Select Interval</option>
                     <option value="weekly" {{ $intervalValue == 'weekly' ? 'selected' : '' }}>Weekly</option>
                     <option value="monthly" {{ $intervalValue == 'monthly' ? 'selected' : '' }}>Monthly</option>
+                    <option value="fifteen_days" {{ $intervalValue == 'fifteen_days' ? 'selected' : '' }}>Every 15 Days</option>
                     <option value="yearly" {{ $intervalValue == 'yearly' ? 'selected' : '' }}>Yearly</option>
                 </select>
                 @error('interval')

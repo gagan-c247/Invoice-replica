@@ -270,6 +270,7 @@
                     <option value="daily" {{ isset($invoice) && $invoice->interval == 'daily' ? 'selected' : '' }}>Daily</option>
                     <option value="weekly" {{ isset($invoice) && $invoice->interval == 'weekly' ? 'selected' : '' }}>Weekly</option>
                     <option value="monthly" {{ isset($invoice) && $invoice->interval == 'monthly' ? 'selected' : '' }}>Monthly</option>
+                    <option value="fifteen_days" {{ isset($invoice) && $invoice->interval == 'fifteen_days' ? 'selected' : '' }}>Every 15 Days</option>
                     <option value="yearly" {{ isset($invoice) && $invoice->interval == 'yearly' ? 'selected' : '' }}>Yearly</option>
                 </select>
                 @error('status')

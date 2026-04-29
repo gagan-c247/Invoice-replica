@@ -182,6 +182,11 @@
                             <h6>Invoice Type</h6>
                         </div>
                     </th>
+                    <th>
+                        <div class="heading">
+                            <h6>Interval</h6>
+                        </div>
+                    </th>
                 </x-slot:head>
             </x-admin.table>
         </div>

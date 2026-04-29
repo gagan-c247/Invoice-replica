@@ -81,6 +81,19 @@ function buildInvoiceRow(data, monthIdx) {
     const isChecked = selectedInvoiceIds.has(invoiceId);
     const safeInvoiceNumber = trimString(data.invoice_number ?? 'N/A', 15);
     const invoiceType = (data.invoice_type === 'recurring') ? 'recurring' : 'one_time';
+    const intervalLabel = (() => {
+        if (String(data.invoice_type || '') !== 'recurring') return '-';
+        const val = String(data.interval || '').trim();
+        if (!val) return '-';
+        const map = {
+            daily: 'Daily',
+            weekly: 'Weekly',
+            monthly: 'Monthly',
+            yearly: 'Yearly',
+            fifteen_days: 'Every 15 Days',
+        };
+        return map[val] || val.replace(/_/g, ' ');
+    })();
 
     return `<tr class="invoice-row month-child-${monthIdx}">
         <td>
@@ -109,6 +122,7 @@ function buildInvoiceRow(data, monthIdx) {
         <td><p class="mb-0">${data.invoice_date || 'N/A'}</p></td>
         <td><p class="mb-0 fw-semibold">${totalAmountFormatted}</p></td>
         <td><p class="mb-0 fw-semibold">${data.invoice_type === 'recurring' ? 'Recurring' : 'One-time'}</p></td>
+        <td><p class="mb-0">${intervalLabel}</p></td>
         <td>${actionHtml}</td>
     </tr>`;
 }
@@ -246,7 +260,7 @@ function populateTable(response) {
             const totalCount = mGroup.invoices.length;
 
             html += `<tr class="month-group-row" data-month-idx="${mIdx}" style="cursor:pointer;">
-                <td colspan="9">
+                <td colspan="10">
                     <div class="d-flex align-items-center gap-2">
                         <span class="iconify month-chevron-icon" id="month-chevron-${mIdx}"
                               data-icon="mdi:chevron-down" data-inline="false"

@@ -529,6 +529,9 @@ function lockRecurringInvoiceFields() {
             const m = $('select[name="yearly_month"]').val();
             const d = $('select[name="yearly_date"]').val();
             hasSelection = !!m && !!d;
+        } else if (interval === 'fifteen_days') {
+            // Every 15 days does not require day/month selection.
+            hasSelection = true;
         } else {
             hasSelection = false;
         }

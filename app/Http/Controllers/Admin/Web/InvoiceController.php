@@ -78,7 +78,14 @@ class InvoiceController extends Controller
             }
 
             $perPage = min(max((int) $request->input('per_page', 40), 1), 500);
-            $allInvoices = $allInvoices->orderBy('invoice_date', 'desc')->paginate($perPage);
+            // Tab-aware ordering:
+            // - past: show latest invoices first
+            // - future: show earliest upcoming invoices first
+            $orderDirection = ($tab === 'future') ? 'asc' : 'desc';
+            $allInvoices = $allInvoices
+                ->orderBy('invoice_date', $orderDirection)
+                ->orderBy('created_at', $orderDirection)
+                ->paginate($perPage);
             return response()->json(['data' => $allInvoices], status: 200);
         }
 
@@ -804,6 +811,17 @@ class InvoiceController extends Controller
 
                 break;
 
+            case 'fifteen_days':
+                $recurrence = [
+                    'type' => 'fifteen_days',
+                ];
+                // Anchor the next occurrence to the current (template) invoice date.
+                $baseDate = isset($request->invoice_date)
+                    ? Carbon::parse($request->invoice_date)->startOfDay()
+                    : now()->startOfDay();
+                $billableDate = $baseDate->copy()->addDays(15)->format('Y-m-d');
+                break;
+
             case 'yearly':
                 $recurrence = [
                     'type' => 'yearly',
@@ -941,6 +959,10 @@ class InvoiceController extends Controller
                 $candidate = Carbon::create($year, $month, $candidateDay)->startOfDay();
             }
             return $candidate;
+        }
+
+        if ($interval === 'fifteen_days') {
+            return $from->copy()->addDays(15)->startOfDay();
         }
 
         return null;
