@@ -200,6 +200,8 @@ class InvoiceController extends Controller
         $invoice = Invoice::findOrFail($id);
         $data = $request->validated();
 
+        $data["invoice_items"] = collect($data['invoice_items'])->values()->toArray();
+
         // If this invoice is recurring/locked, only allow changing amounts.
         if (($invoice->invoice_type ?? null) === 'recurring' || (bool) ($invoice->is_recurring ?? false) === true) {
             $data = $this->applyRecurringAmountOnlyUpdate($invoice, $data);
@@ -718,6 +720,7 @@ class InvoiceController extends Controller
     {
         // return $request->all();
         $data = $request->validated();
+        $data["invoice_items"] = collect($data['invoice_items'])->values()->toArray();
         $data['bank_snapshot'] = $bank = Bank::orderByDesc('id')->first();
         $data['bank_account_id'] = $bank->id;
         $data['project_snapshot'] = $project = Project::find($data['project_id']);
