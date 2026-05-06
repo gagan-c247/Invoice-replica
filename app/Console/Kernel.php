@@ -27,6 +27,8 @@ class Kernel extends ConsoleKernel
         $schedule->command('app:generate-recurring-invoices')
                  ->dailyAt('10:00')
                  ->timezone('Asia/Kolkata');
+
+        //  * * * * * cd /path/to/project && php artisan schedule:run >> /dev/null 2>&1
     }
 
     /**
