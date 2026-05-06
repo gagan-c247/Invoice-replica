@@ -24,9 +24,9 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule): void
     {
-        // Recurring invoice generation
-        $schedule->command('invoice:generate-recurring')
-                 ->daily(); // change to hourly(), monthly(), etc. if needed
+        $schedule->command('app:generate-recurring-invoices')
+                 ->dailyAt('10:00')
+                 ->timezone('Asia/Kolkata');
     }
 
     /**

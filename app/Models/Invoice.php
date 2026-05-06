@@ -5,6 +5,7 @@ namespace App\Models;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Invoice extends Model
 {
@@ -76,13 +77,13 @@ class Invoice extends Model
         $year = $dayRef->format('y');  // 26
 
         // Pattern: MMDDSSYY (SS = 2-digit sequence)
-        $prefix = $month . $day;
+        $prefix = "{$month}{$day}";
         $suffix = $year;
 
         // Find the current max sequence for that date from invoice_number itself.
         // This is more accurate than `created_at` and resilient to backdated invoices.
         $maxSeq = self::query()
-            ->where('invoice_number', 'like', $prefix . '__' . $suffix)
+            ->where('invoice_number', 'like', "{$prefix}__{$suffix}")
             ->selectRaw("MAX(CAST(SUBSTRING(invoice_number, 5, 2) AS UNSIGNED)) as max_seq")
             ->value('max_seq');
 
@@ -91,7 +92,7 @@ class Invoice extends Model
         // Safety loop: if something already exists (race / manual edits), keep incrementing.
         while (true) {
             $sequencePadded = str_pad((string) $sequence, 2, '0', STR_PAD_LEFT);
-            $candidate = $prefix . $sequencePadded . $suffix;
+            $candidate = "{$prefix}{$sequencePadded}{$suffix}";
 
             if (! self::query()->where('invoice_number', $candidate)->exists()) {
                 return $candidate;
@@ -101,8 +102,14 @@ class Invoice extends Model
         }
     }
 
-    public function approve() {
-        return $this->hasOne(User::class,'id','approved_by');
+    public function approve()
+    {
+        return $this->hasOne(User::class, 'id', 'approved_by');
+    }
+
+    public function client()
+    {
+        return $this->belongsTo(Client::class, 'client_id');
     }
 
 

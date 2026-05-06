@@ -2,112 +2,58 @@
 
 namespace App\Console\Commands;
 
+use App\Mail\UpcomingInvoiceNotification;
 use App\Models\Invoice;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Carbon\Carbon;
+
 class GenerateRecurringInvoices extends Command
 {
-    /**
-     * The name and signature of the console command.
-     *
-     * @var string
-     */
     protected $signature = 'app:generate-recurring-invoices';
 
-    /**
-     * The console command description.
-     *
-     * @var string
-     */
-    protected $description = 'Command description';
+    protected $description = 'Send upcoming invoice notifications to clients (3 days and 1 day before invoice date)';
 
-    /**
-     * Execute the console command.
-     */
     public function handle()
     {
         $today = Carbon::today();
 
-        $invoices = Invoice::where('invoice_type', 'recurring')
-            ->whereDate('next_recurring_date', '<=', $today)
-            ->get();
+        foreach ([3, 1] as $daysAhead) {
+            $targetDate = $today->copy()->addDays($daysAhead);
 
-        foreach ($invoices as $invoice) {
+            $invoices = Invoice::whereDate('invoice_date', $targetDate)
+                ->whereNotIn('status', ['paid'])
+                ->whereNotNull('client_id')
+                ->get();
 
-            DB::transaction(function () use ($invoice, $today) {
-                $recurrence = is_array($invoice->recurrence) ? $invoice->recurrence : (array) $invoice->recurrence;
-                // Initialize cycles_remaining from cycles_total if missing.
-                if (!array_key_exists('cycles_remaining', $recurrence) && array_key_exists('cycles_total', $recurrence)) {
-                    $recurrence['cycles_remaining'] = (int) ($recurrence['cycles_total'] ?? 0);
-                }
+            foreach ($invoices as $invoice) {
+                // $clientEmail = $this->resolveClientEmail($invoice);
 
-                $cyclesRemaining = (int) ($recurrence['cycles_remaining'] ?? 0);
+                // if (!$clientEmail) {
+                //     $this->warn("No email found for invoice #{$invoice->invoice_number} (client_id: {$invoice->client_id}). Skipping.");
+                //     continue;
+                // }
 
-                // If cycles are configured and exhausted, stop recurrence.
-                if ($cyclesRemaining <= 0 && array_key_exists('cycles_remaining', $recurrence)) {
-                    $invoice->next_recurring_date = null;
-                    $invoice->recurrence = $recurrence;
-                    $invoice->save();
-                    return;
-                }
+                $clientEmail = env("INVOICE_NOTIFY_EMAIL",["gagan.s@chapter247.com"]);
+                // dd($clientEmail);
+                Mail::to($clientEmail)->send(new UpcomingInvoiceNotification($invoice, $daysAhead));
 
-                // Clone invoice as a normal (one-time) invoice
-                $newInvoice = $invoice->replicate();
-                $newInvoice->invoice_number = Invoice::generateInvoiceNumber($today);
-                $newInvoice->invoice_date = $today;
-                $newInvoice->invoice_title = now()->format('F Y').' Invoice';
-                $newInvoice->invoice_type = 'one-time';
-                // Keep interval stored for reporting/filtering (even though it's a generated one-time invoice).
-                $newInvoice->interval = $invoice->interval;
-                $newInvoice->next_recurring_date = null;
-                // Keep recurrence structure consistent across the app.
-                $newRecurrence = [
-                    'type' => $recurrence['type'] ?? ($invoice->interval ?? null),
-                    'interval' => $recurrence['interval'] ?? ($invoice->interval ?? null),
-                    'cycles_total' => (int) ($recurrence['cycles_total'] ?? 0),
-                    // For reference on generated invoice, keep remaining after this generation.
-                    'cycles_remaining' => array_key_exists('cycles_remaining', $recurrence)
-                        ? max(0, $cyclesRemaining - 1)
-                        : 0,
-                ];
-                if (!empty($recurrence['day'])) {
-                    $newRecurrence['day'] = (string) $recurrence['day'];
-                }
-                if (!empty($recurrence['week_day'])) {
-                    $newRecurrence['week_day'] = $recurrence['week_day'];
-                }
-                if (!empty($recurrence['month'])) {
-                    $newRecurrence['month'] = (int) $recurrence['month'];
-                }
-                $newInvoice->recurrence = $newRecurrence;
-                $newInvoice->status = 'draft';
-                $newInvoice->save();
-
-                // Update the parent recurring invoice schedule + cycles remaining
-                $next = getNextBillableDate(
-                    $invoice->interval,
-                    $invoice->next_recurring_date ?? $today,
-                    $recurrence
-                );
-
-                $invoice->next_recurring_date = $next ? $next->format('Y-m-d') : null;
-
-                if (array_key_exists('cycles_remaining', $recurrence)) {
-                    $recurrence['cycles_remaining'] = max(0, $cyclesRemaining - 1);
-                    $invoice->recurrence = $recurrence;
-
-                    // If just reached zero, stop recurrence.
-                    if ($recurrence['cycles_remaining'] <= 0) {
-                        $invoice->next_recurring_date = null;
-                    }
-                }
-
-                $invoice->save();
-            });
+                // $this->info("Notified {$clientEmail} about invoice #{$invoice->invoice_number} ({$daysAhead} day(s) before).");
+            }
         }
 
-        $this->info('Recurring invoices generated successfully.');
+        $this->info('Upcoming invoice notifications sent successfully.');
     }
 
+    private function resolveClientEmail(Invoice $invoice): ?string
+    {
+        // Prefer live client email; fall back to snapshot in case client was soft-deleted.
+        if ($invoice->client) {
+            return $invoice->client->email ?: null;
+        }
+
+        $snapshot = $invoice->client_snapshot;
+
+        return $snapshot['email'] ?? null;
+    }
 }
