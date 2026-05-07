@@ -2,6 +2,10 @@
 
 namespace App\Models;
 
+use App\Casts\EncryptedCast;
+use App\Casts\EncryptedDecimalCast;
+use App\Casts\EncryptedJsonCast;
+use App\Services\InvoiceEncryptionService;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -18,6 +22,7 @@ class Invoice extends Model
         'client_id',
         'project_id',
         'invoice_number',
+        'ref_token',
         'invoice_title',
         'invoice_date',
         'billable_date',
@@ -48,19 +53,47 @@ class Invoice extends Model
     ];
 
     protected $casts = [
+        // Plain fields — needed for DB queries and filtering.
         'invoice_date'     => 'date:d M Y',
         'billable_date'    => 'date:d M Y',
         'approved_at'      => 'datetime: d M Y H:i',
         'is_recurring'     => 'boolean',
-        'bank_snapshot'    => 'array',
-        'client_snapshot'  => 'array',
-        'project_snapshot' => 'array',
-        'subtotal'         => 'decimal:2',
-        'total_amount'     => 'decimal:2',
-        'invoice_items'    => 'array',
+        'recurrence'       => 'json',
         'created_at'       => 'datetime:d M Y, H:i',
-        'recurrence'        => 'json',
+
+        // Encrypted decimal fields (stored as text in DB after migration).
+        'subtotal'         => EncryptedDecimalCast::class . ':2',
+        'discount'         => EncryptedDecimalCast::class . ':2',
+        'total_amount'     => EncryptedDecimalCast::class . ':2',
+
+        // Encrypted string fields.
+        'invoice_title'    => EncryptedCast::class,
+        'amount_in_words'  => EncryptedCast::class,
+        'note'             => EncryptedCast::class,
+        'discount_note'    => EncryptedCast::class,
+        'sac_code'         => EncryptedCast::class,
+        'email_subject'    => EncryptedCast::class,
+        'email_content'    => EncryptedCast::class,
+
+        // Encrypted JSON fields (stored as longText in DB after migration).
+        'bank_snapshot'    => EncryptedJsonCast::class,
+        'client_snapshot'  => EncryptedJsonCast::class,
+        'project_snapshot' => EncryptedJsonCast::class,
+        'invoice_items'    => EncryptedJsonCast::class,
     ];
+
+    protected static function boot(): void
+    {
+        parent::boot();
+
+        // Auto-populate ref_token whenever a new invoice is created.
+        static::creating(function (Invoice $invoice) {
+            if ($invoice->invoice_number && empty($invoice->ref_token)) {
+                $invoice->ref_token = app(InvoiceEncryptionService::class)
+                    ->encryptRef($invoice->invoice_number);
+            }
+        });
+    }
 
     /**
      * Generate a unique invoice number in format: MMDDSSYY

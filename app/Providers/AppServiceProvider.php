@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\Invoice;
+use App\Services\InvoiceEncryptionService;
 use Illuminate\Support\ServiceProvider;
 use App\Observers\InvoiceObserver;
 use App\Models\Bank;
@@ -19,7 +20,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->singleton(InvoiceEncryptionService::class);
     }
 
     /**

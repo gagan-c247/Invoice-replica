@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
-    <title>Upcoming Invoice Reminder</title>
+    <title>Pending Invoice Sharing Reminder</title>
 </head>
 <body style="font-family: Arial, sans-serif; background:#f5f5f5; padding:24px; margin:0;">
     <table width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;margin:0 auto;background:#ffffff;border-radius:6px;overflow:hidden;">
@@ -10,7 +10,7 @@
         {{-- Header --}}
         <tr>
             <td style="background:#1a56db;padding:24px 28px;">
-                <h2 style="margin:0;color:#ffffff;font-size:18px;">Invoice Reminder</h2>
+                <h2 style="margin:0;color:#ffffff;font-size:18px;">Pending Invoice Sharing Reminder</h2>
                 @if($clientOrg || $projectName)
                 <p style="margin:6px 0 0 0;color:#bfdbfe;font-size:13px;">
                     @if($clientOrg){{ $clientOrg }}@endif
@@ -26,9 +26,10 @@
             <td style="padding:28px 28px 8px 28px;">
                 <p style="margin:0;font-size:15px;color:#111;">Hello Sir,</p>
                 <p style="margin:12px 0 0 0;font-size:14px;color:#555;line-height:1.6;">
-                    This is a friendly reminder that we need to share the below invoice to
-                    <strong>{{ $clientOrg ?? $clientName }}</strong>.
-                    <strong>{{ $daysAhead }} {{ $daysAhead === 1 ? 'day' : 'days' }}</strong> remaining before the due date.
+                    This is a reminder that the following invoice is scheduled to be shared with
+                    <strong>{{ $clientOrg ?? $clientName }}</strong> within the next
+                    <strong>{{ $daysAhead }} {{ $daysAhead === 1 ? 'day' : 'days' }}</strong>.
+                    Please review the invoice details below and ensure it is shared with the client on time.
                 </p>
             </td>
         </tr>
@@ -106,7 +107,7 @@
                         <td style="padding:12px 16px;">
                             <table width="100%" cellpadding="0" cellspacing="0">
                                 <tr>
-                                    <td style="font-size:13px;color:#6b7280;width:160px;">Amount Due</td>
+                                    <td style="font-size:13px;color:#6b7280;width:160px;">Amount</td>
                                     <td style="font-size:15px;color:#1a56db;font-weight:700;">
                                         {{ $invoice->currency }} {{ number_format($invoice->total_amount, 2) }}
                                     </td>
@@ -115,6 +116,15 @@
                         </td>
                     </tr>
                 </table>
+            </td>
+        </tr>
+
+        {{-- Action Message --}}
+        <tr>
+            <td style="padding:0 28px 24px 28px;">
+                <p style="margin:0;font-size:14px;color:#374151;background:#eff6ff;border-left:4px solid #1a56db;padding:12px 16px;border-radius:4px;">
+                    Please review and share the invoice with the client before the scheduled submission date.
+                </p>
             </td>
         </tr>
 

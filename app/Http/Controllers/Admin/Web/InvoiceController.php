@@ -215,21 +215,25 @@ class InvoiceController extends Controller
                 ->with('success', __('invoice.update_success', ['attribute' => 'Invoice']));
         }
 
+        // invoice_number and ref_token must be placed at the front of $data so that
+        // Eloquent's fill() sets them in $attributes before processing any encrypted field.
+        $newInvoiceNumber = Invoice::generateInvoiceNumber($data['invoice_date'] ?? now());
+        $data = [
+            'invoice_number' => $newInvoiceNumber,
+            'ref_token'      => app(\App\Services\InvoiceEncryptionService::class)->encryptRef($newInvoiceNumber),
+        ] + $data;
+
         $data['bank_snapshot'] = $bank = Bank::orderByDesc('id')->first();
         $data['bank_account_id'] = $bank->id;
         $data['project_snapshot'] = $project =Project::find($data['project_id']);
         $data['client_snapshot'] = Client::find($project->client_id);
         $data['client_id'] = $project->client_id;
 
-
-
         // Generate invoice title: "Invoice " + month name + year
         $invoiceDate = isset($data['invoice_date']) ? Carbon::parse($data['invoice_date']) : now();
         $monthName = $invoiceDate->format('F'); // Full month name like "February"
         $year = $invoiceDate->format('Y'); // Full year like "2026"
         $data['invoice_title'] = $request->invoice_title  ?: (' Invoice ' . $monthName . ' ' . $year);
-
-        $data['invoice_number'] = Invoice::generateInvoiceNumber($data['invoice_date'] ?? now());
 
         $recurringData = $this->recurringLogic($request);
         $data['recurrence']  = $recurringData['recurrence'];
@@ -721,12 +725,17 @@ class InvoiceController extends Controller
         // return $request->all();
         $data = $request->validated();
         $data["invoice_items"] = collect($data['invoice_items'])->values()->toArray();
+
+        // invoice_number must be resolved before any encrypted field is processed by
+        // EncryptedCast::set(), so generate it first and place it at the front of $data.
+        $invoiceNumber = Invoice::generateInvoiceNumber($data['invoice_date'] ?? now());
+        $data = ['invoice_number' => $invoiceNumber] + $data;
+
         $data['bank_snapshot'] = $bank = Bank::orderByDesc('id')->first();
         $data['bank_account_id'] = $bank->id;
         $data['project_snapshot'] = $project = Project::find($data['project_id']);
         $data['client_snapshot'] = Client::find($project->client_id);
         $data['client_id'] = $project->client_id;
-        $data['invoice_number'] = Invoice::generateInvoiceNumber($data['invoice_date'] ?? now());
 
         $recurringData = $this->recurringLogic($request);
         $data['recurrence']  = $recurringData['recurrence'];

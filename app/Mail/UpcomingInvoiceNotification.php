@@ -36,7 +36,7 @@ class UpcomingInvoiceNotification extends Mailable
         $parts = array_filter([$clientOrg, $projectName]);
         $context = $parts ? ' — ' . implode(' / ', $parts) : '';
 
-        $subject = "Invoice #{$this->invoice->invoice_number} is due in {$this->daysAhead} day(s){$context}";
+        $subject = "Reminder to Send Invoice #{$this->invoice->invoice_number}{$context}";
 
         return new Envelope(subject: $subject);
     }
