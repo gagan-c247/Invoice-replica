@@ -28,7 +28,7 @@ class GenerateRecurringInvoices extends Command
 
             foreach ($invoices as $invoice) {
 
-                $clientEmail = env("INVOICE_NOTIFY_EMAIL",["anand@chapter247.com"]);
+                $clientEmail = env("INVOICE_NOTIFY_EMAIL",["anand@chapter247.com","sourabh@chapter247.com"]);
                 Mail::to($clientEmail)->send(new UpcomingInvoiceNotification($invoice, $daysAhead));
 
             }
