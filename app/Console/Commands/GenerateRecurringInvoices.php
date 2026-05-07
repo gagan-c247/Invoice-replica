@@ -27,33 +27,14 @@ class GenerateRecurringInvoices extends Command
                 ->get();
 
             foreach ($invoices as $invoice) {
-                // $clientEmail = $this->resolveClientEmail($invoice);
 
-                // if (!$clientEmail) {
-                //     $this->warn("No email found for invoice #{$invoice->invoice_number} (client_id: {$invoice->client_id}). Skipping.");
-                //     continue;
-                // }
-
-                $clientEmail = env("INVOICE_NOTIFY_EMAIL",["gagan.s@chapter247.com"]);
-                // dd($clientEmail);
+                $clientEmail = env("INVOICE_NOTIFY_EMAIL",["anand@chapter247.com"]);
                 Mail::to($clientEmail)->send(new UpcomingInvoiceNotification($invoice, $daysAhead));
 
-                // $this->info("Notified {$clientEmail} about invoice #{$invoice->invoice_number} ({$daysAhead} day(s) before).");
             }
         }
 
         $this->info('Upcoming invoice notifications sent successfully.');
     }
 
-    private function resolveClientEmail(Invoice $invoice): ?string
-    {
-        // Prefer live client email; fall back to snapshot in case client was soft-deleted.
-        if ($invoice->client) {
-            return $invoice->client->email ?: null;
-        }
-
-        $snapshot = $invoice->client_snapshot;
-
-        return $snapshot['email'] ?? null;
-    }
 }
